@@ -1068,7 +1068,7 @@
               <p style="margin-top:0.5em;">Switchback 设计必须妥善处理<strong>跨期残留效应（Carryover Effect）</strong>——例如上一小时的定价策略造成的车辆积压会延续到下一小时开头。工程上常用两个手段缓解：一是将时间片长度设为远大于系统状态弛豫时间（如平均订单履约周期的 2～3 倍）；二是在每个时间片切换后的开头留出一段<strong>清洗窗口（Burn-in / Washout Period）</strong>不计入最终统计，仅用稳态段数据估计处理效应，同时采用按时间片聚合的簇稳健方差或随机化检验（Randomization Inference）计算 $p$ 值。</p>
             </li>
             <li>
-              <strong>市场/地理实验（Geo-Experimentation）：</strong>当策略存在长达数天的库存或预算消耗效应（如品牌广告投放）时，进一步把随机化单元扩大到互不连通的城市或商圈，结合 <a href="04-metrics-anomaly.html#sec-5">第 4 章合成控制法或双重差分</a> 降低跨城市异质性方差。
+              <strong>市场/地理实验（Geo-Experimentation）：</strong>当策略存在长达数天的库存或预算消耗效应（如品牌广告投放）时，进一步把随机化单元扩大到互不连通的城市或商圈，结合合成控制法（Synthetic Control）或双重差分（DID）降低跨城市异质性方差。
             </li>
           </ol>
 

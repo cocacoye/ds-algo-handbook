@@ -45,38 +45,40 @@
   </header>
 
   <div class="page-layout">
-    <aside class="sidebar" aria-label="本章目录">
-      <p class="toc-title">第 4 章 目录</p>
+    <aside class="sidebar" aria-label="本模块目录">
+      <p class="toc-title">04 · 指标与异动</p>
       <ul class="toc">
-        <li><a href="#sec-intro">本章导言与演进路线</a></li>
-        <li><a href="#sec-1">4.1 商业目标与分层指标体系</a></li>
-        <li class="toc-sub"><a href="#sec-1-1">OSM 与三大业务拆解模型</a></li>
-        <li class="toc-sub"><a href="#sec-1-2">北极星、三层金字塔与护栏</a></li>
-        <li class="toc-sub"><a href="#sec-1-3">五步设计法与冲突裁决</a></li>
-        <li class="toc-sub"><a href="#sec-1-4">典型业务场景案例对照</a></li>
-        <li><a href="#sec-2">4.2 识别真异动与鲁棒统计边界</a></li>
-        <li class="toc-sub"><a href="#sec-2-1">阶段一：低成本过滤假警报</a></li>
-        <li class="toc-sub"><a href="#sec-2-2">3σ 失灵与 MAD 鲁棒边界</a></li>
-        <li class="toc-sub"><a href="#sec-2-3">STL 剥离与 EWMA 控制图</a></li>
-        <li><a href="#sec-3">4.3 横纵下钻与贡献度分解</a></li>
-        <li class="toc-sub"><a href="#sec-3-1">横纵嵌套下钻与五类结构</a></li>
-        <li class="toc-sub"><a href="#sec-3-2">加法、LMDI/Shapley 与除法</a></li>
-        <li class="toc-sub"><a href="#sec-3-3">Kitagawa 与辛普森悖论</a></li>
-        <li class="toc-sub"><a href="#sec-3-4">去重计数型 DAU 与增长会计</a></li>
-        <li><a href="#sec-4">4.4 证据链、伪相关陷阱与准实验</a></li>
-        <li class="toc-sub"><a href="#sec-4-1">假设-证据矩阵与排他验证</a></li>
-        <li class="toc-sub"><a href="#sec-4-2">SIRS 反例：高拟合不等于因果</a></li>
-        <li class="toc-sub"><a href="#sec-4-3">准实验：PSM、DID 与 PSM-DID</a></li>
-        <li class="toc-sub"><a href="#sec-4-4">观测归因边界与方法选型</a></li>
-        <li><a href="#sec-5">4.5 Python 实验与思考题</a></li>
-        <li class="toc-sub"><a href="#sec-5-1">全结构贡献度与悖论预警</a></li>
-        <li class="toc-sub"><a href="#sec-5-2">3σ / MAD / EWMA 检测对照</a></li>
-        <li class="toc-sub"><a href="#sec-5-3">本章思考题（Q1～Q8）</a></li>
+        <li><a href="#sec-intro">模块导言与架构总览</a></li>
+        <li><a href="#sec-1">4.1 指标体系搭建</a></li>
+        <li class="toc-sub"><a href="#sec-1-1">OSM 与三大拆解模型</a></li>
+        <li class="toc-sub"><a href="#sec-1-2">北极星、金字塔与护栏</a></li>
+        <li class="toc-sub"><a href="#sec-1-3">五步搭建法与冲突裁决</a></li>
+        <li class="toc-sub"><a href="#sec-1-4">三类典型业务落地对照</a></li>
+        <li><a href="#sec-2">4.2 异动分析标准流程（SOP）</a></li>
+        <li class="toc-sub"><a href="#sec-2-1">阶段一：确认真实性与价值</a></li>
+        <li class="toc-sub"><a href="#sec-2-2">阶段二：拆解定位问题范围</a></li>
+        <li class="toc-sub"><a href="#sec-2-3">阶段三：提出假设并验证归因</a></li>
+        <li class="toc-sub"><a href="#sec-2-4">阶段四：制定方案与效果复盘</a></li>
+        <li><a href="#sec-3">4.3 定量工具一：指标拆解与贡献度</a></li>
+        <li class="toc-sub"><a href="#sec-3-1">五类指标结构与横纵配合</a></li>
+        <li class="toc-sub"><a href="#sec-3-2">加法、乘法（LMDI/Shapley）与除法</a></li>
+        <li class="toc-sub"><a href="#sec-3-3">加权平均 Kitagawa 与辛普森悖论</a></li>
+        <li class="toc-sub"><a href="#sec-3-4">去重计数 DAU 与增长会计</a></li>
+        <li><a href="#sec-4">4.4 定量工具二：准实验与鲁棒监控</a></li>
+        <li class="toc-sub"><a href="#sec-4-1">准实验：PSM、DID 与 PSM-DID</a></li>
+        <li class="toc-sub"><a href="#sec-4-2">自动化监控：3σ / MAD / STL / EWMA</a></li>
+        <li><a href="#sec-5">4.5 附录：动力学误设与历史约束预测</a></li>
+        <li class="toc-sub"><a href="#sec-5-1">SIRS 伪相关反例（Rostock / 西安）</a></li>
+        <li class="toc-sub"><a href="#sec-5-2">历史约束粒子滤波 mPF 实验</a></li>
+        <li><a href="#sec-6">4.6 Python 实验与思考题</a></li>
+        <li class="toc-sub"><a href="#sec-6-1">全结构贡献度分解实验</a></li>
+        <li class="toc-sub"><a href="#sec-6-2">3σ / MAD / EWMA 对照实验</a></li>
+        <li class="toc-sub"><a href="#sec-6-3">思考题（Q1～Q8）</a></li>
       </ul>
       <div class="sidebar-meta">
-        <strong>独立专题模块 · 商业度量与异动归因</strong><br />
-        数学参考：00 数学基础 #sec-1、#sec-5<br />
-        内容包含：指标体系、异常检测、贡献拆解、准实验与个人笔记全量收录
+        <strong>独立专题模块 · 指标体系与异动分析</strong><br />
+        结构设计：<strong>主线流程（SOP）</strong>与<strong>定量工具/研究附录</strong>清晰分层，互不打断。<br />
+        数学参考：00 数学基础 #sec-1、#sec-5
       </div>
     </aside>
 
@@ -84,90 +86,82 @@
       <div class="content-inner">
         <header class="module-hero">
           <span class="module-badge">MODULE 04 · METRICS &amp; ANOMALY ATTRIBUTION</span>
-          <h1>第 4 章：指标体系与异动归因</h1>
+          <h1>指标体系与异动分析</h1>
           <p class="module-subtitle">
-            从商业目标出发搭建分层度量体系，在噪声与数据故障中识别真实波动，
-            用无残差数学分解定位结构与组内变化，并借助动力学反例与准实验审视归因边界。
+            先围绕商业目标搭建分层度量体系（4.1），再完整走通异动分析的四阶段标准流程（4.2）；
+            将贡献度数学分解（4.3）、准实验与自动化监控推导（4.4）以及动力学研究案例（4.5）独立成节，既不打断排查主线，又随时可深查原理。
           </p>
           <div class="meta-pills">
             <span class="meta-pill">OSM / 北极星 / 护栏</span>
-            <span class="meta-pill">MAD / STL / EWMA</span>
+            <span class="meta-pill">四阶段异动 SOP</span>
             <span class="meta-pill">LMDI / Shapley / Kitagawa</span>
-            <span class="meta-pill">SIRS 伪相关反例</span>
-            <span class="meta-pill">PSM / DID</span>
+            <span class="meta-pill">PSM / DID 准实验</span>
+            <span class="meta-pill">MAD / STL / EWMA</span>
+            <span class="meta-pill">SIRS 反例 / mPF 附录</span>
           </div>
           <div class="prerequisites">
-            <strong>阅读前提与数学参考：</strong>本模块可独立阅读，假定读者已熟悉基本的分组统计与业务报表指标概念。用到的局部泰勒近似与正态分位数/全概率公式可按需查阅 <a href="00-math-foundations.html#sec-1">00 数学基础 · 微积分</a> 与 <a href="00-math-foundations.html#sec-5">00 数学基础 · 概率统计</a>，正文集中阐述指标设计、分解恒等式与因果识别的核心逻辑。
+            <strong>阅读建议：</strong>想快速掌握面试与业务排查套路，直接顺读 <strong>§4.1 → §4.2</strong> 即可一气呵成；需要精确算贡献率、做准实验或搭自动告警时，再按需点开 <strong>§4.3 / §4.4</strong>；<strong>§4.5</strong> 为独立的动力学研究笔记附录。涉及泰勒近似与正态分位数定理可查阅 <a href="00-math-foundations.html#sec-1">00 数学基础 · 微积分</a> 与 <a href="00-math-foundations.html#sec-5">概率统计</a>。
           </div>
         </header>
 
-        <!-- ==================== 本章导言 ==================== -->
+        <!-- ==================== 模块导言 ==================== -->
         <section id="sec-intro">
-          <h2>本章导言：拿到干净数据之后，我们该衡量什么、又该如何追问原因？</h2>
+          <h2>模块导言：把“排查主线”和“定量工具”分开，思路才不会乱</h2>
           <p>
-            面对每天数以亿计的用户行为记录，商业分析面临两道最根本的问题：第一，<strong>究竟该用哪些数字衡量一门生意的健康与成败？</strong>第二，<strong>当核心数字在某个早晨突然跌了 8%，我们该如何查清究竟发生了什么，又该如何判断原因是否可靠？</strong>
+            商业数据分析的核心工作只有两件：第一，<strong>提前定义清楚衡量业务的标尺</strong>（指标体系）；第二，<strong>指标出波动时，按固定顺序快速查明原因并推动行动闭环</strong>（异动分析）。如果把大量统计公式推导和研究案例硬插在排查步骤中间，很容易让人迷失在细节里。
           </p>
           <p>
-            在真实业务中，这两类问题常常被草率处理：一方面，看板不断叠加指标，却缺乏统领目标，团队各自追逐局部数据甚至被虚荣指标误导；另一方面，每当曲线出现波动，分析者容易跳进回归模型或直接归咎于最近一次上线，忽略了口径变动、数据延迟、人群结构漂移与未观测混杂。本章希望建立一套克制、严密且可复用的度量与归因方法论，它沿着四个逐层递进的环节展开：
+            因此，本模块严格采用<strong>“主线极简、工具分层”</strong>的组织方式：先用两节讲透 <strong>4.1 指标体系搭建</strong> 与 <strong>4.2 异动分析四阶段标准流程（SOP）</strong>，不让任何长推导打断节奏；再把需要查公式时才会翻看的定量工具与延伸研究独立放到后面——<strong>4.3 贡献度数学分解</strong>、<strong>4.4 准实验（PSM/DID）与自动化监控边界</strong>、<strong>4.5 动力学因果误设与历史约束预测研究附录</strong>，最后用 <strong>4.6 Python 实验与思考题</strong>巩固。
           </p>
-          <ol>
-            <li><strong>定义度量（§4.1）</strong>：将抽象的商业目标转化为分层、可行动、有底线约束的指标体系。</li>
-            <li><strong>识别真异动（§4.2）</strong>：用低成本排查与鲁棒统计边界把“正常起伏”和“数据故障”先筛出去。</li>
-            <li><strong>拆解定位（§4.3）</strong>：通过横纵下钻与无残差贡献度分解，把整体变化公平地分配给各个维度、因子与结构效应。</li>
-            <li><strong>归因验证与边界（§4.4）</strong>：从假设-证据链走向伪相关警示与准实验，并清晰界定观测性归因的能力边界与方法选型。</li>
-          </ol>
 
           <figure class="figure-box">
-            <svg viewBox="0 0 920 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="第 4 章内部逻辑路线图：定义度量、识别真异动、拆解定位、归因验证">
+            <svg viewBox="0 0 920 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="本模块分层架构图：核心主线与定量工具附录分离">
               <defs>
                 <marker id="ch4ArrMain" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
                 </marker>
+                <marker id="ch4ArrGray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+                </marker>
               </defs>
-              <rect x="8" y="8" width="904" height="184" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+              <rect x="8" y="8" width="904" height="204" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
 
-              <!-- Step 1 -->
-              <rect x="34" y="42" width="194" height="92" rx="9" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
-              <text x="131" y="65" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">§4.1 定义度量</text>
-              <text x="131" y="87" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">分层指标体系</text>
-              <text x="131" y="106" text-anchor="middle" font-size="10.2" fill="#334155">OSM · 拆解模型</text>
-              <text x="131" y="121" text-anchor="middle" font-size="10.2" fill="#334155">北极星 · 护栏与维度</text>
+              <!-- Row 1: Clean Mainline -->
+              <text x="28" y="34" font-size="11.5" font-weight="700" fill="#1d4ed8">核心主线（顺读一气呵成）</text>
 
-              <!-- Step 2 -->
-              <rect x="253" y="42" width="194" height="92" rx="9" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
-              <text x="350" y="65" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">§4.2 识别真异动</text>
-              <text x="350" y="87" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">过滤与监控边界</text>
-              <text x="350" y="106" text-anchor="middle" font-size="10.2" fill="#334155">口径 / 数据链路核查</text>
-              <text x="350" y="121" text-anchor="middle" font-size="10.2" fill="#334155">MAD · STL · EWMA</text>
+              <rect x="28" y="46" width="224" height="62" rx="9" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+              <text x="140" y="70" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">§4.1 指标体系搭建</text>
+              <text x="140" y="92" text-anchor="middle" font-size="10.4" fill="#334155">OSM · 北极星/金字塔/护栏 · 五步法</text>
 
-              <!-- Step 3 -->
-              <rect x="472" y="42" width="194" height="92" rx="9" fill="#eef2ff" stroke="#4338ca" stroke-width="1.8"/>
-              <text x="569" y="65" text-anchor="middle" font-size="11" font-weight="700" fill="#4338ca">§4.3 拆解定位</text>
-              <text x="569" y="87" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">贡献度数学分解</text>
-              <text x="569" y="106" text-anchor="middle" font-size="10.2" fill="#334155">横纵下钻 · LMDI/Shapley</text>
-              <text x="569" y="121" text-anchor="middle" font-size="10.2" fill="#334155">Kitagawa · 增长会计</text>
+              <line x1="252" y1="77" x2="296" y2="77" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ch4ArrMain)"/>
 
-              <!-- Step 4 -->
-              <rect x="691" y="42" width="194" height="92" rx="9" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.8"/>
-              <text x="788" y="65" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">§4.4 归因验证</text>
-              <text x="788" y="87" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">证据链与准实验</text>
-              <text x="788" y="106" text-anchor="middle" font-size="10.2" fill="#334155">假设矩阵 · SIRS 反例</text>
-              <text x="788" y="121" text-anchor="middle" font-size="10.2" fill="#334155">PSM · DID · 边界选型</text>
+              <rect x="302" y="46" width="590" height="62" rx="9" fill="#eef2ff" stroke="#4338ca" stroke-width="1.8"/>
+              <text x="597" y="70" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">§4.2 异动分析标准四阶段 SOP（不插长推导）</text>
+              <text x="597" y="92" text-anchor="middle" font-size="10.6" fill="#334155">阶段一：确认真实性与价值  →  阶段二：拆解定位范围  →  阶段三：假设与验证归因  →  阶段四：方案与效果复盘</text>
 
-              <!-- Arrows -->
-              <line x1="228" y1="88" x2="247" y2="88" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ch4ArrMain)"/>
-              <line x1="447" y1="88" x2="466" y2="88" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ch4ArrMain)"/>
-              <line x1="666" y1="88" x2="685" y2="88" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ch4ArrMain)"/>
+              <!-- Row 2: Independent Quantitative Toolkits & Appendix -->
+              <text x="28" y="132" font-size="11.5" font-weight="700" fill="#475569">按需查阅的工具箱与研究附录</text>
 
-              <!-- Feedback Arc -->
-              <path d="M 788 134 L 788 166 L 131 166 L 131 140" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#ch4ArrMain)"/>
-              <rect x="305" y="154" width="310" height="22" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
-              <text x="460" y="169" text-anchor="middle" font-size="10.5" fill="#475569">闭环复盘：修正策略或回补口径，持续监控指标变化</text>
+              <rect x="28" y="142" width="276" height="54" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+              <text x="166" y="165" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">§4.3 工具一：指标拆解与贡献度</text>
+              <text x="166" y="183" text-anchor="middle" font-size="9.9" fill="#475569">加法 · LMDI/Shapley · Kitagawa · 增长会计</text>
+
+              <rect x="322" y="142" width="276" height="54" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+              <text x="460" y="165" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">§4.4 工具二：准实验与鲁棒监控</text>
+              <text x="460" y="183" text-anchor="middle" font-size="9.9" fill="#475569">PSM / DID / PSM-DID · 3σ / MAD / STL / EWMA</text>
+
+              <rect x="616" y="142" width="276" height="54" rx="8" fill="#ffffff" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="4,3"/>
+              <text x="754" y="165" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">§4.5 附录：动力学研究笔记</text>
+              <text x="754" y="183" text-anchor="middle" font-size="9.9" fill="#475569">SIRS 伪相关反例 · 历史约束粒子滤波 mPF</text>
+
+              <!-- Downward reference arrows -->
+              <line x1="490" y1="108" x2="210" y2="138" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#ch4ArrGray)"/>
+              <line x1="600" y1="108" x2="465" y2="138" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#ch4ArrGray)"/>
+              <line x1="720" y1="108" x2="750" y2="138" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#ch4ArrGray)"/>
             </svg>
-            <figcaption><strong>图 4-0：</strong>本模块演进路线。每一步都回应上一步留下的具体问题：定义清楚指标才能监控异动，确认异动真实才能拆解定位，定位变化来源后仍需检验因果归因并明确观测性方法的边界。</figcaption>
+            <figcaption><strong>图 4-0：</strong>本模块分层结构。核心主线（§4.1 → §4.2）保持极简清晰，公式推导、监控算法与动力学研究笔记全部拆入独立的 §4.3～§4.5 供按需查阅。</figcaption>
           </figure>
         </section>
-
         <!-- ==================== 4.1 指标体系 ==================== -->
         <section id="sec-1">
           <h2>4.1 如何用数字刻画一门生意：从商业目标到分层指标体系</h2>
@@ -405,192 +399,22 @@
           </div>
 
           <p>
-            <strong>阶段小结与过渡：</strong>至此，我们已经把模糊的商业目标翻译成了一套层次清晰、带护栏与切片的指标体系。然而，体系搭好之后，看板很快就会开始闪烁告警——某个指标突然偏离了日常轨道。我们是否应该立刻召集各团队去猜业务原因？显然不行。在深入拆解之前，我们必须先确认眼前看到的是不是“假警报”。这就是下一节要解决的问题。
+            <strong>阶段小结与过渡：</strong>至此，我们已经把模糊的商业目标翻译成了一套层次清晰、带护栏与切片的指标体系。然而，体系搭好之后，看板很快就会开始闪烁告警——某个指标突然偏离了日常轨道。我们是否应该立刻召集各团队去猜业务原因？显然不行。在深入拆解之前，我们必须先确认眼前看到的是不是“假警报”。下面进入 §4.2，完整走通异动分析的四阶段标准流程。
           </p>
         </section>
 
-        <!-- ==================== 4.2 识别真异动 ==================== -->
+        <!-- ==================== 4.2 异动分析标准流程 ==================== -->
         <section id="sec-2">
-          <h2>4.2 波动发生时：区分正常起伏、数据故障与真异动</h2>
-
+          <h2>4.2 异动分析标准流程：四阶段排查主线</h2>
           <p>
-            业务看板某天早晨弹出红警：“昨日订单量环比下降 12%！”经验不足的分析者往往第一反应就开始猜测竞品大促或投放劣化。但一线经验告诉我们，相当比例的早期告警其实并非真实的业务恶化——可能是恰逢周一对比周日，可能是数仓任务延迟了两小时，也可能是某次发版漏传了埋点参数。<strong>面对疑似波动，正确的顺序是按排查成本从低到高先做过滤，确认这是“真异动”且“值得深挖”后，再投入拆解与归因成本。</strong>
+            拿到一条告警、看板波动或业务反馈后，异动分析的标准主线非常固定，只有四个阶段，中间不要乱跳：
           </p>
-
-          <h3 id="sec-2-1">阶段一：三步低成本过滤假警报</h3>
-
-          <h4>第一步：对齐口径与可比基准，排除“伪异常”</h4>
-          <p>
-            统计意义上的“异常”，针对的是<strong>来自同一分布（或可变换至同一分布）、从而具备可比性的数据</strong>。核心原则只有一句话：<strong>拿“同周期、同场景、同量级”的历史正常数据去计算合理边界，再去衡量当前观测值。</strong>例如，国庆假期旅游 App 登录量陡增，不能简单拿它与普通工作日相比。实务中常用四类比较基准：
-          </p>
-
-          <div class="table-wrap">
-            <table class="compare-table">
-              <thead>
-                <tr>
-                  <th style="width:24%;">比较基准</th>
-                  <th style="width:28%;">适用场景</th>
-                  <th style="width:48%;">局限与注意事项</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>环比（DoD / WoW）</strong></td>
-                  <td>短期变化、周期性弱的指标</td>
-                  <td>极易受星期效应干扰（如外卖/出行在周末与工作日差异显著）</td>
-                </tr>
-                <tr>
-                  <td><strong>同比（YoY / 同星期）</strong></td>
-                  <td>具有明显周周期或年周期的业务</td>
-                  <td>需对齐农历节日、大促错位与闰年，否则会出现“去年在大促、今年在平日”的假跌</td>
-                </tr>
-                <tr>
-                  <td><strong>近期历史分布</strong><br />（箱线图、$3\sigma$、MAD）</td>
-                  <td>业务体量相对平稳、无剧烈趋势</td>
-                  <td>长期增长趋势与历史突发极值会拉伸边界，需配合鲁棒统计量（见 §4.2.2）</td>
-                </tr>
-                <tr>
-                  <td><strong>趋势与周期预测残差</strong><br />（STL / 时间序列模型）</td>
-                  <td>兼具明显趋势、强季节性的业务</td>
-                  <td>须区分模型本身预测误差与真实业务偏离，避免过度拟合把真异动吸收进预测线</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h4>第二步：核查数据链路，排除“数据故障”</h4>
-          <p>
-            在对齐口径与可比基准后若仍存在明显偏离，下一步是怀疑“尺子本身坏了”——即检查数据采集、传输、ETL 加工与统计口径是否有异常：
-          </p>
-          <ul>
-            <li><strong>多源交叉核对</strong>：将前端埋点日志与后端业务库、财务结算或支付网关的独立数据源进行核对。如果埋点显示支付量暴跌 30% 而银行流水完全正常，基本可以锁定是采集或上报故障。</li>
-            <li><strong>排查变更时间点</strong>：检查指标开始偏离的精确时刻，是否与客户端发版、服务端接口变更、数仓调度延迟或口径 SQL 修改重合。</li>
-          </ul>
-
-          <h4>第三步：评估业务价值，确定投入优先级</h4>
-          <p>
-            统计上显著异常，不一定在业务上重要（大样本下 0.05% 的波动也能做到 $p \lt 0.01$）；反之，小样本渠道里影响巨大的故障可能暂时达不到统计显著。因此，在确认数据可信且偏离合理边界后，应综合以下四个维度决定排查优先级：<strong>相对变化幅度</strong>、<strong>绝对影响规模</strong>（涉及多少订单、GMV 或核心用户）、<strong>持续时间</strong>（瞬时毛刺还是持续偏离）、<strong>影响范围</strong>（边缘渠道/旧版本还是全局主链路）。
-          </p>
-
-          <h3 id="sec-2-2">如何自动化界定正常边界？传统 $3\sigma$ 的失灵与鲁棒 MAD 边界</h3>
-          <p>
-            人工盯看板无法扩展到成百上千条指标，于是最朴素的自动化监控基线诞生了：取过去 $n$ 天的历史值 $x_1, \dots, x_n$，计算样本均值 $\bar{x}$ 与样本标准差 $s$，把超出 $[\bar{x} - 3s,\ \bar{x} + 3s]$ 的点标记为异常。依据正态分布性质（参见 <a href="00-math-foundations.html#sec-5">第 0 章 §5</a>），若数据服从正态分布，落在 $[\mu - 3\sigma, \mu + 3\sigma]$ 之外的概率仅约 $0.27\%$，误报率似乎很低。
-          </p>
-
-          <div class="pitfall-box">
-            <div class="box-title">⚠️ 基线的致命失效：历史极值引发的“掩盖效应（Masking Effect）”</div>
-            <p>
-              样本均值 $\bar{x}$ 和样本标准差 $s$ 的<strong>崩坏点（Breakdown Point）为 0%</strong>——哪怕历史窗口中仅仅掺入 <strong>1 个</strong>大促峰值或采集故障尖峰，就能把 $\bar{x}$ 与 $s$ 拉到任意大！例如，近 30 天某日均订单量稳定在 1000（波动约 $\pm 20$），其中仅有一天因“双 11”冲到 3000：
+          <div class="intuition-box">
+            <div class="box-title">分析主线（一气呵成）</div>
+            <p style="margin:0;">
+              <strong>发现疑似波动</strong> → <strong>阶段一：确认异动真实性与价值</strong>（排除假警报） → <strong>阶段二：拆解指标，定位问题范围</strong> → <strong>阶段三：提出假设并验证归因</strong> → <strong>阶段四：制定方案与效果复盘</strong>
             </p>
-            <ul>
-              <li>此时样本均值被拉高至 $\bar{x} \approx 1067$，样本标准差从 $20$ 激增至 $s \approx 365$。</li>
-              <li>$3\sigma$ 警戒区间膨胀为 $[1067 - 1095,\ 1067 + 1095] = [-28,\ 2162]$！</li>
-              <li>哪怕第二天业务真实腰斩跌到 500（下跌 50%），监控依然静默——这就是典型的<strong>掩盖效应导致漏报</strong>。</li>
-            </ul>
           </div>
-
-          <p>
-            为了根除单个极值劫持统计边界的弱点，自然而然的改进是用<strong>崩坏点高达 50% 的中位数（Median）</strong>替代均值，用<strong>中位数绝对偏差（Median Absolute Deviation, MAD）</strong>替代标准差：
-          </p>
-
-          <div class="derivation-box">
-            <div class="box-title">推导：MAD 鲁棒边界与正态一致性系数 $1.4826$ 的来源</div>
-            <p>给定窗口观测值 $x_1, \dots, x_n$，记样本中位数为 $\tilde{x} = \mathrm{median}(x_i)$，定义：</p>
-            $$
-            \mathrm{MAD} = \mathrm{median}\bigl(|x_i - \tilde{x}|\bigr).
-            $$
-            <p>
-              如果直接用 $\mathrm{MAD}$ 取代标准差 $\sigma$，尺度和正态分布不一致。为了在无异常的正态数据 $X \sim \mathcal{N}(\mu, \sigma^2)$ 下使修正后的尺度估计 $\hat{\sigma}_{\mathrm{MAD}} = k \cdot \mathrm{MAD}$ 保持<strong>一致性</strong>（即期望/极限恰好等于 $\sigma$），我们利用中位数定义求解：
-            </p>
-            $$
-            \Pr\bigl(|X - \mu| \le \mathrm{MAD}\bigr) = \frac{1}{2}
-            \;\Longleftrightarrow\;
-            \Pr\left(\frac{|X - \mu|}{\sigma} \le \frac{\mathrm{MAD}}{\sigma}\right) = \frac{1}{2}.
-            $$
-            <p>
-              设 $Z = (X-\mu)/\sigma \sim \mathcal{N}(0,1)$，由对称性可得 $\Phi(\mathrm{MAD}/\sigma) - \Phi(-\mathrm{MAD}/\sigma) = 2\Phi(\mathrm{MAD}/\sigma) - 1 = 0.5$，故 $\Phi(\mathrm{MAD}/\sigma) = 0.75$（查标准正态分位数，参见 <a href="00-math-foundations.html#sec-5">第 0 章 §5</a>）：
-            </p>
-            $$
-            \frac{\mathrm{MAD}}{\sigma} = \Phi^{-1}(0.75) \approx 0.67449
-            \;\Longrightarrow\;
-            k = \frac{1}{\Phi^{-1}(0.75)} \approx 1.4826.
-            $$
-            <p>据此定义<strong>修正 Z 分数（Modified Z-Score）</strong>与鲁棒警戒边界：</p>
-            $$
-            M_i = \frac{0.6745 \cdot (x_i - \tilde{x})}{\mathrm{MAD}} = \frac{x_i - \tilde{x}}{1.4826 \cdot \mathrm{MAD}},
-            \qquad
-            \text{正常区间} = \bigl[\tilde{x} - c \cdot \hat{\sigma}_{\mathrm{MAD}},\ \tilde{x} + c \cdot \hat{\sigma}_{\mathrm{MAD}}\bigr],
-            $$
-            <p>工程中常取阈值 $c = 3.0$ 或 $3.5$（Iglewicz 与 Hoaglin 建议 $3.5$ 作为稳健离群点阈值）。</p>
-            <div class="derivation-takeaway">
-              <strong>直觉对比：</strong>回到刚才 29 天约 1000、1 天 3000 的例子，中位数仍稳守 $\tilde{x} = 1000$，修正标准差 $\hat{\sigma}_{\mathrm{MAD}}$ 仍保持在约 $20$ 左右；哪怕历史里连续出现 3 天故障极值，正常区间依然紧紧贴合真实业务水位，绝不会被掩盖漏报。唯一需要注意的退化边界是：若超过半数观测值完全相等导致 $\mathrm{MAD} = 0$（常见于低频稀疏指标），需退回均值绝对偏差（MeanAD）或基于泊松/二项分布的精确置信区间。
-            </div>
-          </div>
-
-          <h3 id="sec-2-3">当数据自带趋势与周期：STL 分解与 EWMA 控制图</h3>
-          <p>
-            MAD 解决了“极值污染”问题，但它仍然隐含了一个假设：历史窗口内的观测值围绕同一个平稳水平上下波动。面对真实互联网指标，这一假设往往会在两个方向上被打破：
-          </p>
-          <ol>
-            <li><strong>强季节性与长期趋势</strong>：例如外卖订单每周五至周日固定高于周一，且平台处于稳步增长期。若直接把过去 30 天混在一起算 MAD，正常周末常被误报为飙升，正常周一常被误报为下跌。</li>
-            <li><strong>微小但持续的阶跃漂移</strong>：若支付成功率从 $98.0\%$ 悄悄下滑到 $97.2\%$（幅度不到 $2\sigma$，但每天持续存在），逐日点检测可能连续一周都不触发报警，累积损失却十分惊人。</li>
-          </ol>
-
-          <p>
-            <strong>对策一：STL 周期趋势剥离（Seasonal-Trend Decomposition using Loess）</strong>。先将原序列 $Y_t$ 加法分解为趋势项 $T_t$、周期项 $S_t$ 与残差项 $R_t$：
-          </p>
-          $$
-          Y_t = T_t + S_t + R_t.
-          $$
-          <p>
-            若波动幅度随业务量级成比例放大（例如大促与平时方差不同），则先对原序列取对数 $\ln Y_t$ 转为乘法分解 $Y_t = T_t \cdot S_t \cdot R_t$。STL 底层使用局部加权回归（LOESS）平滑提取 $T_t$ 与 $S_t$，且可启用鲁棒迭代降权防止异常值扭曲趋势线。剥离之后，<strong>真正应当喂给 $3\sigma$ 或 MAD 检测器的对象是残差项 $R_t$</strong>，而非原始序列 $Y_t$。
-          </p>
-
-          <p>
-            <strong>对策二：EWMA 控制图（指数加权移动平均）捕获微小持续漂移</strong>。为了把历史微弱偏离累积放大，引入平滑系数 $\lambda \in (0, 1]$，构造递推统计量：
-          </p>
-
-          <div class="derivation-box">
-            <div class="box-title">推导：EWMA 控制图的递推形式与稳态方差公式</div>
-            <p>设初值 $Z_0 = \mu_0$（历史基线均值），每来一个新观测值 $X_t$（独立同分布、均值 $\mu_0$、方差 $\sigma^2$），更新：</p>
-            $$
-            Z_t = \lambda X_t + (1 - \lambda) Z_{t-1}, \qquad 0 \lt \lambda \le 1.
-            $$
-            <p>不断展开递推式，可以看到 $Z_t$ 是所有历史观测的几何衰减加权平均：</p>
-            $$
-            Z_t = \lambda \sum_{j=0}^{t-1} (1 - \lambda)^j X_{t-j} + (1 - \lambda)^t Z_0.
-            $$
-            <p>由于各期 $X_{t-j}$ 相互独立且方差均为 $\sigma^2$，求方差并利用等比数列求和公式 $\sum_{j=0}^{t-1} r^j = \frac{1 - r^t}{1 - r}$（其中 $r = (1 - \lambda)^2$）：</p>
-            $$
-            \mathrm{Var}(Z_t)
-            = \sigma^2 \lambda^2 \sum_{j=0}^{t-1} (1 - \lambda)^{2j}
-            = \sigma^2 \lambda^2 \cdot \frac{1 - (1 - \lambda)^{2t}}{1 - (1 - \lambda)^2}
-            = \sigma^2 \frac{\lambda}{2 - \lambda}\bigl[1 - (1 - \lambda)^{2t}\bigr].
-            $$
-            <p>于是，第 $t$ 期的时变控制限与 $t \to \infty$ 时的稳态控制限为：</p>
-            $$
-            \mathrm{UCL}_t / \mathrm{LCL}_t = \mu_0 \pm L \cdot \sigma \sqrt{\frac{\lambda}{2 - \lambda}\bigl[1 - (1 - \lambda)^{2t}\bigr]}
-            \;\xrightarrow{t \to \infty}\;
-            \mu_0 \pm L \cdot \sigma \sqrt{\frac{\lambda}{2 - \lambda}},
-            $$
-            <p>其中 $L$ 通常取 $2.7 \sim 3.0$，$\lambda$ 决定“记忆长度”：$\lambda$ 越小（如 $0.1 \sim 0.2$），对微小持续漂移越敏感；$\lambda = 1$ 时退化为普通逐点控制图（Shewhart 图）。</p>
-            <div class="derivation-takeaway">
-              <strong>实践组合建议：</strong>在生产监控中，往往先用 <strong>STL</strong>（对残差）消除周期趋势，再用 <strong>MAD 点检测</strong>抓突发大幅尖峰，同时并联 <strong>EWMA（$\lambda \approx 0.2$）</strong>抓持续 $0.5\sigma \sim 1.5\sigma$ 的温和滑坡，并将 $\sigma$ 替换为稳健的 $\hat{\sigma}_{\mathrm{MAD}}$，即可兼顾“不漏尖峰、不漏阴跌、不被大促掩盖”。
-            </div>
-          </div>
-
-          <p>
-            <strong>阶段小结与过渡：</strong>通过阶段一的口径/数据核查以及 STL + MAD + EWMA 的鲁棒统计边界，我们终于确认眼前的报警是一次货真价实的业务异动，且业务影响足以投入深挖。接下来面临的紧迫问题是：整体指标跌了这么多，究竟是哪一部分人群、哪一个渠道、还是哪一个转化环节造成的？下一节进入拆解与贡献度量化。
-          </p>
-        </section>
-
-        <!-- ==================== 4.3 横纵下钻与贡献度分解 ==================== -->
-        <section id="sec-3">
-          <h2>4.3 抽丝剥茧定位变化：横纵下钻与无残差贡献度分解</h2>
-
-          <p>
-            确认真异动之后，若只向团队报告“昨日整体支付转化率下降了 2.70 个百分点”，无人知道该修哪里。我们需要把一个宏观的整体变化量 $\Delta Y$，按业务路径切分并按数学结构<strong>不重不漏、无残差地</strong>分配到各个因子或群体身上，从而锁定真正的主要矛盾。
-          </p>
 
           <figure class="figure-box">
             <svg viewBox="0 0 920 326" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="异动分析四阶段排查与横纵嵌套下钻流程图">
@@ -675,6 +499,188 @@
             <figcaption><strong>图 4-2：</strong>异动分析四阶段排查主线及阶段二“横纵嵌套下钻”示意图。通过横向维度与纵向链路的交替收窄，可以将宏观异常迅速定位到可验证的具体人群与故障节点。</figcaption>
           </figure>
 
+          <h3 id="sec-2-1">阶段一：确认异动真实性与价值（排除假警报）</h3>
+          <p>
+            异动分析通常由监控告警、看板波动或业务反馈等<strong>“疑似波动”</strong>触发。拿到疑似波动后，应按<strong>排查成本由低到高</strong>快速过滤三步，确认这是否是一个值得投入精力深挖的“真异动”：
+          </p>
+
+          <h4>1. 对齐口径与可比基准，排除“伪异常”</h4>
+          <p>
+            首先快速对齐指标口径、时间窗口与统计范围是否一致，确保前后比较有意义。所谓异常，针对的应当是来自同一分布（或可转换至同一分布）、从而具备可比性的数据。
+          </p>
+          <div class="intuition-box">
+            <div class="box-title">核心原则</div>
+            <p style="margin:0;">拿<strong>“同周期、同场景、同量级”</strong>的历史正常数据去计算合理边界，再去衡量当前值，才具有可比性。（例如假期可能导致登录量暴增，不能简单拿它与一般工作日直接相比。）</p>
+          </div>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th style="width:24%;">比较基准</th>
+                  <th style="width:28%;">适合的场景</th>
+                  <th style="width:48%;">需要注意</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>环比</strong>（如与昨天比较）</td>
+                  <td>短期变化、周期性弱</td>
+                  <td>容易受星期效应影响</td>
+                </tr>
+                <tr>
+                  <td><strong>同比</strong>（如与上周同日比较）</td>
+                  <td>有明显周期性的业务</td>
+                  <td>节假日、促销活动可能错位</td>
+                </tr>
+                <tr>
+                  <td><strong>近期历史分布</strong>（如箱线图、$3\sigma$、MAD）</td>
+                  <td>业务整体相对稳定</td>
+                  <td>长期趋势和突发极值会影响边界（自动化鲁棒边界推导详见 <a href="#sec-4-2">§4.4.2</a>）</td>
+                </tr>
+                <tr>
+                  <td><strong>结合趋势与周期建立预测</strong>（如 STL / 时序模型）</td>
+                  <td>有明显增长趋势或季节规律</td>
+                  <td>需要考虑模型预测误差（见 <a href="#sec-4-2">§4.4.2</a>）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4>2. 核查数据链路，排除“数据故障”</h4>
+          <p>
+            在可比基准下确认存在明显偏离后，需进一步排除数据本身未被正确记录的情况（例如：<strong>数据任务延迟、埋点更新导致漏报、指标统计口径近期发生调整</strong>）：
+          </p>
+          <ul>
+            <li><strong>交叉核对：</strong>通过核对独立的数据来源和统计链路（如前端埋点 vs 后端业务库 / 支付流水）进行交叉验证。</li>
+            <li><strong>排查变更时间点：</strong>检查异动开始的时间点，是否与客户端/服务端版本发布或底层数据任务变更重合。</li>
+          </ul>
+
+          <h4>3. 评估业务价值，决定投入优先级</h4>
+          <p>
+            统计上显著异常，不代表业务上重要（大样本下极微小波动也能做到显著）；业务上重要的变化，也不一定能在小样本下达到统计显著。确认数据可信且超出正常波动后，需结合以下<strong>四个维度</strong>综合判断是否值得深挖：
+          </p>
+          <ul>
+            <li><strong>变化幅度</strong>（相对变化比例）</li>
+            <li><strong>绝对影响</strong>（涉及的订单量、GMV、受影响用户绝对规模）</li>
+            <li><strong>持续时间</strong>（偶发毛刺还是持续偏离）</li>
+            <li><strong>影响范围</strong>（局部渠道/版本还是全局核心链路）</li>
+          </ul>
+
+          <h3 id="sec-2-2">阶段二：拆解指标，定位问题范围</h3>
+          <p>
+            确认异动真实且有业务价值后，通过指标拆解快速缩小问题范围：
+          </p>
+          <ol>
+            <li><strong>横向拆解（按维度切分）：</strong>根据业务维度（如渠道、地区、年龄、新老用户、设备版本）拆解，回答<strong>“变化集中在哪些群体”</strong>。</li>
+            <li><strong>纵向拆解（按关系/链路切分）：</strong>根据指标构成关系或业务漏斗拆解（如销售额拆分为 $\text{订单数} \times \text{客单价}$，转化率拆分为各漏斗环节），回答<strong>“哪个构成因素或业务环节发生了变化”</strong>。</li>
+          </ol>
+          <p>
+            同一个指标既可以横向拆，也可以纵向拆，实际排查中往往多层交替嵌套使用，例如：<em>整体转化率下降 → <strong>横向</strong>定位到推荐渠道异常 → <strong>纵向</strong>定位到支付环节掉点 → <strong>再横向</strong>定位到特定 Android 版本报错。</em>
+          </p>
+          <div class="pitfall-box">
+            <div class="box-title">注意结构效应（辛普森悖论）</div>
+            <p style="margin:0;">
+              对于比率或均值类指标（$\text{整体平均水平} = \sum \text{分组权重} \times \text{组内平均}$），可能出现<strong>每个组的组内水平变化趋势与总体水平变化趋势不一致</strong>的情况，这通常是由于各组权重（流量或人群结构）变化导致的。具体五类指标数学结构与无残差贡献度计算公式，集中放在 <a href="#sec-3">§4.3 核心定量工具一</a>。
+            </p>
+          </div>
+
+          <h3 id="sec-2-3">阶段三：提出假设并验证归因</h3>
+
+          <h4>1. 基于内外因框架提出假设</h4>
+          <p>定位到异常集中的群体或环节后，从外部环境与内部变动两个维度推测原因：</p>
+          <ul>
+            <li><strong>外因：</strong>竞品动作、节假日效应、社会或行业事件等。</li>
+            <li><strong>内因：</strong>产品侧（功能改版、交互调整）、技术侧（接口报错、版本故障、性能延迟）、运营侧（优惠券规则、活动起止、商品库存）、渠道侧（投放素材、流量来源调整）。</li>
+          </ul>
+          <p>不同假设必须预先对应<strong>可观测的业务证据</strong>（以及可用于排除它的反证）：</p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th style="width:22%;">业务假设</th>
+                  <th style="width:46%;">应当看到什么证据</th>
+                  <th style="width:32%;">可用于排除的反证</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>广告流量质量变差</strong></td>
+                  <td>新增流量来源占比变化，进入后浏览、加购等下游环节同步变差</td>
+                  <td>老客或自然流量同步恶化，或仅末端支付环节掉点</td>
+                </tr>
+                <tr>
+                  <td><strong>支付功能故障</strong></td>
+                  <td>支付发起量相对正常，但支付成功率骤降，相关错误日志明显增加</td>
+                  <td>错误日志无异常，或旧版客户端未发版却同步下跌</td>
+                </tr>
+                <tr>
+                  <td><strong>优惠券规则变更</strong></td>
+                  <td>受影响商品或人群更集中，优惠券核销/使用失败率上升</td>
+                  <td>无券订单与非活动类目出现相同比例的转化滑坡</td>
+                </tr>
+                <tr>
+                  <td><strong>商品缺货</strong></td>
+                  <td>相关热销商品库存下降，缺货提示曝光或下单失败率增加</td>
+                  <td>库存充足的标品类目或服务类目同样下滑</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4>2. 用完整业务证据链验证假设</h4>
+          <p>
+            验证异动原因主要依靠<strong>完整的业务证据链</strong>。例如支付转化率突然下降、怀疑新版本存在支付故障时，至少要核验：
+          </p>
+          <ul>
+            <li>下降时间与新版本发布时间高度吻合；</li>
+            <li>新版本出现大量支付接口报错（且未升级的旧版本指标平稳）；</li>
+            <li>失败订单对应的错误日志能够稳定复现问题；</li>
+            <li>修复或回滚上线后，接口错误消失，支付成功率恢复正常。</li>
+          </ul>
+          <p>
+            这些证据已足以支撑该归因。但如果证据只有“改版后转化率下降”，则不足以下结论——因为同期可能还叠加了渠道调整、大促结束等其他变化。
+          </p>
+          <div class="insight-box">
+            <div class="box-title">归因判断关键</div>
+            <p style="margin:0;">
+              <strong>时间先后、影响范围和作用机制能否相互印证，以及是否存在其他合理解释。</strong>如果需要量化某次已发生的策略变动或外部事件带来的净影响，可查阅 <a href="#sec-4-1">§4.4.1 准实验因果推断（PSM 与 DID）</a>。
+            </p>
+          </div>
+
+          <h3 id="sec-2-4">阶段四：制定方案与效果复盘</h3>
+          <p>分析结论必须连接到具体的业务行动，不同根因对应不同动作：</p>
+          <ul>
+            <li><strong>数据漏报：</strong>修复统计链路、回补历史数据。</li>
+            <li><strong>支付 / 技术故障：</strong>修复缺陷或回滚版本，持续观察支付成功率恢复情况。</li>
+            <li><strong>流量质量下降：</strong>调整投放渠道来源或人群定向策略。</li>
+            <li><strong>人群结构变化：</strong>结合获客目标和后续长期价值综合评估，不能仅看到短期转化率走低就认定策略失败。</li>
+          </ul>
+
+          <p>行动落地后仍需执行<strong>闭环复盘三问</strong>：</p>
+          <div class="pitfall-box">
+            <div class="box-title">闭环复盘三问 &amp; 全局视角警示</div>
+            <ol style="margin-bottom:0.6em;">
+              <li><strong>目标指标是否回到合理水平？</strong></li>
+              <li><strong>对应的中间环节是否恢复？</strong></li>
+              <li><strong>有没有给其他指标（护栏/规模/利润）带来负面影响？</strong></li>
+            </ol>
+            <p style="margin:0;">
+              例如，在低转化渠道占比上升拉低整体转化率时，直接关停低转化率渠道确实能让整体转化率上升，但<strong>总订单量和总利润反而下降</strong>。因此，指标“恢复与否”必须结合最初的业务目标综合判断。
+            </p>
+          </div>
+        </section>
+
+        <!-- ==================== 4.3 核心定量工具一：指标拆解与贡献度 ==================== -->
+        <section id="sec-3">
+          <h2>4.3 核心定量工具一：指标拆解与无残差贡献度计算</h2>
+          <div class="intuition-box">
+            <div class="box-title">使用前先记住这条原则</div>
+            <p style="margin:0;">
+              <strong>指标类型看“指标怎么算”，分解方法看“你想解释什么变化”。</strong>横向、纵向是业务分析方向；加法、乘法、除法、加权平均是底层数学结构——<strong>两者没有固定的一一对应关系</strong>，同一个指标往往在不同问题下采用不同拆解。
+            </p>
+          </div>
           <h3 id="sec-3-1">横纵下钻与五类指标的数学结构</h3>
           <p>
             在业务分析中，<strong>横向拆解</strong>回答“变化集中在哪些群体”（如渠道、地区、新老客、设备版本），<strong>纵向拆解</strong>回答“哪个构成因子或业务环节发生了变化”（如 $\text{GMV} = \text{订单数} \times \text{客单价}$，或转化漏斗各步转换率）。实际排查中往往多层嵌套交替使用。但要定量算出“每个部分对总变化贡献了多少”，必须先识别该指标在当前拆解下的<strong>底层数学结构</strong>。常见指标可归纳为五类：
@@ -995,7 +1001,7 @@
           \Delta w_B \bigl(\bar{r}_A - \bar{r}_B\bigr) \;\gt\; \bar{w}_A \Delta r_A + \bar{w}_B \Delta r_B.
           $$
           <p>
-            代入本例验证：左边 $0.40 \times (12.45\% - 3.45\%) = 3.60\text{ pp}$，严格大于右边 $0.40 \times 0.90\% + 0.60 \times 0.90\% = 0.90\text{ pp}$，反转必然发生！这也警示我们在业务复盘中，切忌仅凭整体转化率下滑就贸然关停低转化的新渠道（详见 §4.4.1）。
+            代入本例验证：左边 $0.40 \times (12.45\% - 3.45\%) = 3.60\text{ pp}$，严格大于右边 $0.40 \times 0.90\% + 0.60 \times 0.90\% = 0.90\text{ pp}$，反转必然发生！这也警示我们在业务复盘中，切忌仅凭整体转化率下滑就贸然关停低转化的新渠道（详见 <a href="#sec-2-4">§4.2.4 阶段四</a>）。
           </p>
 
           <h3 id="sec-3-4">去重计数型 DAU 的破局：增长会计恒等式与 Quick Ratio</h3>
@@ -1026,69 +1032,213 @@
           </p>
 
           <p>
-            <strong>阶段小结与过渡：</strong>通过横纵下钻与五类数学结构的无残差分解，我们已经能非常精确地回答<strong>“数值变化发生在哪里”</strong>。但请特别注意一个容易被混淆的边界：<strong>贡献度分解只是代数恒等式，它告诉我们算术账本上谁占了大头，却并没有证明“是谁导致了这一切”</strong>。接下来 §4.4 将迈出从“定位变化”到“验证因果”的关键一步。
+            <strong>阶段小结与过渡：</strong>通过横纵下钻与五类数学结构的无残差分解，我们已经能非常精确地回答<strong>“数值变化发生在哪里”</strong>。但请特别注意一个容易被混淆的边界：<strong>贡献度分解只是代数恒等式，它告诉我们算术账本上谁占了大头，却并没有证明“是谁导致了这一切”</strong>。定量分解完成后，如需评估某次策略/事件的净效应或搭建自动化监控边界，可查阅 §4.4。
           </p>
         </section>
 
-        <!-- ==================== 4.4 证据链、伪相关陷阱与准实验 ==================== -->
+        <!-- ==================== 4.4 核心定量工具二：准实验与自动化监控 ==================== -->
         <section id="sec-4">
-          <h2>4.4 从“哪里变了”到“为什么变了”：证据链、伪相关陷阱与准实验</h2>
-
+          <h2>4.4 核心定量工具二：准实验因果推断与自动化监控边界</h2>
           <p>
-            假设我们在 §4.3 已经把转化率下跌定位到“Android 某版本支付环节”。此时很容易产生一种冲动：“刚才查到周二上了新版支付弹窗，一定是它害的！”然而，在复杂的线上系统中，同一天往往同时发生着版本发布、投放调价、竞品促销与自然周期变化。要从<strong>“哪里变了”</strong>跨越到<strong>“为什么变了”</strong>，我们需要严谨的证据链、对统计伪相关的清醒警惕，以及在无法随机实验时评估净效应的准实验工具。
+            本节收纳 §4.2 排查主线背后的两套独立定量工具：<strong>§4.4.1 准实验因果推断（PSM / DID）</strong>用于在阶段三量化无法随机实验时的净效应；<strong>§4.4.2 自动化鲁棒监控边界（MAD / STL / EWMA）</strong>用于在阶段一批量替代人工划定历史正常区间。
+          </p>
+          <h3 id="sec-4-1">准实验因果推断：PSM、DID 与 PSM-DID（服务于阶段三净效应量化）</h3>
+          <p>
+            那么，当某项策略已经历史全量或定向执行（例如只给高价值人群发了优惠券），或发生了一次突发外部事件，我们无法重来一遍随机实验，却仍希望尽量剔除偏差、量化真实净效应时，该怎么办？计量经济学提供了三类常用的<strong>准实验（Quasi-Experimental）</strong>方法：
           </p>
 
-          <h3 id="sec-4-1">阶段三与阶段四：内外因假设-证据矩阵与排他验证</h3>
+          <h4>1. PSM（Propensity Score Matching，倾向得分匹配）</h4>
           <p>
-            在定位到异常群体与环节后，先从<strong>外因</strong>（竞品动作、节假日、社会与行业事件）和<strong>内因</strong>（产品改版、技术接口故障与延迟、运营优惠券与库存、渠道投放素材与人群）两个维度列出竞争性假设。关键纪律是：<strong>每条假设必须预先写明“如果它为真，应当在哪些独立观测指标上看到什么证据”</strong>，否则就只是事后编故事。
+            直接对比“发券用户”和“未发券用户”存在明显的<strong>选择偏差</strong>——运营往往偏向给本来就爱买的高消费人群发券。PSM 的思路是“在非实验数据中找一批干预前条件几乎一样的人来比较”：
           </p>
+          <ol>
+            <li>收集<strong>干预之前</strong>的用户协变量 $X$（如历史消费额、购买频次、活跃度、注册时长；<strong>严禁混入受干预影响的事后变量</strong>）。</li>
+            <li>训练分类模型（如逻辑回归）估计每个样本接受干预的条件概率——即<strong>倾向得分</strong> $e(X) = \Pr(T = 1 \mid X)$。</li>
+            <li>检验<strong>共同支撑假设</strong>（两组得分分布存在充分重叠区域），在重叠区内为处理组样本匹配得分相近的对照组样本。</li>
+            <li>进行<strong>平衡性检验</strong>（如检查各特征标准化均值差 SMD 是否明显缩小至 $\lt 0.1$ 级别），确认可观测特征平衡后再比较结果均值差。</li>
+          </ol>
+          <p><strong>核心局限：</strong>PSM 只能消除<strong>已观测特征</strong>引起的偏差；如果存在未观测混杂（例如用户当期突发的购买意图），匹配后依然有偏。</p>
+
+          <h4>2. DID（Difference-in-Differences，双重差分）</h4>
+          <p>
+            当拥有干预前后的多期面板数据时，DID 通过两次做差，同时消除<strong>“两组固有的基线差异”</strong>与<strong>“共同的外部时间趋势”</strong>：
+          </p>
+          $$
+          \widehat{\tau}_{\mathrm{DID}} = \bigl(\bar{Y}_{T,\text{后}} - \bar{Y}_{T,\text{前}}\bigr) - \bigl(\bar{Y}_{C,\text{后}} - \bar{Y}_{C,\text{前}}\bigr).
+          $$
 
           <div class="table-wrap">
             <table class="compare-table">
               <thead>
                 <tr>
-                  <th style="width:22%;">竞争性业务假设</th>
-                  <th style="width:46%;">应当同步观测到的可验证证据</th>
-                  <th style="width:32%;">可用于排除该假设的反证</th>
+                  <th>分组</th>
+                  <th>发券前均值</th>
+                  <th>发券后均值</th>
+                  <th>组内前后变化</th>
+                  <th>反事实推演与说明</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>广告流量质量变差</strong></td>
-                  <td>新增来源占比显著变化；进入后的浏览、加购、下单等下游环节同步走低</td>
-                  <td>老客或自然流量出现同等幅度恶化，或仅末端支付环节掉点</td>
+                  <td><strong>发券组（处理组 $T$）</strong></td>
+                  <td>100 元</td>
+                  <td>150 元</td>
+                  <td><strong>$+50$ 元</strong></td>
+                  <td>若无发券，预计沿大盘趋势涨至 $100 + 20 = 120$ 元</td>
                 </tr>
                 <tr>
-                  <td><strong>支付功能故障</strong></td>
-                  <td>支付发起量相对正常，但支付成功率骤降；相关接口错误日志与耗时明显飙升</td>
-                  <td>错误日志无异常，或旧版客户端未发版却同步下跌</td>
+                  <td><strong>未发券组（对照组 $C$）</strong></td>
+                  <td>80 元</td>
+                  <td>100 元</td>
+                  <td><strong>$+20$ 元</strong></td>
+                  <td>反映节假日/行业旺季等共同外部自然增长</td>
                 </tr>
                 <tr>
-                  <td><strong>优惠券规则变更</strong></td>
-                  <td>异常高度集中在适用该券的商品或人群；核销失败/不可用提示曝光上升</td>
-                  <td>无券订单与非活动类目出现相同比例的转化滑坡</td>
-                </tr>
-                <tr>
-                  <td><strong>核心商品缺货</strong></td>
-                  <td>热销 SKU 库存水位骤降；缺货提示曝光或提交订单失败率同步上升</td>
-                  <td>库存充足的标品类目或服务类目同样下滑</td>
+                  <td><strong>双重差分（净效应）</strong></td>
+                  <td>基线差 $+20$ 元</td>
+                  <td>事后差 $+50$ 元</td>
+                  <td><strong>$\mathbf{+30}$ 元</strong></td>
+                  <td>$(150 - 100) - (100 - 80) = 30$ 元（多出的部分归因于券）</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           <p>
-            一条站得住脚的归因需要形成<strong>排他性闭环证据链</strong>。例如确认“新版本支付故障”时，必须同时满足：① 下降时刻与灰度放量时刻高度吻合；② 新版本产生大量特定支付报错日志且可稳定复现；③ 对照同期未升级的旧版本指标保持平稳；④ 回滚或热修上线后，报错清零且支付成功率随之恢复。单一的“改版后下降”远不足以定论。
+            只看发券组前后对比会高估为 50 元；只看发券后两组对比也会误判为 50 元。DID 的关键前提是<strong>平行趋势假设（Parallel Trends Assumption）</strong>：即如果没有发券，处理组与对照组的结果指标平均变化趋势应当保持一致（允许基线水平不同，如 100 元与 80 元）。实操中会检验干预前多期的趋势是否平行，但<strong>事前平行并不能绝对保证事后平行</strong>——若处理组在干预期间独享了另一项活动，或优惠券对对照组产生了替代/溢出效应，DID 估计依然会失真。
+          </p>
+
+          <h4>3. PSM-DID：两者优势互补</h4>
+          <p>
+            当处理组与对照组的初始特征差异过大、很难令人信服地满足平行趋势假设时，实务中常采用两阶段组合策略：<strong>先用干预前特征执行 PSM</strong>，筛选出可比的对照组样本，再在匹配后的共同支撑子集上运行 <strong>DID</strong>。这样便能同时控制“可观测特征的选择偏差”与“不随时间变化的个体固定效应”。
+          </p>
+
+          <h4 id="sec-4-1-bounds">观测性归因的能力边界与方法选型对照</h4>
+          <p>
+            综合看，无论是基于业务日志的假设-证据链、回归建模，还是 PSM、DID 与 PSM-DID，它们都属于<strong>观测性归因（Observational Attribution）</strong>——在数据生成之后，我们试图通过统计调整或历史对比去反推反事实。这类方法始终存在一道无法从根本上彻底消除的固有边界：<strong>未观测混杂（Unobserved Confounding）</strong>与事后平行趋势假设均无法被观测数据本身完全证伪。
+          </p>
+          <p>
+            在实际工作中，面对不同阶段和成本约束的决策问题，可以按下面的证据强度梯度选择方法：<strong>描述性贡献拆解</strong>（回答“变了多少、哪里变了”，无因果保证）→ <strong>多维证据链与排除法</strong>（排查口径、故障与已知外部事件）→ <strong>准实验 PSM/DID</strong>（适合已全量上线、无法随机分流的回顾性评估，需明确假设前提并做敏感性检验）→ <strong>随机对照实验</strong>（当重要策略值得付出事前设计成本时，通过随机化切断已观测及未观测混杂因子与处理分配之间的关联，提供最强的因果证据）。
+          </p>
+          <h3 id="sec-4-2">自动化异常监控的鲁棒统计边界（服务于阶段一比较基准）</h3>
+          <p>
+            人工盯看板无法扩展到成百上千条指标，于是最朴素的自动化监控基线诞生了：取过去 $n$ 天的历史值 $x_1, \dots, x_n$，计算样本均值 $\bar{x}$ 与样本标准差 $s$，把超出 $[\bar{x} - 3s,\ \bar{x} + 3s]$ 的点标记为异常。依据正态分布性质（参见 <a href="00-math-foundations.html#sec-5">第 0 章 §5</a>），若数据服从正态分布，落在 $[\mu - 3\sigma, \mu + 3\sigma]$ 之外的概率仅约 $0.27\%$，误报率似乎很低。
           </p>
 
           <div class="pitfall-box">
-            <div class="box-title">⚠️ 阶段四行动复盘警示：优化局部指标可能损害全局目标</div>
+            <div class="box-title">⚠️ 基线的致命失效：历史极值引发的“掩盖效应（Masking Effect）”</div>
             <p>
-              行动落地后，必须回到最初的北极星与护栏指标检验“是否真的恢复健康”。例如面对 §4.3.3 的双渠道辛普森悖论案例，若某团队为了把整体转化率从 $5.70\%$ 拉回 $8.40\%$ 而粗暴关停低转化的信息流渠道 B，整体转化率确实会立刻飙升至 $12.9\%$——但<strong>总订单量、新客规模与总利润反而可能大幅萎缩</strong>。因为商业目标从来不是最大化单一比率，而是在利润与留存护栏下最大化长期净收益。
+              样本均值 $\bar{x}$ 和样本标准差 $s$ 的<strong>崩坏点（Breakdown Point）为 0%</strong>——哪怕历史窗口中仅仅掺入 <strong>1 个</strong>大促峰值或采集故障尖峰，就能把 $\bar{x}$ 与 $s$ 拉到任意大！例如，近 30 天某日均订单量稳定在 1000（波动约 $\pm 20$），其中仅有一天因“双 11”冲到 3000：
             </p>
+            <ul>
+              <li>此时样本均值被拉高至 $\bar{x} \approx 1067$，样本标准差从 $20$ 激增至 $s \approx 365$。</li>
+              <li>$3\sigma$ 警戒区间膨胀为 $[1067 - 1095,\ 1067 + 1095] = [-28,\ 2162]$！</li>
+              <li>哪怕第二天业务真实腰斩跌到 500（下跌 50%），监控依然静默——这就是典型的<strong>掩盖效应导致漏报</strong>。</li>
+            </ul>
           </div>
 
-          <h3 id="sec-4-2">伪相关警示：为什么“预测拟合极高”仍会给出完全错误的归因？</h3>
+          <p>
+            为了根除单个极值劫持统计边界的弱点，自然而然的改进是用<strong>崩坏点高达 50% 的中位数（Median）</strong>替代均值，用<strong>中位数绝对偏差（Median Absolute Deviation, MAD）</strong>替代标准差：
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">推导：MAD 鲁棒边界与正态一致性系数 $1.4826$ 的来源</div>
+            <p>给定窗口观测值 $x_1, \dots, x_n$，记样本中位数为 $\tilde{x} = \mathrm{median}(x_i)$，定义：</p>
+            $$
+            \mathrm{MAD} = \mathrm{median}\bigl(|x_i - \tilde{x}|\bigr).
+            $$
+            <p>
+              如果直接用 $\mathrm{MAD}$ 取代标准差 $\sigma$，尺度和正态分布不一致。为了在无异常的正态数据 $X \sim \mathcal{N}(\mu, \sigma^2)$ 下使修正后的尺度估计 $\hat{\sigma}_{\mathrm{MAD}} = k \cdot \mathrm{MAD}$ 保持<strong>一致性</strong>（即期望/极限恰好等于 $\sigma$），我们利用中位数定义求解：
+            </p>
+            $$
+            \Pr\bigl(|X - \mu| \le \mathrm{MAD}\bigr) = \frac{1}{2}
+            \;\Longleftrightarrow\;
+            \Pr\left(\frac{|X - \mu|}{\sigma} \le \frac{\mathrm{MAD}}{\sigma}\right) = \frac{1}{2}.
+            $$
+            <p>
+              设 $Z = (X-\mu)/\sigma \sim \mathcal{N}(0,1)$，由对称性可得 $\Phi(\mathrm{MAD}/\sigma) - \Phi(-\mathrm{MAD}/\sigma) = 2\Phi(\mathrm{MAD}/\sigma) - 1 = 0.5$，故 $\Phi(\mathrm{MAD}/\sigma) = 0.75$（查标准正态分位数，参见 <a href="00-math-foundations.html#sec-5">第 0 章 §5</a>）：
+            </p>
+            $$
+            \frac{\mathrm{MAD}}{\sigma} = \Phi^{-1}(0.75) \approx 0.67449
+            \;\Longrightarrow\;
+            k = \frac{1}{\Phi^{-1}(0.75)} \approx 1.4826.
+            $$
+            <p>据此定义<strong>修正 Z 分数（Modified Z-Score）</strong>与鲁棒警戒边界：</p>
+            $$
+            M_i = \frac{0.6745 \cdot (x_i - \tilde{x})}{\mathrm{MAD}} = \frac{x_i - \tilde{x}}{1.4826 \cdot \mathrm{MAD}},
+            \qquad
+            \text{正常区间} = \bigl[\tilde{x} - c \cdot \hat{\sigma}_{\mathrm{MAD}},\ \tilde{x} + c \cdot \hat{\sigma}_{\mathrm{MAD}}\bigr],
+            $$
+            <p>工程中常取阈值 $c = 3.0$ 或 $3.5$（Iglewicz 与 Hoaglin 建议 $3.5$ 作为稳健离群点阈值）。</p>
+            <div class="derivation-takeaway">
+              <strong>直觉对比：</strong>回到刚才 29 天约 1000、1 天 3000 的例子，中位数仍稳守 $\tilde{x} = 1000$，修正标准差 $\hat{\sigma}_{\mathrm{MAD}}$ 仍保持在约 $20$ 左右；哪怕历史里连续出现 3 天故障极值，正常区间依然紧紧贴合真实业务水位，绝不会被掩盖漏报。唯一需要注意的退化边界是：若超过半数观测值完全相等导致 $\mathrm{MAD} = 0$（常见于低频稀疏指标），需退回均值绝对偏差（MeanAD）或基于泊松/二项分布的精确置信区间。
+            </div>
+          </div>
+
+          <h4 id="sec-4-2-stl">当数据自带趋势与周期：STL 分解与 EWMA 控制图</h4>
+          <p>
+            MAD 解决了“极值污染”问题，但它仍然隐含了一个假设：历史窗口内的观测值围绕同一个平稳水平上下波动。面对真实互联网指标，这一假设往往会在两个方向上被打破：
+          </p>
+          <ol>
+            <li><strong>强季节性与长期趋势</strong>：例如外卖订单每周五至周日固定高于周一，且平台处于稳步增长期。若直接把过去 30 天混在一起算 MAD，正常周末常被误报为飙升，正常周一常被误报为下跌。</li>
+            <li><strong>微小但持续的阶跃漂移</strong>：若支付成功率从 $98.0\%$ 悄悄下滑到 $97.2\%$（幅度不到 $2\sigma$，但每天持续存在），逐日点检测可能连续一周都不触发报警，累积损失却十分惊人。</li>
+          </ol>
+
+          <p>
+            <strong>对策一：STL 周期趋势剥离（Seasonal-Trend Decomposition using Loess）</strong>。先将原序列 $Y_t$ 加法分解为趋势项 $T_t$、周期项 $S_t$ 与残差项 $R_t$：
+          </p>
+          $$
+          Y_t = T_t + S_t + R_t.
+          $$
+          <p>
+            若波动幅度随业务量级成比例放大（例如大促与平时方差不同），则先对原序列取对数 $\ln Y_t$ 转为乘法分解 $Y_t = T_t \cdot S_t \cdot R_t$。STL 底层使用局部加权回归（LOESS）平滑提取 $T_t$ 与 $S_t$，且可启用鲁棒迭代降权防止异常值扭曲趋势线。剥离之后，<strong>真正应当喂给 $3\sigma$ 或 MAD 检测器的对象是残差项 $R_t$</strong>，而非原始序列 $Y_t$。
+          </p>
+
+          <p>
+            <strong>对策二：EWMA 控制图（指数加权移动平均）捕获微小持续漂移</strong>。为了把历史微弱偏离累积放大，引入平滑系数 $\lambda \in (0, 1]$，构造递推统计量：
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">推导：EWMA 控制图的递推形式与稳态方差公式</div>
+            <p>设初值 $Z_0 = \mu_0$（历史基线均值），每来一个新观测值 $X_t$（独立同分布、均值 $\mu_0$、方差 $\sigma^2$），更新：</p>
+            $$
+            Z_t = \lambda X_t + (1 - \lambda) Z_{t-1}, \qquad 0 \lt \lambda \le 1.
+            $$
+            <p>不断展开递推式，可以看到 $Z_t$ 是所有历史观测的几何衰减加权平均：</p>
+            $$
+            Z_t = \lambda \sum_{j=0}^{t-1} (1 - \lambda)^j X_{t-j} + (1 - \lambda)^t Z_0.
+            $$
+            <p>由于各期 $X_{t-j}$ 相互独立且方差均为 $\sigma^2$，求方差并利用等比数列求和公式 $\sum_{j=0}^{t-1} r^j = \frac{1 - r^t}{1 - r}$（其中 $r = (1 - \lambda)^2$）：</p>
+            $$
+            \mathrm{Var}(Z_t)
+            = \sigma^2 \lambda^2 \sum_{j=0}^{t-1} (1 - \lambda)^{2j}
+            = \sigma^2 \lambda^2 \cdot \frac{1 - (1 - \lambda)^{2t}}{1 - (1 - \lambda)^2}
+            = \sigma^2 \frac{\lambda}{2 - \lambda}\bigl[1 - (1 - \lambda)^{2t}\bigr].
+            $$
+            <p>于是，第 $t$ 期的时变控制限与 $t \to \infty$ 时的稳态控制限为：</p>
+            $$
+            \mathrm{UCL}_t / \mathrm{LCL}_t = \mu_0 \pm L \cdot \sigma \sqrt{\frac{\lambda}{2 - \lambda}\bigl[1 - (1 - \lambda)^{2t}\bigr]}
+            \;\xrightarrow{t \to \infty}\;
+            \mu_0 \pm L \cdot \sigma \sqrt{\frac{\lambda}{2 - \lambda}},
+            $$
+            <p>其中 $L$ 通常取 $2.7 \sim 3.0$，$\lambda$ 决定“记忆长度”：$\lambda$ 越小（如 $0.1 \sim 0.2$），对微小持续漂移越敏感；$\lambda = 1$ 时退化为普通逐点控制图（Shewhart 图）。</p>
+            <div class="derivation-takeaway">
+              <strong>实践组合建议：</strong>在生产监控中，往往先用 <strong>STL</strong>（对残差）消除周期趋势，再用 <strong>MAD 点检测</strong>抓突发大幅尖峰，同时并联 <strong>EWMA（$\lambda \approx 0.2$）</strong>抓持续 $0.5\sigma \sim 1.5\sigma$ 的温和滑坡，并将 $\sigma$ 替换为稳健的 $\hat{\sigma}_{\mathrm{MAD}}$，即可兼顾“不漏尖峰、不漏阴跌、不被大促掩盖”。
+            </div>
+          </div>
+
+          <p>
+            <strong>阶段小结与过渡：</strong>工程实践中，将 STL + MAD + EWMA 作为阶段一的自动比较基准筛出候选波动后，再人工跟进口径/数据链路核查与四维价值评估，即可高效跑通异动分析闭环。
+          </p>
+        </section>
+
+        <!-- ==================== 4.5 延伸研究案例附录 ==================== -->
+        <section id="sec-5">
+          <h2>4.5 延伸研究案例附录：动力学误设与历史相似约束预测</h2>
+          <p>
+            本附录独立收纳两则与时间序列归因和预测紧密相关的研究笔记（原汁原味保留全部仿真设定与三城实验结果表），不打断 §4.2 商业异动排查主线，但在理解“为何高拟合不等于因果”以及“如何融合历史相似周期做中长期预测”时极具参考价值。
+          </p>
+          <h3 id="sec-5-1">错误因果假设的偏差：SIRS 动力学中的方向反转与变量误选</h3>
           <p>
             当证据链不明显时，很多分析师习惯求助于回归模型或黑盒机器学习：“把所有可能的外部因素和内部特征放进去拟合指标，看哪个变量的回归系数显著、或者哪个特征重要性最高，而且只要 $R^2$ 够高，结论应该就可靠吧？”
           </p>
@@ -1336,7 +1486,16 @@
             </p>
           </div>
 
-          <h4 id="sec-4-2-pf">延伸研究笔记：结合领域动力学与历史相似约束的贝叶斯预测（mPF 与 90 天评分粒子滤波）</h4>
+                    <div class="intuition-box">
+            <div class="box-title">常见改进建模方向</div>
+            <ol style="margin-bottom:0;">
+              <li>使用与动力学建模假设匹配的因果分析模型（如 DLNM、GAM），并据此合理设定基函数。</li>
+              <li>通过不同函数假设的 ODE 模型指标筛选结构（如 LASSO-ODE）。</li>
+              <li>使用神经网络方法拟合隐含传播率 $\beta_t$。</li>
+            </ol>
+          </div>
+
+          <h3 id="sec-5-2">使用历史约束的粒子滤波（mPF 与 90 天相似评分实验）</h3>
           <p>
             既然忽略状态变量的纯统计回归容易失真，在时间序列中长期预测（如疾病预警或强周期业务基线预测）中，一种正向破局思路是在保留动力学机理（状态转移）的同时，于<strong>贝叶斯更新中引入相似历史作为约束</strong>（参考历史同期约束粒子滤波 mPF）。
           </p>
@@ -1390,97 +1549,19 @@
             </table>
           </div>
           <p>
-            <strong>规律小结：</strong>纯随机游走在 28～60 天中长期步长上误差急剧发散（如咸阳 60 天 RMSE 高达 6203.88）；<strong>SARIMA</strong> 在 1 天超短期预测上凭借强自回归惯性占优；而<strong>90 天评分 + 加权病例约束 PF</strong> 在 14～60 天中长期预测中兼顾了近期动态与历史相似周期，三座城市上均展现出显著的稳定性优势。这也与 §4.2 异动基线预测的设计思路一致——不同预测步长应选用匹配不同信息来源的模型。
+            <strong>规律小结：</strong>纯随机游走在 28～60 天中长期步长上误差急剧发散（如咸阳 60 天 RMSE 高达 6203.88）；<strong>SARIMA</strong> 在 1 天超短期预测上凭借强自回归惯性占优；而<strong>90 天评分 + 加权病例约束 PF</strong> 在 14～60 天中长期预测中兼顾了近期动态与历史相似周期，三座城市上均展现出显著的稳定性优势。这也与 §4.4.2 自动化监控基线的设计思路一致——不同预测步长应选用匹配不同信息来源的模型。
           </p>
 
-          <h3 id="sec-4-3">无法随机实验时的净效应评估：PSM、DID 与 PSM-DID</h3>
-          <p>
-            那么，当某项策略已经历史全量或定向执行（例如只给高价值人群发了优惠券），或发生了一次突发外部事件，我们无法重来一遍随机实验，却仍希望尽量剔除偏差、量化真实净效应时，该怎么办？计量经济学提供了三类常用的<strong>准实验（Quasi-Experimental）</strong>方法：
-          </p>
-
-          <h4>1. PSM（Propensity Score Matching，倾向得分匹配）</h4>
-          <p>
-            直接对比“发券用户”和“未发券用户”存在明显的<strong>选择偏差</strong>——运营往往偏向给本来就爱买的高消费人群发券。PSM 的思路是“在非实验数据中找一批干预前条件几乎一样的人来比较”：
-          </p>
-          <ol>
-            <li>收集<strong>干预之前</strong>的用户协变量 $X$（如历史消费额、购买频次、活跃度、注册时长；<strong>严禁混入受干预影响的事后变量</strong>）。</li>
-            <li>训练分类模型（如逻辑回归）估计每个样本接受干预的条件概率——即<strong>倾向得分</strong> $e(X) = \Pr(T = 1 \mid X)$。</li>
-            <li>检验<strong>共同支撑假设</strong>（两组得分分布存在充分重叠区域），在重叠区内为处理组样本匹配得分相近的对照组样本。</li>
-            <li>进行<strong>平衡性检验</strong>（如检查各特征标准化均值差 SMD 是否明显缩小至 $\lt 0.1$ 级别），确认可观测特征平衡后再比较结果均值差。</li>
-          </ol>
-          <p><strong>核心局限：</strong>PSM 只能消除<strong>已观测特征</strong>引起的偏差；如果存在未观测混杂（例如用户当期突发的购买意图），匹配后依然有偏。</p>
-
-          <h4>2. DID（Difference-in-Differences，双重差分）</h4>
-          <p>
-            当拥有干预前后的多期面板数据时，DID 通过两次做差，同时消除<strong>“两组固有的基线差异”</strong>与<strong>“共同的外部时间趋势”</strong>：
-          </p>
-          $$
-          \widehat{\tau}_{\mathrm{DID}} = \bigl(\bar{Y}_{T,\text{后}} - \bar{Y}_{T,\text{前}}\bigr) - \bigl(\bar{Y}_{C,\text{后}} - \bar{Y}_{C,\text{前}}\bigr).
-          $$
-
-          <div class="table-wrap">
-            <table class="compare-table">
-              <thead>
-                <tr>
-                  <th>分组</th>
-                  <th>发券前均值</th>
-                  <th>发券后均值</th>
-                  <th>组内前后变化</th>
-                  <th>反事实推演与说明</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>发券组（处理组 $T$）</strong></td>
-                  <td>100 元</td>
-                  <td>150 元</td>
-                  <td><strong>$+50$ 元</strong></td>
-                  <td>若无发券，预计沿大盘趋势涨至 $100 + 20 = 120$ 元</td>
-                </tr>
-                <tr>
-                  <td><strong>未发券组（对照组 $C$）</strong></td>
-                  <td>80 元</td>
-                  <td>100 元</td>
-                  <td><strong>$+20$ 元</strong></td>
-                  <td>反映节假日/行业旺季等共同外部自然增长</td>
-                </tr>
-                <tr>
-                  <td><strong>双重差分（净效应）</strong></td>
-                  <td>基线差 $+20$ 元</td>
-                  <td>事后差 $+50$ 元</td>
-                  <td><strong>$\mathbf{+30}$ 元</strong></td>
-                  <td>$(150 - 100) - (100 - 80) = 30$ 元（多出的部分归因于券）</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <p>
-            只看发券组前后对比会高估为 50 元；只看发券后两组对比也会误判为 50 元。DID 的关键前提是<strong>平行趋势假设（Parallel Trends Assumption）</strong>：即如果没有发券，处理组与对照组的结果指标平均变化趋势应当保持一致（允许基线水平不同，如 100 元与 80 元）。实操中会检验干预前多期的趋势是否平行，但<strong>事前平行并不能绝对保证事后平行</strong>——若处理组在干预期间独享了另一项活动，或优惠券对对照组产生了替代/溢出效应，DID 估计依然会失真。
-          </p>
-
-          <h4>3. PSM-DID：两者优势互补</h4>
-          <p>
-            当处理组与对照组的初始特征差异过大、很难令人信服地满足平行趋势假设时，实务中常采用两阶段组合策略：<strong>先用干预前特征执行 PSM</strong>，筛选出可比的对照组样本，再在匹配后的共同支撑子集上运行 <strong>DID</strong>。这样便能同时控制“可观测特征的选择偏差”与“不随时间变化的个体固定效应”。
-          </p>
-
-          <h3 id="sec-4-4">观测性归因的能力边界与方法选型对照</h3>
-          <p>
-            回顾整节，无论是基于业务日志的假设-证据链、带平滑项的回归建模，还是 PSM、DID 与 PSM-DID，它们都属于<strong>观测性归因（Observational Attribution）</strong>——在数据生成之后，我们试图通过统计调整或历史对比去反推反事实。这类方法始终存在一道无法从根本上彻底消除的固有边界：<strong>未观测混杂（Unobserved Confounding）</strong>与事后平行趋势假设均无法被观测数据本身完全证伪。
-          </p>
-          <p>
-            在实际工作中，面对不同阶段和成本约束的决策问题，可以按下面的证据强度梯度选择方法：<strong>描述性贡献拆解</strong>（回答“变了多少、哪里变了”，无因果保证）→ <strong>多维证据链与排除法</strong>（排查口径、故障与已知外部事件）→ <strong>准实验 PSM/DID</strong>（适合已全量上线、无法随机分流的回顾性评估，需明确假设前提并做敏感性检验）→ <strong>随机对照实验</strong>（当重要策略值得付出事前设计成本时，通过随机化切断已观测及未观测混杂因子与处理分配之间的关联，提供最强的因果证据）。
-          </p>
         </section>
 
-        <!-- ==================== 4.5 Python 实验与思考题 ==================== -->
-        <section id="sec-5">
-          <h2>4.5 Python 贡献度分解与异常检测实验</h2>
+        <!-- ==================== 4.6 Python 实验与思考题 ==================== -->
+        <section id="sec-6">
+          <h2>4.6 Python 贡献度分解与异常检测实验</h2>
           <p>
             本节提供两个独立可运行的纯净 Python 脚本，把前文的数学恒等式与鲁棒统计边界落到工程代码中。两个脚本均只依赖标准库与 NumPy，复制到本地即可直接复现全部数值结论。
           </p>
 
-          <h3 id="sec-5-1">实验一：全结构贡献度分解与辛普森悖论预警器</h3>
+          <h3 id="sec-6-1">实验一：全结构贡献度分解与辛普森悖论预警器</h3>
           <p>
             该脚本实现五类核心分解：可加总量差分、乘法型 LMDI 与二/三因子 Shapley 对称分解、比率型精确增速与 Log 分解、加权平均 Kitagawa 分解（自动检测是否出现辛普森悖论反转），以及去重计数型 DAU 增长会计与 Quick Ratio。
           </p>
@@ -1662,7 +1743,7 @@ if __name__ == "__main__":
           f"Quick Ratio = {ga['quick_ratio']:.2f}")</code></pre>
           </div>
 
-          <h3 id="sec-5-2">实验二：$3\sigma$ / MAD / EWMA 异常检测对照实验室</h3>
+          <h3 id="sec-6-2">实验二：$3\sigma$ / MAD / EWMA 异常检测对照实验室</h3>
           <p>
             该脚本构造两类典型故障场景：① 在平稳序列中混入 1 个历史大促极值（3000），观察传统 $3\sigma$ 如何因“掩盖效应”漏报后续真实腰斩（500），而 MAD 稳健捕获；② 注入幅度仅 $-1.2\sigma$ 的微小持续滑坡，观察逐点检测失灵而 EWMA 控制图及时发出预警。
           </p>
@@ -1748,7 +1829,7 @@ if __name__ == "__main__":
     print(f"  稳态半宽 vs 逐点半宽: {3.0 * 20.0 * np.sqrt(0.2 / 1.8):.2f} vs {3.0 * 20.0:.2f}")</code></pre>
           </div>
 
-          <h3 id="sec-5-3">本章思考题（Q1～Q8）</h3>
+          <h3 id="sec-6-3">本章思考题（Q1～Q8）</h3>
 
           <details class="qa-card">
             <summary><span class="qa-tag">思考题 Q1</span>为什么“累计注册用户数”被称为虚荣指标，而“总有效消费时长”通常更适合做内容社区的北极星指标？</summary>
@@ -1823,7 +1904,7 @@ if __name__ == "__main__":
           </details>
 
           <details class="qa-card">
-            <summary><span class="qa-tag">思考题 Q8</span>DID 双重差分已经消除了“两组固有的基线差异”和“共同的外部时间趋势”，为什么它仍不能完全替代第 5 章的随机对照 A/B 测试？</summary>
+            <summary><span class="qa-tag">思考题 Q8</span>DID 双重差分已经消除了“两组固有的基线差异”和“共同的外部时间趋势”，为什么它仍不能完全替代随机对照 A/B 测试？</summary>
             <div class="qa-body">
               <p>
                 DID 的无偏性高度依赖<strong>平行趋势假设</strong>以及<strong>无同期特异性混杂/溢出效应</strong>。然而，① 历史事前趋势平行并不能从逻辑上保证干预后依然平行；② 如果处理组在干预期间恰好叠加了另一项未记录的运营动作或外部冲击，两次做差也无法把它剔除；③ 像 PSM 与 DID 都无法根除随时间变化的<strong>未观测混杂</strong>。相比之下，随机对照 A/B 测试在事前通过随机分配从机制上让两组在一切已观测与未观测特征上同分布，从而为因果效应提供最可靠的无偏估计基准。
@@ -1831,7 +1912,6 @@ if __name__ == "__main__":
             </div>
           </details>
         </section>
-
         <!-- ==================== 模块底栏导航 ==================== -->
         <footer class="module-footer">
           <a href="03-pandas.html" class="footer-nav-link prev">

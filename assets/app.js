@@ -23,7 +23,7 @@
     "01-sql.html": 9,
     "02-numpy.html": 6,
     "03-pandas.html": 7,
-    "04-metrics-anomaly.html": 6,
+    "04-metrics-anomaly.html": 7,
     "05-abtest.html": 9,
     "06-machine-learning.html": 9,
     "07-deep-learning.html": 7,
