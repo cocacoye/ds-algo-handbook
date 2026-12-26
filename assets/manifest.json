@@ -1,0 +1,20 @@
+{
+  "name": "DS & Algo 讲义",
+  "short_name": "DS&Algo讲义",
+  "description": "数据科学与算法岗模块化教科书讲义",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fafaf8",
+  "theme_color": "#1d4ed8",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

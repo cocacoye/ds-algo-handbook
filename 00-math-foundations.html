@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="./assets/manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <title>第 0 章 数学基础工具箱 — DS &amp; Algo 教科书讲义</title>
+  <link rel="stylesheet" href="./assets/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="./assets/app.js"></script>
+</head>
+<body>
+  <div class="reading-progress"></div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="sidebar-toggle" class="icon-btn sidebar-toggle" type="button" aria-label="展开目录">目录</button>
+      <a href="index.html" class="brand-link"><span class="brand-dot"></span>DS &amp; Algo 讲义</a>
+      <nav class="nav-links" aria-label="章节导航">
+        <a href="index.html">总览</a>
+        <a href="00-math-foundations.html" class="active">00 数学基础</a>
+        <a href="01-sql.html">01 SQL</a>
+        <a href="02-numpy.html">02 NumPy</a>
+        <a href="03-pandas.html">03 Pandas</a>
+        <a href="04-metrics-anomaly.html">04 指标与异动</a>
+        <a href="05-abtest.html">05 A/B 测试</a>
+        <a href="06-machine-learning.html">06 机器学习</a>
+        <a href="07-deep-learning.html">07 深度学习</a>
+        <a href="08-llm.html">08 大语言模型</a>
+        <a href="09-ai-work.html">09 AI 工程</a>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <div class="search-wrap">
+        <input id="page-search" type="search" placeholder="筛选本页主题…" aria-label="搜索" />
+      </div>
+      <button id="toggle-qa" class="icon-btn" type="button">展开问答</button>
+      <button id="theme-toggle" class="icon-btn" type="button">🌙 暗色</button>
+    </div>
+  </header>
+
+  <div class="page-layout">
+    <aside class="sidebar" aria-label="本章目录">
+      <p class="toc-title">第 0 章 · 目录</p>
+      <ul class="toc">
+        <li><a href="#sec-intro">本章导言与工具全景</a></li>
+        <li><a href="#sec-1">一、微积分与矩阵微积分</a></li>
+        <li class="toc-sub"><a href="#sec-1-1">1.1 方向导数与最速下降方向</a></li>
+        <li class="toc-sub"><a href="#sec-1-2">1.2 泰勒展开与 Hessian 符号谱</a></li>
+        <li class="toc-sub"><a href="#sec-1-3">1.3 Jacobian、链式法则与反向传播</a></li>
+        <li class="toc-sub"><a href="#sec-1-4">1.4 矩阵全微分、迹技巧与高斯积分</a></li>
+        <li><a href="#sec-2">二、线性代数与矩阵几何</a></li>
+        <li class="toc-sub"><a href="#sec-2-1">2.1 基变换、坐标逆变与相似不变量</a></li>
+        <li class="toc-sub"><a href="#sec-2-2">2.2 内积、四个基本子空间与投影</a></li>
+        <li class="toc-sub"><a href="#sec-2-3">2.3 向量范数与矩阵范数</a></li>
+        <li class="toc-sub"><a href="#sec-2-4">2.4 正交变换、谱定理与正定矩阵</a></li>
+        <li class="toc-sub"><a href="#sec-2-5">2.5 SVD、低秩近似与伪逆</a></li>
+        <li><a href="#sec-3">三、数值分析与有限精度</a></li>
+        <li class="toc-sub"><a href="#sec-3-1">3.1 IEEE 754 浮点与误差权衡</a></li>
+        <li class="toc-sub"><a href="#sec-3-2">3.2 条件数扰动界与正规方程病态</a></li>
+        <li class="toc-sub"><a href="#sec-3-3">3.3 线性分解对比与稳定计算范式</a></li>
+        <li><a href="#sec-4">四、最优化理论</a></li>
+        <li class="toc-sub"><a href="#sec-4-1">4.1 凸集、凸函数与 Jensen 不等式</a></li>
+        <li class="toc-sub"><a href="#sec-4-2">4.2 光滑强凸下梯度下降收敛率</a></li>
+        <li class="toc-sub"><a href="#sec-4-3">4.3 牛顿步、自然梯度与近端算子</a></li>
+        <li class="toc-sub"><a href="#sec-4-4">4.4 拉格朗日对偶与 KKT 条件</a></li>
+        <li><a href="#sec-5">五、概率统计与信息论</a></li>
+        <li class="toc-sub"><a href="#sec-5-1">5.1 条件期望与全方差公式</a></li>
+        <li class="toc-sub"><a href="#sec-5-2">5.2 分布族、多元高斯与指数族</a></li>
+        <li class="toc-sub"><a href="#sec-5-3">5.3 集中不等式、极限与 Delta 法</a></li>
+        <li class="toc-sub"><a href="#sec-5-4">5.4 MLE、MAP 与 Cramér-Rao 下界</a></li>
+        <li class="toc-sub"><a href="#sec-5-5">5.5 熵、KL 散度与互信息</a></li>
+        <li><a href="#sec-6">六、跨章索引、验证与思考题</a></li>
+        <li class="toc-sub"><a href="#sec-6-1">6.1 数学定理与各章应用索引</a></li>
+        <li class="toc-sub"><a href="#sec-6-2">6.2 Python 数值验证脚本</a></li>
+        <li class="toc-sub"><a href="#sec-6-3">6.3 思考题（Q1～Q8）</a></li>
+      </ul>
+      <div class="sidebar-meta">
+        <strong>定位说明</strong><br />
+        本章为全书统一数学公理与证明库。第 1～9 章遇到通用定理时将直接链接至 <code>#sec-1</code>～<code>#sec-5</code>，不再重复冗长推导。
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="content-inner">
+        <header class="module-hero">
+          <span class="module-badge">MODULE 00 · MATHEMATICAL FOUNDATIONS</span>
+          <h1>数学基础工具箱</h1>
+          <p class="module-subtitle">
+            从高维变化率、空间换基与分解，到有限精度浮点、凸与非凸寻优，再到不确定性推断与分布度量——本章集中证明支撑数据科学、统计推断、机器学习与现代 AI 系统的核心数学结论，供第 1～9 章随查随用。
+          </p>
+          <div class="meta-pills">
+            <span class="meta-pill">微积分与矩阵求导</span>
+            <span class="meta-pill">线性代数与 SVD</span>
+            <span class="meta-pill">数值分析与条件数</span>
+            <span class="meta-pill">最优化与 KKT</span>
+            <span class="meta-pill">概率统计与信息论</span>
+          </div>
+          <div class="prerequisites">
+            <strong>阅读建议：</strong>具备本科一年级高等数学、线性代数与概率论基本概念即可顺畅阅读。本章既可通读建立完整直觉，也可在学习第 1～9 章时按锚点精准回查具体定理与证明步骤。
+          </div>
+        </header>
+
+        <section id="sec-intro">
+          <h2>本章导言与工具全景</h2>
+          <p>
+            在数据科学与算法工程的日常建模中，我们面对的几乎所有核心任务，最终都会归结为五个反复出现的基础问题：第一，目标函数在高维参数空间中朝哪个方向变化最快、局部曲率如何？第二，数据矩阵背后的几何结构是什么，能否通过更换坐标系让耦合的变量解耦？第三，写在黑板上的理想实数公式一旦搬到 32 位或 64 位浮点计算机上运行，为什么会出现精度坍塌或溢出？第四，在曲率差异悬殊甚至带约束的空间中，迭代算法能否收敛、速度由谁决定？第五，面对充满随机噪声的有限样本，如何量化估计的不确定性，以及如何度量两个概率分布之间的差异？
+          </p>
+          <p>
+            这五个问题分别对应本章的五大板块：<strong>微积分与矩阵微积分（<code>#sec-1</code>）</strong>、<strong>线性代数与矩阵几何（<code>#sec-2</code>）</strong>、<strong>数值分析与有限精度（<code>#sec-3</code>）</strong>、<strong>最优化理论（<code>#sec-4</code>）</strong>以及<strong>概率统计与信息论（<code>#sec-5</code>）</strong>。正因为本章把这些通用定理的证明与几何含义一次讲清，后续第 1～9 章的正文才得以摆脱繁琐的辅助推导，把笔墨集中于业务度量、因果识别、模型设计与工程系统本身。
+          </p>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 960 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="五大数学工具支撑全书第1至9章架构图">
+              <defs>
+                <marker id="m0-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+                </marker>
+                <marker id="m0-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+                </marker>
+                <marker id="m0-arr-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4338ca"/>
+                </marker>
+                <marker id="m0-arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+                </marker>
+                <marker id="m0-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+                </marker>
+              </defs>
+
+              <rect x="12" y="12" width="936" height="366" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+              <text x="480" y="39" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">图 0-1：五大数学基础工具箱与后续各章（01～09）的依赖关系</text>
+
+              <!-- Top Row: 5 Math Pillars -->
+              <rect x="28" y="60" width="168" height="92" rx="9" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+              <text x="112" y="83" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">#sec-1 微积分</text>
+              <text x="112" y="102" text-anchor="middle" font-size="10.5" fill="#334155">梯度与最速下降</text>
+              <text x="112" y="119" text-anchor="middle" font-size="10.5" fill="#334155">泰勒 / Hessian / 雅可比</text>
+              <text x="112" y="136" text-anchor="middle" font-size="10.5" fill="#334155">迹技巧与高斯积分</text>
+
+              <rect x="212" y="60" width="168" height="92" rx="9" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+              <text x="296" y="83" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4338ca">#sec-2 线性代数</text>
+              <text x="296" y="102" text-anchor="middle" font-size="10.5" fill="#334155">基变换与相似不变量</text>
+              <text x="296" y="119" text-anchor="middle" font-size="10.5" fill="#334155">投影 / 范数 / 谱定理</text>
+              <text x="296" y="136" text-anchor="middle" font-size="10.5" fill="#334155">SVD 与伪逆</text>
+
+              <rect x="396" y="60" width="168" height="92" rx="9" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+              <text x="480" y="83" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">#sec-3 数值分析</text>
+              <text x="480" y="102" text-anchor="middle" font-size="10.5" fill="#334155">浮点精度与抵消误差</text>
+              <text x="480" y="119" text-anchor="middle" font-size="10.5" fill="#334155">条件数与扰动界</text>
+              <text x="480" y="136" text-anchor="middle" font-size="10.5" fill="#334155">QR/Cholesky/LSE</text>
+
+              <rect x="580" y="60" width="168" height="92" rx="9" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.6"/>
+              <text x="664" y="83" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b91c1c">#sec-4 最优化理论</text>
+              <text x="664" y="102" text-anchor="middle" font-size="10.5" fill="#334155">凸性与 Jensen 不等式</text>
+              <text x="664" y="119" text-anchor="middle" font-size="10.5" fill="#334155">GD 线性收敛 / 加速</text>
+              <text x="664" y="136" text-anchor="middle" font-size="10.5" fill="#334155">近端算子 / KKT 对偶</text>
+
+              <rect x="764" y="60" width="168" height="92" rx="9" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
+              <text x="848" y="83" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">#sec-5 概率与信息论</text>
+              <text x="848" y="102" text-anchor="middle" font-size="10.5" fill="#334155">全方差与指数族</text>
+              <text x="848" y="119" text-anchor="middle" font-size="10.5" fill="#334155">集中不等式与 Delta</text>
+              <text x="848" y="136" text-anchor="middle" font-size="10.5" fill="#334155">CRLB / KL 散度 / 互信息</text>
+
+              <!-- Middle Label -->
+              <rect x="330" y="180" width="300" height="26" rx="13" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="480" y="197" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">按需查阅的数学工具手册 → 支撑各独立专题</text>
+
+              <!-- Bottom Row: 3 Domains spanning 01-09 -->
+              <!-- Group 1 -->
+              <rect x="28" y="232" width="276" height="126" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+              <rect x="28" y="232" width="276" height="28" rx="10" fill="#e2e8f0"/>
+              <text x="166" y="250" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">数据查询与数值工程（01～03）</text>
+              <text x="44" y="280" font-size="11" fill="#334155">• 01 SQL：集合代数、粒度守恒、分位数</text>
+              <text x="44" y="302" font-size="11" fill="#334155">• 02 NumPy：向量化、浮点精度、广播矩阵</text>
+              <text x="44" y="324" font-size="11" fill="#334155">• 03 Pandas：Welford 统计、数值稳定清洗</text>
+              <text x="44" y="346" font-size="10" fill="#64748b">常用参考：#sec-2（矩阵）、#sec-3（浮点）</text>
+
+              <!-- Group 2 -->
+              <rect x="342" y="232" width="276" height="126" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+              <rect x="342" y="232" width="276" height="28" rx="10" fill="#fef3c7"/>
+              <text x="480" y="250" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">商业度量与因果实验（04～05）</text>
+              <text x="358" y="280" font-size="11" fill="#334155">• 04 指标与异动：对数分解、鲁棒阈值</text>
+              <text x="358" y="302" font-size="11" fill="#334155">• 05 A/B 测试：CLT、Delta 方差、功效</text>
+              <text x="358" y="324" font-size="11" fill="#334155">• CUPED 方差缩减（投影/协方差）</text>
+              <text x="358" y="346" font-size="10" fill="#64748b">常用参考：#sec-1（泰勒）、#sec-5（统计）</text>
+
+              <!-- Group 3 -->
+              <rect x="656" y="232" width="276" height="126" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+              <rect x="656" y="232" width="276" height="28" rx="10" fill="#ccfbf1"/>
+              <text x="794" y="250" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">机器学习、深度学习与 AI（06～09）</text>
+              <text x="672" y="280" font-size="11" fill="#334155">• 06 ML：OLS/GD、SVM KKT、Lasso、PCA</text>
+              <text x="672" y="302" font-size="11" fill="#334155">• 07 DL：VJP 反传、Softmax、Adam/BN</text>
+              <text x="672" y="324" font-size="11" fill="#334155">• 08/09 LLM &amp; 工程：缩放点积、KL/DPO</text>
+              <text x="672" y="346" font-size="10" fill="#64748b">常用参考：全部五大板块综合运用</text>
+
+              <!-- Connectors from Pillars to Parts -->
+              <path d="M 112 152 L 112 168 L 760 168 L 760 228" fill="none" stroke="#1d4ed8" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#m0-arr-blue)"/>
+              <path d="M 112 168 L 450 168 L 450 228" fill="none" stroke="#1d4ed8" stroke-width="1.1" stroke-dasharray="3,3" marker-end="url(#m0-arr-blue)" opacity="0.7"/>
+              <path d="M 296 152 L 296 174 L 166 174 L 166 228" fill="none" stroke="#4338ca" stroke-width="1.3" marker-end="url(#m0-arr-indigo)"/>
+              <path d="M 296 174 L 740 174 L 740 228" fill="none" stroke="#4338ca" stroke-width="1.2" opacity="0.75" marker-end="url(#m0-arr-indigo)"/>
+              <path d="M 480 152 L 480 180" fill="none" stroke="#b45309" stroke-width="1.4"/>
+              <path d="M 480 206 L 480 228" fill="none" stroke="#b45309" stroke-width="1.2" marker-end="url(#m0-arr-amber)" opacity="0.5"/>
+              <path d="M 480 162 L 210 162 L 210 228" fill="none" stroke="#b45309" stroke-width="1.3" marker-end="url(#m0-arr-amber)"/>
+              <path d="M 664 152 L 664 214 L 794 214 L 794 228" fill="none" stroke="#b91c1c" stroke-width="1.4" marker-end="url(#m0-arr-red)"/>
+              <path d="M 848 152 L 848 228" fill="none" stroke="#0f766e" stroke-width="1.5" marker-end="url(#m0-arr-teal)"/>
+              <path d="M 848 219 L 515 219 L 515 228" fill="none" stroke="#0f766e" stroke-width="1.3" marker-end="url(#m0-arr-teal)"/>
+            </svg>
+            <figcaption>图 0-1：第 0 章的五个板块分别回答变化率、空间几何、有限精度、迭代寻优与随机推断五大基本问题。后续每一章都可以直接调用本章已证明的结论。</figcaption>
+          </figure>
+
+          <div class="intuition-box">
+            <div class="box-title">阅读约定：符号与布局规范</div>
+            <p>
+              本章及全书统一使用以下记号：小写加粗或普通小写字母（如 $x, w, y$）表示列向量；大写字母（如 $A, X, Q, \Sigma$）表示矩阵或随机变量（上下文清楚区分）；$A^T$ 表示转置；$\mathbb{R}^d$ 表示 $d$ 维实欧氏空间；$\succeq 0$ 与 $\succ 0$ 分别表示对称矩阵半正定与正定。<strong>矩阵求导统一采用分母布局（Denominator Layout）的梯度约定</strong>：若 $f:\mathbb{R}^d \to \mathbb{R}$，则 $\nabla f(x) \in \mathbb{R}^d$ 与自变量 $x$ 形状相同（列向量）；若 $f:\mathbb{R}^{m\times n}\to\mathbb{R}$，则 $\nabla_X f(X) \in \mathbb{R}^{m\times n}$ 与 $X$ 同形。这种约定在编写优化算法更新 $x \leftarrow x - \eta \nabla f(x)$ 时无需反复转置。
+            </p>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION 1 ==================== -->
+        <section id="sec-1">
+          <h2>一、微积分与矩阵微积分：刻画高维函数的局部变化</h2>
+          <p>
+            几乎所有参数学习问题，本质上都是在寻找一组向量或矩阵参数，使得某个标量损失函数 $f(x)$ 尽可能小。在一元微积分里，导数 $f'(x)$ 直接告诉我们左右移动哪边会下降；但在成百上千乃至数十亿维的空间中，离开当前点 $x$ 有无穷多个方向。我们需要一套不依赖画图、能够精确回答三个问题的语言：沿着哪个方向下降最快？当前驻点是谷底、山顶还是鞍点？当函数由几十层矩阵运算复合而成时，如何高效算出对每一层参数的偏导？
+          </p>
+
+          <h3 id="sec-1-1">1.1 方向导数与最速下降方向</h3>
+          <p>
+            设标量函数 $f:\mathbb{R}^d \to \mathbb{R}$ 在点 $x$ 处可微。当我们从 $x$ 出发，沿单位方向向量 $u$（暂按欧氏长度 $\|u\|_2 = 1$ 度量）迈出微小步长 $t \gt 0$ 时，函数值的瞬时变化率称为<strong>方向导数</strong>：
+          </p>
+          $$D_u f(x) = \lim_{t \to 0^+} \frac{f(x + t u) - f(x)}{t} = \nabla f(x)^T u,$$
+          <p>
+            其中梯度 $\nabla f(x) = \left[\frac{\partial f}{\partial x_1}, \dots, \frac{\partial f}{\partial x_d}\right]^T \in \mathbb{R}^d$。如果只是盲目试探各个坐标轴方向，需要分别评估 $d$ 次变化；而方向导数公式告诉我们，局部线性变化完全由梯度与方向向量 $u$ 的内积决定。
+          </p>
+          <p>
+            自然的问题随之而来：在所有“步长同样长”（即 $\|u\| = 1$）的方向中，哪个 $u$ 能让 $D_u f(x)$ 最小（下降最快）？答案高度依赖于我们如何定义“步长 $\|u\|$”。
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">定理 1.1：Cauchy-Schwarz 不等式与不同范数下的最速下降方向</div>
+            <p><strong>（1）欧氏 $\ell_2$ 度量与负梯度：</strong>对任意向量 $a, b \in \mathbb{R}^d$，考虑二次式 $\|a - t b\|_2^2 \ge 0$ 对一切实数 $t \in \mathbb{R}$ 成立：</p>
+            $$\|a\|_2^2 - 2t (a^T b) + t^2 \|b\|_2^2 \ge 0.$$
+            <p>若 $b \neq 0$，将其视为关于 $t$ 的非负二次函数，判别式必非正：$(a^T b)^2 - \|a\|_2^2 \|b\|_2^2 \le 0$，即 <strong>Cauchy-Schwarz 不等式</strong>：</p>
+            $$|a^T b| \le \|a\|_2 \|b\|_2,$$
+            <p>当且仅当 $a$ 与 $b$ 线性相关时取等号。令 $a = \nabla f(x)$、$b = u$ 且 $\|u\|_2 = 1$，则：</p>
+            $$D_u f(x) = \nabla f(x)^T u \ge -\|\nabla f(x)\|_2 \|u\|_2 = -\|\nabla f(x)\|_2.$$
+            <p>若 $\nabla f(x) \neq 0$，等号在且仅在 $u^* = -\frac{\nabla f(x)}{\|\nabla f(x)\|_2}$ 时取到。因此，<strong>在欧氏 $\ell_2$ 约束下，负梯度方向是唯一的最速下降方向</strong>。</p>
+
+            <p><strong>（2）推广到一般范数与马氏（Mahalanobis）度量：</strong>如果把约束 $\|u\|_2 \le 1$ 换成一般范数 $\|u\| \le 1$，最小化 $\nabla f(x)^T u$ 会给出截然不同的更新规则（这正是机器学习中坐标下降、SignSGD 与二阶牛顿法的共同来源）：</p>
+            <ul>
+              <li><strong>$\ell_1$ 范数（$\|u\|_1 \le 1$）：</strong>由 Hölder 不等式 $\nabla f^T u \ge -\|\nabla f\|_\infty \|u\|_1$，最小值在梯度绝对值最大的那个分量 $j^* = \arg\max_j |\nabla_j f(x)|$ 上取到，即 $u^* = -\operatorname{sign}(\nabla_{j^*} f(x))\, e_{j^*}$——这对应于<strong>贪心坐标下降</strong>。</li>
+              <li><strong>$\ell_\infty$ 范数（$\|u\|_\infty \le 1$）：</strong>由 $|\nabla f^T u| \le \|\nabla f\|_1 \|u\|_\infty$，当每个分量都取满 $-1$ 或 $+1$ 时最负，即 $u^* = -\operatorname{sign}(\nabla f(x))$——这对应于 <strong>SignSGD</strong> 以及对抗攻击中的 FGSM 扰动。</li>
+              <li><strong>马氏度量（$\|u\|_P = \sqrt{u^T P u} \le 1$，其中 $P \succ 0$）：</strong>做变量替换 $v = P^{1/2} u$（满足 $\|v\|_2 \le 1$），则 $\nabla f^T u = (P^{-1/2}\nabla f)^T v$。套用 $\ell_2$ 结论得 $v^* \propto -P^{-1/2}\nabla f$，换回 $u$ 即得：
+              $$u^* \propto -P^{-1} \nabla f(x).$$
+              当 $P$ 取局部 Hessian $H$ 时，这就是<strong>牛顿方向</strong>；当 $P$ 取 Fisher 信息矩阵 $F$ 时，这就是<strong>自然梯度方向</strong>（见 <a href="#sec-4-3">4.3 节</a>）。</li>
+            </ul>
+            <div class="derivation-takeaway">
+              <strong>核心启示：</strong>“负梯度是下降最快的方向”并非无条件真理，它隐含了我们正在使用各向同性的欧氏球来衡量步长大小。一旦空间存在曲率拉伸或参数尺度差异，换一个合适的度量矩阵 $P$ 往往比盲目调小步长更根本。
+            </div>
+          </div>
+
+          <h3 id="sec-1-2">1.2 多元一/二阶泰勒展开与 Hessian 特征值符号谱</h3>
+          <p>
+            梯度只提供了一阶线性近似，它无法区分“已经到了平缓谷底”“停在山顶”还是“卡在马鞍中心”。要刻画局部弯曲程度，必须引入二阶信息。
+          </p>
+          <p>
+            对二阶连续可微函数 $f:\mathbb{R}^d \to \mathbb{R}$，沿方向 $\Delta x \in \mathbb{R}^d$ 定义一元切片函数 $g(t) = f(x + t\Delta x)$。由链式法则，$g'(t) = \nabla f(x+t\Delta x)^T \Delta x$，$g''(t) = \Delta x^T H(x+t\Delta x) \Delta x$，其中 <strong>Hessian 矩阵</strong>定义为 $H_{ij}(x) = \frac{\partial^2 f}{\partial x_i \partial x_j}$。当二阶偏导连续时，由 Schwarz（Clairaut）定理，$H(x)$ 是实对称矩阵（$H = H^T$）。对 $g(t)$ 在 $t=0$ 处做泰勒展开并取 $t=1$，即得多元二阶泰勒展开：
+          </p>
+          $$f(x + \Delta x) = f(x) + \nabla f(x)^T \Delta x + \frac{1}{2} \Delta x^T H(x) \Delta x + o(\|\Delta x\|_2^2).$$
+          <p>
+            设 $x^*$ 为驻点（满足一阶必要条件 $\nabla f(x^*) = 0$）。此时一阶项消失，局部形态由二次型 $\frac{1}{2}\Delta x^T H(x^*)\Delta x$ 主导。利用实对称矩阵的谱定理（见 <a href="#sec-2-4">2.4 节</a>），将 $H(x^*)$ 正交对角化为 $Q \Lambda Q^T$，令 $z = Q^T \Delta x$，二次型彻底解耦为各特征轴上的平方和：
+          </p>
+          $$f(x^* + \Delta x) - f(x^*) \approx \frac{1}{2} \sum_{i=1}^d \lambda_i z_i^2.$$
+          <p>
+            由此可以直接读出驻点的完整几何分类：
+          </p>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Hessian 特征值符号谱</th>
+                  <th>矩阵性质</th>
+                  <th>驻点类型</th>
+                  <th>局部几何与优化含义</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>全部 $\lambda_i \gt 0$</td>
+                  <td>正定（$H \succ 0$）</td>
+                  <td>严格局部极小点</td>
+                  <td>沿任意方向位移函数值均上升；所有方向呈“碗底”向上弯曲</td>
+                </tr>
+                <tr>
+                  <td>全部 $\lambda_i \lt 0$</td>
+                  <td>负定（$H \prec 0$）</td>
+                  <td>严格局部极大点</td>
+                  <td>沿任意方向位移函数值均下降；呈“山顶”向下弯曲</td>
+                </tr>
+                <tr>
+                  <td>既有 $\lambda_i \gt 0$ 又有 $\lambda_j \lt 0$</td>
+                  <td>不定（Indefinite）</td>
+                  <td>严格鞍点（Saddle Point）</td>
+                  <td>沿正特征方向上升、负特征方向下降；高维非凸优化中远比局部极大常见</td>
+                </tr>
+                <tr>
+                  <td>所有 $\lambda_i \ge 0$ 且至少一个为 $0$</td>
+                  <td>半正定退化</td>
+                  <td>二阶判定失效</td>
+                  <td>在零特征方向上呈平坦山谷，需检查三阶及以上高阶导数</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="sec-1-3">1.3 Jacobian、Hessian 与复合函数链式法则（JVP vs VJP）</h3>
+          <p>
+            真实模型往往不是单个标量函数，而是由多步向量映射复合而成：$y = g(h(x))$，其中 $x \in \mathbb{R}^n$、$h:\mathbb{R}^n \to \mathbb{R}^m$、$g:\mathbb{R}^m \to \mathbb{R}^k$。向量值函数的全导数由 <strong>Jacobian 矩阵</strong>表达：
+          </p>
+          $$J_h(x) \in \mathbb{R}^{m\times n}, \qquad \left[J_h(x)\right]_{ij} = \frac{\partial h_i}{\partial x_j}.$$
+          <p>
+            若采用分母布局写单个标量输出 $f$ 的梯度，则 $\nabla f(x) = J_f(x)^T$；而 Hessian 正是梯度映射的 Jacobian：$H_f(x) = J_{\nabla f}(x)$。对于复合映射 $y = g(h(x))$，多元链式法则写成矩阵乘积：
+          </p>
+          $$J_{g\circ h}(x) = J_g(h(x))\, J_h(x).$$
+          <p>
+            当网络有 $L$ 层，即 $y = f_L \circ f_{L-1} \circ \dots \circ f_1(x)$ 时，总 Jacobian 是矩阵连乘 $J_L J_{L-1} \cdots J_1$。注意矩阵乘法满足结合律，但<strong>不同的括号顺序带来截然不同的计算复杂度</strong>，这正是自动微分（Automatic Differentiation）两种模式的根本区别：
+          </p>
+          <ul>
+            <li><strong>前向模式（JVP，Jacobian-Vector Product）：</strong>从右向左计算 $J_L (\cdots (J_2 (J_1 v)))$。每次只需传递一个与输入同维的切向量 $v \in \mathbb{R}^n$，计算 $\frac{\partial y}{\partial x} v$，不需要保存中间激活值。若输入维度 $n \ll$ 输出维度 $k$，只需 $n$ 次 JVP 即可得到完整 Jacobian。</li>
+            <li><strong>反向模式（VJP，Vector-Jacobian Product）：</strong>从左向右计算 $(((u^T J_L) J_{L-1}) \cdots) J_1$。在机器学习中，最终损失是标量（$k = 1$），参数/输入维度 $n$ 却可能达到数十亿。取 $u = 1 \in \mathbb{R}^1$，一次反向传递就能算出全部偏导数 $\nabla_x \ell = (J_L \cdots J_1)^T$，代价仅为一次前向计算的常数倍；代价是必须在前向阶段缓存中间激活值以便反向计算局部 Jacobian。</li>
+          </ul>
+          <p>
+            如果把这一选择放进第 7 章深度学习中看：标量损失对十亿参数的梯度是典型的“$n$ 极大、$k = 1$”，因此<strong>反向传播（Backpropagation）本质上就是反向模式自动微分（VJP）</strong>。
+          </p>
+
+          <h3 id="sec-1-4">1.4 矩阵微积分：全微分与迹技巧、常见推导及高斯积分</h3>
+          <p>
+            对含矩阵的标量函数 $f(X)$ 直接逐元素求偏导 $\frac{\partial f}{\partial X_{ij}}$ 往往繁琐易错。更系统、几乎不出错的方法是<strong>全微分 + 迹技巧（Trace Trick）</strong>。其原理只有两步：
+          </p>
+          <ol>
+            <li>利用微分算子与求导相同的线性与乘积法则（$d(AB) = (dA)B + A(dB)$，$d(A^{-1}) = -A^{-1}(dA)A^{-1}$，$d(\operatorname{tr} M) = \operatorname{tr}(dM)$），直接展开标量微分 $df$；</li>
+            <li>因为标量等于自身的迹（$df = \operatorname{tr}(df)$），利用迹的<strong>循环置换不变性</strong> $\operatorname{tr}(ABC) = \operatorname{tr}(CAB) = \operatorname{tr}(BCA)$ 和转置不变性 $\operatorname{tr}(M) = \operatorname{tr}(M^T)$，将 $dX$ 移至最右侧，化为标准形式：
+            $$df = \operatorname{tr}(G^T dX) = \sum_{i,j} G_{ij}\, dX_{ij}.$$
+            </li>
+          </ol>
+          <p>
+            由于一阶全微分唯一决定梯度（分母布局下 $df = \langle \nabla_X f, dX\rangle_F$），可直接读出结论：<strong>$\nabla_X f(X) = G$</strong>。
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">完整推导：六个最常用的向量/矩阵导数</div>
+            <p><strong>（1）线性函数 $f(x) = a^T x$：</strong>$df = a^T dx = \operatorname{tr}(a^T dx) \implies \nabla_x (a^T x) = a$。</p>
+
+            <p><strong>（2）二次型 $f(x) = x^T A x$（$A$ 未必对称）：</strong></p>
+            $$df = (dx)^T A x + x^T A (dx) = x^T A^T dx + x^T A dx = \bigl((A + A^T)x\bigr)^T dx,$$
+            <p>故 $\nabla_x (x^T A x) = (A + A^T)x$。特别地，当 $A$ 对称时，$\nabla_x (x^T A x) = 2Ax$。</p>
+
+            <p><strong>（3）最小二乘残差平方和 $f(w) = \|Xw - y\|_2^2 = (Xw-y)^T(Xw-y)$：</strong></p>
+            $$df = 2(Xw - y)^T d(Xw - y) = 2(Xw - y)^T X\, dw = \bigl(2X^T(Xw - y)\bigr)^T dw,$$
+            <p>故 $\nabla_w \|Xw - y\|_2^2 = 2X^T(Xw - y)$，二阶导数（Hessian）为 $H = 2X^T X$。</p>
+
+            <p><strong>（4）对数行列式 $f(X) = \log\det X$（$X \in \mathbb{R}^{n\times n}$ 可逆且 $\det X \gt 0$）：</strong>利用矩阵微分的 Jacobi 公式 $d(\det X) = \det(X)\, \operatorname{tr}(X^{-1} dX)$（直觉上，令 $X = I + E$，则 $\det(I+E) = \prod_i (1 + \lambda_i(E)) = 1 + \sum_i \lambda_i(E) + O(\|E\|^2) = 1 + \operatorname{tr}(E) + O(\|E\|^2)$；对一般可逆 $X$，写 $X+dX = X(I + X^{-1}dX)$ 即得 $\det(X+dX) = \det(X)(1+\operatorname{tr}(X^{-1}dX)+o(\|dX\|))$）：</p>
+            $$d(\log\det X) = \frac{d(\det X)}{\det X} = \operatorname{tr}(X^{-1} dX) = \operatorname{tr}\!\left((X^{-T})^T dX\right) \implies \nabla_X \log\det X = X^{-T}.$$
+            <p>若 $X$ 为对称正定矩阵，则 $\nabla_X \log\det X = X^{-1}$。该结论在多元高斯 MLE 与行列式点过程中反复出现。</p>
+
+            <p><strong>（5）双线性迹函数 $f(X) = \operatorname{tr}(A X^T B X)$：</strong>注意微分包含两个 $X$ 因子：</p>
+            $$df = \operatorname{tr}(A (dX)^T B X) + \operatorname{tr}(A X^T B (dX)).$$
+            <p>对第一项取转置 $\operatorname{tr}(M) = \operatorname{tr}(M^T)$ 并用循环不变性：$\operatorname{tr}(A (dX)^T B X) = \operatorname{tr}(X^T B^T (dX) A^T) = \operatorname{tr}(A^T X^T B^T dX) = \operatorname{tr}((BXA)^T dX)$。第二项本身已是 $\operatorname{tr}((B^T X A^T)^T dX)$。合并得：</p>
+            $$\nabla_X \operatorname{tr}(A X^T B X) = BXA + B^T X A^T.$$
+            <p>若 $A, B$ 均对称，则简化为 $2BXA$。</p>
+
+            <p><strong>（6）Log-Sum-Exp 与 Softmax 雅可比：</strong>设 logits 向量 $z \in \mathbb{R}^K$，定义 $\operatorname{LSE}(z) = \log\sum_{k=1}^K e^{z_k}$，以及概率向量 $p = \operatorname{softmax}(z)$，即 $p_k = e^{z_k} / \sum_{j=1}^K e^{z_j}$。先求 LSE 微分：</p>
+            $$d\operatorname{LSE}(z) = \frac{\sum_{k=1}^K e^{z_k} dz_k}{\sum_{j=1}^K e^{z_j}} = \sum_{k=1}^K p_k dz_k = p^T dz \implies \nabla_z \operatorname{LSE}(z) = p = \operatorname{softmax}(z).$$
+            <p>再对 $z$ 的各分量求导（即 $p_i$ 对 $z_j$ 的偏导，$i, j \in \{1,\dots,K\}$）：令 $S = \sum_k e^{z_k}$，则 $\partial S/\partial z_j = e^{z_j}$：</p>
+            $$\frac{\partial p_i}{\partial z_j} = \frac{\delta_{ij} e^{z_i} S - e^{z_i} e^{z_j}}{S^2} = \delta_{ij} p_i - p_i p_j,$$
+            <p>其中 $\delta_{ij}$ 为 Kronecker 符号（$i=j$ 时为 1，否则为 0）。写成矩阵形式即得 Softmax 雅可比：</p>
+            $$J_{\text{softmax}}(z) = \operatorname{diag}(p) - p p^T.$$
+            <p>注意它恰好是分类分布 $\operatorname{Cat}(p)$ 的协方差矩阵，因此必为半正定对称矩阵（证明 $\operatorname{LSE}$ 是凸函数！），且由于 $\sum_i p_i = 1$，它满足 $J_{\text{softmax}}(z) \mathbf{1} = p - p(\mathbf{1}^T p) = 0$，即沿全 1 向量方向平移 logits 不改变输出概率。</p>
+            <div class="derivation-takeaway">
+              <strong>与交叉熵的连动：</strong>多分类交叉熵损失 $\ell(z, y) = -\sum_k y_k \log p_k = -y^T z + \operatorname{LSE}(z)$（当 $\sum_k y_k = 1$ 时），直接利用上式即得极为简洁的梯度：$\nabla_z \ell(z, y) = p - y$。
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>标量函数 $f$</th>
+                  <th>自变量</th>
+                  <th>梯度 $\nabla f$（分母布局）</th>
+                  <th>典型应用章节</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>$a^T x$</td>
+                  <td>$x \in \mathbb{R}^d$</td>
+                  <td>$a$</td>
+                  <td>线性评分与对偶目标</td>
+                </tr>
+                <tr>
+                  <td>$x^T A x$</td>
+                  <td>$x \in \mathbb{R}^d$</td>
+                  <td>$(A + A^T)x$</td>
+                  <td>正则化、二次规划、Rayleigh 商</td>
+                </tr>
+                <tr>
+                  <td>$\|Xw - y\|_2^2$</td>
+                  <td>$w \in \mathbb{R}^d$</td>
+                  <td>$2X^T(Xw - y)$</td>
+                  <td>线性回归、Ridge、CUPED</td>
+                </tr>
+                <tr>
+                  <td>$\operatorname{tr}(AX)$</td>
+                  <td>$X \in \mathbb{R}^{n\times m}$</td>
+                  <td>$A^T$</td>
+                  <td>矩阵分解、核方法</td>
+                </tr>
+                <tr>
+                  <td>$\|X\|_F^2 = \operatorname{tr}(X^TX)$</td>
+                  <td>$X \in \mathbb{R}^{m\times n}$</td>
+                  <td>$2X$</td>
+                  <td>权重衰减、低秩重建误差</td>
+                </tr>
+                <tr>
+                  <td>$\log\det X$</td>
+                  <td>可逆 $X \in \mathbb{R}^{n\times n}$</td>
+                  <td>$X^{-T}$（对称时 $X^{-1}$）</td>
+                  <td>多元高斯 MLE、高斯过程</td>
+                </tr>
+                <tr>
+                  <td>$\operatorname{LSE}(z) = \log\sum e^{z_k}$</td>
+                  <td>$z \in \mathbb{R}^K$</td>
+                  <td>$\operatorname{softmax}(z) = p$</td>
+                  <td>交叉熵损失、Attention</td>
+                </tr>
+                <tr>
+                  <td>$p = \operatorname{softmax}(z)$</td>
+                  <td>$z \in \mathbb{R}^K$</td>
+                  <td>$J = \operatorname{diag}(p) - pp^T$</td>
+                  <td>Softmax 反向传播、策略梯度</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="derivation-box">
+            <div class="box-title">附录引理 1.2：高斯积分 $\int_{-\infty}^{+\infty} e^{-x^2}\,dx = \sqrt{\pi}$ 的极坐标证明</div>
+            <p>正态分布的归一化常数、多元高斯边缘化与贝叶斯推断均依赖于高斯积分。记 $I = \int_{-\infty}^{+\infty} e^{-x^2}\,dx$（显然 $I \gt 0$ 且收敛）。由于被积函数没有初等原函数，技巧是将一维积分平方化为二维平面上的重积分（由 Tonelli 定理）：</p>
+            $$I^2 = \left(\int_{-\infty}^{+\infty} e^{-x^2}\,dx\right)\left(\int_{-\infty}^{+\infty} e^{-y^2}\,dy\right) = \iint_{\mathbb{R}^2} e^{-(x^2+y^2)}\,dx\,dy.$$
+            <p>转换到极坐标 $x = r\cos\theta,\, y = r\sin\theta$，面积微元 Jacobian 行列式为 $\det\begin{pmatrix}\cos\theta & -r\sin\theta\\ \sin\theta & r\cos\theta\end{pmatrix} = r$：</p>
+            $$I^2 = \int_0^{2\pi} \int_0^{+\infty} e^{-r^2} r\,dr\,d\theta = 2\pi \left[-\frac{1}{2} e^{-r^2}\right]_0^{+\infty} = 2\pi \cdot \frac{1}{2} = \pi.$$
+            <p>取正平方根即得 $I = \sqrt{\pi}$。进一步换元 $x = \frac{u - \mu}{\sqrt{2}\sigma}$ 可得标准正态归一化积分 $\int_{-\infty}^{+\infty} \exp\!\left(-\frac{(u-\mu)^2}{2\sigma^2}\right) du = \sqrt{2\pi}\sigma$。</p>
+          </div>
+
+          <p>
+            本节建立了刻画局部变化率的微积分工具。然而，泰勒二阶项 $\Delta x^T H \Delta x$ 和特征值符号谱的讨论其实已经悄悄依赖了一个更底层的事实：我们总能找到一组彼此正交的新坐标轴，把相互耦合的二次型拆成互不干扰的平方项。下一节，我们将系统建立这套关于“坐标系与矩阵分解”的几何语言。
+          </p>
+        </section>
+
+        <!-- ==================== SECTION 2 ==================== -->
+        <section id="sec-2">
+          <h2>二、线性代数与矩阵几何：通过换基与分解看清高维结构</h2>
+          <p>
+            初学者往往把矩阵仅仅看作一张装满数字的表格，或是求解线性方程组的机械步骤。在数据科学与机器学习中，更有洞察力的视角是把矩阵看作<strong>空间变换或坐标系的载体</strong>：数据样本是空间里的点，协方差矩阵刻画点云的椭球形状，线性层执行空间的旋转、拉伸与投影。本节从最朴素的“换一套坐标轴怎么描述同一个向量”出发，一路推进到谱定理与奇异值分解（SVD）。
+          </p>
+
+          <h3 id="sec-2-1">2.1 基变换、坐标逆变与相似矩阵不变量</h3>
+          <p>
+            在 $\mathbb{R}^n$ 中，同一个几何向量 $v$ 本身不随观察视角改变，但它在<strong>基（Basis）</strong>下的坐标读数却取决于基向量的选择。设旧基由列向量构成矩阵 $A = [a_1, \dots, a_n] \in \mathbb{R}^{n\times n}$，新基为 $B = [b_1, \dots, b_n] \in \mathbb{R}^{n\times n}$（两者均可逆）。若每个新基向量都由旧基线性表出，第 $j$ 个新基向量在旧基下的坐标构成过渡矩阵 $P \in \mathbb{R}^{n\times n}$ 的第 $j$ 列：
+          </p>
+          $$b_j = \sum_{i=1}^n p_{ij} a_i \iff B = A P.$$
+          <p>
+            当基向量按照 $B = AP$（右乘 $P$）发生变换时，同一个几何向量 $v$ 必须满足 $v = A x_{\text{old}} = B x_{\text{new}}$。代入 $B = AP$ 得 $A x_{\text{old}} = A P x_{\text{new}}$，左乘 $A^{-1}$ 即得坐标变换公式：
+          </p>
+          $$x_{\text{old}} = P x_{\text{new}} \qquad \Longleftrightarrow \qquad x_{\text{new}} = P^{-1} x_{\text{old}}.$$
+          <p>
+            这便是张量与线性代数中的<strong>协变与逆变直觉</strong>：新基如果拉长了 2 倍（$B = A(2I)$），同一个向量在新基下的坐标读数反而缩小一半（$x_{\text{new}} = \frac{1}{2} x_{\text{old}}$），两者彼此抵消，才保证了向量本体 $v = A x_{\text{old}} = B x_{\text{new}}$ 严格不变。
+          </p>
+
+          <div class="intuition-box">
+            <div class="box-title">二维算例：标准基与斜交基下的同一向量</div>
+            <p>
+              取标准基 $A = I_2 = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 1\end{bmatrix}$，再选一组新基 $B = \begin{bmatrix}1 &amp; 1\\ 1 &amp; -1\end{bmatrix}$（旋转 $45^\circ$ 并拉伸 $\sqrt{2}$ 倍）。由于 $A = I_2$，过渡矩阵恰好为 $P = A^{-1} B = \begin{bmatrix}1 &amp; 1\\ 1 &amp; -1\end{bmatrix}$，其逆为 $P^{-1} = \frac{1}{2}\begin{bmatrix}1 &amp; 1\\ 1 &amp; -1\end{bmatrix}$。
+            </p>
+            <p>
+              考虑空间中一点在标准基下的坐标 $x_{\text{old}} = \begin{bmatrix}3\\ 1\end{bmatrix}$。它在新基下的坐标为：
+              $$x_{\text{new}} = P^{-1} x_{\text{old}} = \frac{1}{2}\begin{bmatrix}1 &amp; 1\\ 1 &amp; -1\end{bmatrix}\begin{bmatrix}3\\ 1\end{bmatrix} = \begin{bmatrix}2\\ 1\end{bmatrix}.$$
+              核验：$2\begin{bmatrix}1\\ 1\end{bmatrix} + 1\begin{bmatrix}1\\ -1\end{bmatrix} = \begin{bmatrix}3\\ 1\end{bmatrix}$，完全一致。如果进一步把新基向量归一化为单位长度，即 $Q = \frac{1}{\sqrt{2}}\begin{bmatrix}1 &amp; 1\\ 1 &amp; -1\end{bmatrix}$，则 $Q$ 成为正交矩阵（$Q^{-1} = Q^T$），坐标换算只需做内积投影 $x_{\text{new}} = Q^T x_{\text{old}}$，不必再求矩阵逆——这正是主成分分析（PCA）坚持寻找<strong>标准正交基</strong>的几何原因。
+            </p>
+          </div>
+
+          <p>
+            更进一步，假设空间中有一个线性算子 $\mathcal{T}$，它在旧基下表示为矩阵 $M$（即 $y_{\text{old}} = M x_{\text{old}}$）。如果我们想知道同一个算子在新基下长什么样，只需把“先从新坐标换回旧坐标 $P x_{\text{new}}$ → 在旧基下执行变换 $M$ → 再把结果换算回新坐标 $P^{-1}$”串起来：
+          </p>
+          $$y_{\text{new}} = P^{-1} y_{\text{old}} = P^{-1} M x_{\text{old}} = \underbrace{\bigl(P^{-1} M P\bigr)}_{\widetilde{M}} x_{\text{new}}.$$
+          <p>
+            我们称 $\widetilde{M} = P^{-1} M P$ 与 $M$ <strong>相似（Similar）</strong>。既然它们只是同一个线性变换在不同坐标系下的“记录方式”，那么算子的内在几何属性必然不随换基改变。事实上，以下核心量都是<strong>相似不变量</strong>：
+          </p>
+          <ul>
+            <li><strong>特征多项式与特征值：</strong>$\det(\lambda I - P^{-1}MP) = \det\!\bigl(P^{-1}(\lambda I - M)P\bigr) = \det(P^{-1})\det(\lambda I - M)\det(P) = \det(\lambda I - M)$，因此特征值（含代数重数）完全相同；</li>
+            <li><strong>迹（Trace）：</strong>由循环不变性 $\operatorname{tr}(P^{-1}MP) = \operatorname{tr}(MPP^{-1}) = \operatorname{tr}(M)$，等于全部特征值之和；</li>
+            <li><strong>行列式（Determinant）：</strong>$\det(P^{-1}MP) = \det(M)$，刻画有向体积缩放倍率，等于全部特征值之积；</li>
+            <li><strong>秩（Rank）：</strong>左右乘可逆矩阵不改变线性映射的像空间维数，故 $\operatorname{rank}(P^{-1}MP) = \operatorname{rank}(M)$。</li>
+          </ul>
+          <div class="intuition-box">
+            <div class="box-title">个人笔记补充算例：斜交基变换与一般对角化三步分解</div>
+            <p>
+              设旧基为标准基 $e_1 = [1,0]^T, e_2 = [0,1]^T$，新基为 $[1,1]^T, [0,1]^T$。将新基按列拼成过渡矩阵 $P = \begin{bmatrix}1 &amp; 0\\ 1 &amp; 1\end{bmatrix}$。此时新基下的坐标 $x_{\text{new}} = [1,0]^T$ 换回旧基下的坐标，恰好就是 $x_{\text{old}} = P x_{\text{new}} = \begin{bmatrix}1 &amp; 0\\ 1 &amp; 1\end{bmatrix}\begin{bmatrix}1\\ 0\end{bmatrix} = \begin{bmatrix}1\\ 1\end{bmatrix}$。
+            </p>
+            <p>
+              对一般可对角化方阵 $A = P\Lambda P^{-1}$，作用 $Ax = P\Lambda P^{-1}x$ 在几何上也分为三步：① $P^{-1}$ 把向量坐标从原基换到特征向量基；② $\Lambda$ 在各个特征方向上独立做幅度伸缩；③ $P$ 再把坐标转换回原基。<strong>变化的只是坐标表示方式，向量与变换本身的几何性质并未改变。</strong>
+            </p>
+          </div>
+          <p>
+            反过来看，矩阵对角化（若 $M$ 有 $n$ 个线性无关特征向量构成 $P$，则 $P^{-1}MP = \Lambda$）的本质，就是<strong>主动挑选一组让算子变成纯坐标轴伸缩的新基</strong>。
+          </p>
+
+          <h3 id="sec-2-2">2.2 内积、四个基本子空间与正交投影矩阵</h3>
+          <p>
+            当基向量未必构成整个空间，或者我们需要用较少的列向量近似表达高维向量时，“投影”取代“精确表出”成为核心操作。对任意矩阵 $X \in \mathbb{R}^{n\times d}$（在回归问题中，$n$ 个样本、$d$ 个特征，通常 $n \gt d$），它自然诱导了四个两两正交的基本子空间（Strang 线性代数基本定理）：
+          </p>
+          <ul>
+            <li><strong>列空间 $\operatorname{Col}(X) = \{Xw : w \in \mathbb{R}^d\} \subseteq \mathbb{R}^n$：</strong>矩阵所有输出能到达的平面，维数 $r = \operatorname{rank}(X)$；</li>
+            <li><strong>左零空间 $\operatorname{Null}(X^T) = \{e \in \mathbb{R}^n : X^T e = 0\} \subseteq \mathbb{R}^n$：</strong>与所有列向量都正交的向量集合，维数 $n - r$，与 $\operatorname{Col}(X)$ 互为正交补：$\operatorname{Col}(X) \oplus^{\perp} \operatorname{Null}(X^T) = \mathbb{R}^n$；</li>
+            <li><strong>行空间 $\operatorname{Row}(X) = \operatorname{Col}(X^T) \subseteq \mathbb{R}^d$：</strong>维数同样为 $r$；</li>
+            <li><strong>零空间 $\operatorname{Null}(X) = \{w \in \mathbb{R}^d : Xw = 0\} \subseteq \mathbb{R}^d$：</strong>被 $X$ 压扁为零的输入方向，维数 $d - r$，满足 $\operatorname{Row}(X) \oplus^{\perp} \operatorname{Null}(X) = \mathbb{R}^d$（秩-零化度定理）。</li>
+          </ul>
+          <p>
+            考虑一个朴素且无处不在的问题：观测向量 $y \in \mathbb{R}^n$ 往往带有噪声，并不落在 $\operatorname{Col}(X)$ 里，方程 $Xw = y$ 无精确解。我们要找 $\hat{y} = X\hat{w} \in \operatorname{Col}(X)$，使残差 $e = y - \hat{y}$ 的欧氏长度最小。几何直觉很明确：最短距离在残差垂直于整个子空间 $\operatorname{Col}(X)$ 时取到，即 $e \in \operatorname{Null}(X^T)$：
+          </p>
+          $$X^T (y - X\hat{w}) = 0 \implies X^T X \hat{w} = X^T y.$$
+          <p>
+            当 $X$ 列满秩（$\operatorname{rank}(X) = d$）时，$X^T X \in \mathbb{R}^{d\times d}$ 可逆（事实上正定：任意非零 $v$ 有 $v^T X^T X v = \|Xv\|_2^2 \gt 0$），故有唯一解 $\hat{w} = (X^T X)^{-1} X^T y$。于是预测值 $\hat{y}$ 与 $y$ 之间满足线性映射 $\hat{y} = P y$，其中<strong>正交投影矩阵（又称帽矩阵 Hat Matrix）</strong>为：
+          </p>
+          $$P = X(X^T X)^{-1} X^T.$$
+          <p>
+            正交投影矩阵满足两条决定性的代数性质（可作为任何线性映射是否为正交投影的充要判据）：
+          </p>
+          <ol>
+            <li><strong>对称性（Symmetry）：</strong>$P^T = \bigl(X(X^T X)^{-1}X^T\bigr)^T = X(X^T X)^{-T} X^T = P$；</li>
+            <li><strong>幂等性（Idempotence）：</strong>$P^2 = X(X^T X)^{-1}\underbrace{(X^T X)(X^T X)^{-1}}_{I_d} X^T = P$，几何含义是“对已经落在平面上的点再投影一次，它仍在原地”。</li>
+          </ol>
+          <p>
+            同理，残差算子 $M = I_n - P$ 也是对称幂等矩阵，负责把 $y$ 投影到左零空间 $\operatorname{Null}(X^T)$，且 $PM = P - P^2 = 0$。此外，投影矩阵的特征值只能取 $1$（对应 $\operatorname{Col}(X)$ 内的 $r$ 个方向）或 $0$（对应 $\operatorname{Null}(X^T)$ 内的 $n - r$ 个方向），因此它的迹直接给出子空间维数（统计学中称为有效自由度）：$\operatorname{tr}(P) = \operatorname{tr}\!\bigl((X^TX)^{-1}X^TX\bigr) = \operatorname{tr}(I_d) = d$。
+          </p>
+
+          <h3 id="sec-2-3">2.3 向量范数与矩阵范数</h3>
+          <p>
+            前文反复用到了“向量长度”和“矩阵大小”。为了量化误差、正则化参数或评估线性映射的放大倍率，我们需要公理化的<strong>范数（Norm）</strong>概念：任何满足非负性（$\|x\| \ge 0$，且等于 $0$ 当且仅当 $x=0$）、绝对齐次性（$\|\alpha x\| = |\alpha|\|x\|$）以及三角不等式（$\|x+y\| \le \|x\|+\|y\|$）的函数都构成范数。
+          </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>范数名称</th>
+                  <th>数学定义</th>
+                  <th>单位球几何形状 / 性质</th>
+                  <th>典型数据科学场景</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>$\ell_0$ 伪范数</td>
+                  <td>$\|x\|_0 = \#\{i : x_i \neq 0\}$</td>
+                  <td>不满足齐次性（非真范数），非凸</td>
+                  <td>稀疏建模、模型剪枝与特征选择理想目标</td>
+                </tr>
+                <tr>
+                  <td>$\ell_1$ 范数</td>
+                  <td>$\|x\|_1 = \sum_i |x_i|$</td>
+                  <td>菱形 / 八面体，顶点落在坐标轴上</td>
+                  <td>Lasso 稀疏正则化、鲁棒绝对误差（MAE）</td>
+                </tr>
+                <tr>
+                  <td>$\ell_2$ 范数</td>
+                  <td>$\|x\|_2 = \sqrt{\sum_i x_i^2}$</td>
+                  <td>欧氏球，唯一正交旋转不变的 $\ell_p$ 范数</td>
+                  <td>Ridge 权重衰减、欧氏距离、MSE</td>
+                </tr>
+                <tr>
+                  <td>$\ell_\infty$ 范数</td>
+                  <td>$\|x\|_\infty = \max_i |x_i|$</td>
+                  <td>超立方体，控制最大单坐标偏差</td>
+                  <td>对抗样本扰动预算、最大误差上界</td>
+                </tr>
+                <tr>
+                  <td>Frobenius 范数</td>
+                  <td>$\|A\|_F = \sqrt{\sum_{i,j} A_{ij}^2} = \sqrt{\operatorname{tr}(A^TA)} = \sqrt{\sum_i \sigma_i^2}$</td>
+                  <td>将矩阵拉平后的欧氏长度，正交不变</td>
+                  <td>矩阵低秩重建误差、神经网络权重衰减</td>
+                </tr>
+                <tr>
+                  <td>谱范数（算子 2-范数）</td>
+                  <td>$\|A\|_2 = \max_{\|x\|_2 = 1} \|Ax\|_2 = \sigma_{\max}(A)$</td>
+                  <td>矩阵对向量的最大拉伸倍数，次可乘</td>
+                  <td>条件数、Lipschitz 常数、谱归一化</td>
+                </tr>
+                <tr>
+                  <td>核范数（Trace Norm）</td>
+                  <td>$\|A\|_* = \sum_{i=1}^r \sigma_i(A)$</td>
+                  <td>秩函数 $\operatorname{rank}(A)$ 的最紧凸包络</td>
+                  <td>低秩矩阵补全、推荐系统矩阵恢复</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            需要特别注意矩阵范数的两种角色：Frobenius 范数、谱范数与核范数之间存在优美的对偶对应——它们分别是矩阵奇异值向量 $\sigma = (\sigma_1, \dots, \sigma_r)$ 的 $\ell_2$、$\ell_\infty$ 和 $\ell_1$ 范数。正如 $\ell_1$ 是 $\ell_0$ 在向量上的凸松弛，核范数 $\|A\|_*$ 正是 $\operatorname{rank}(A)$ 在矩阵上的凸松弛。
+          </p>
+
+          <h3 id="sec-2-4">2.4 正交变换、实对称矩阵谱定理、Rayleigh 商与正定判定</h3>
+          <p>
+            方阵 $Q \in \mathbb{R}^{n\times n}$ 若满足 $Q^T Q = Q Q^T = I$，称为<strong>正交矩阵</strong>。它的列向量彼此单位正交。正交变换在数值计算和几何中处于特殊地位，因为它<strong>严格保持内积与长度</strong>：
+          </p>
+          $$(Qx)^T (Qy) = x^T Q^T Q y = x^T y, \qquad \|Qx\|_2 = \|x\|_2.$$
+          <p>
+            这意味着正交变换在几何上只能是刚体旋转或镜像反射，绝不会拉长或压缩误差（其谱范数 $\|Q\|_2 = 1$，条件数 $\kappa_2(Q) = 1$）。
+          </p>
+          <p>
+            对于一般实方阵，特征值可能是复数，特征向量也未必正交，甚至可能无法对角化。但现实建模中最常遇到的一类矩阵——Hessian 矩阵、协方差矩阵 $X^T X$、图拉普拉斯矩阵、核矩阵——全部是<strong>实对称矩阵（$S = S^T$）</strong>。它们满足线性代数中最具威力的结构定理。
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">定理 2.1：实对称矩阵谱定理（Spectral Theorem）证明纲要与几何本质</div>
+            <p>任意实对称矩阵 $S \in \mathbb{R}^{n\times n}$ 满足：（1）全部特征值均为实数；（2）不同特征值对应的特征向量彼此正交；（3）存在正交矩阵 $Q$ 与实对角矩阵 $\Lambda = \operatorname{diag}(\lambda_1, \dots, \lambda_n)$，使得：</p>
+            $$S = Q \Lambda Q^T = \sum_{i=1}^n \lambda_i q_i q_i^T.$$
+            <p><strong>核心证明步骤：</strong></p>
+            <ul>
+              <li><em>特征值为实数：</em>设 $S v = \lambda v$（$v \in \mathbb{C}^n, v \neq 0$），取共轭转置 $v^H$ 左乘得 $v^H S v = \lambda \|v\|_2^2$。对该标量取共轭转置：$(v^H S v)^H = v^H S^H v = v^H S v$（因 $S$ 实对称），故 $\bar{\lambda} = \lambda$，即 $\lambda \in \mathbb{R}$。</li>
+              <li><em>不同特征向量正交：</em>设 $S v_1 = \lambda_1 v_1$，$S v_2 = \lambda_2 v_2$ 且 $\lambda_1 \neq \lambda_2$。计算 $\lambda_1 (v_1^T v_2) = (S v_1)^T v_2 = v_1^T S^T v_2 = v_1^T S v_2 = \lambda_2 (v_1^T v_2)$。由于 $\lambda_1 \neq \lambda_2$，必有 $v_1^T v_2 = 0$。</li>
+              <li><em>归纳构造正交基：</em>由代数基本定理存在至少一个（现已证明为实的）特征值 $\lambda_1$ 与单位实特征向量 $q_1$。取 $q_1$ 的正交补子空间 $W = q_1^{\perp}$。对任意 $w \in W$，有 $q_1^T (Sw) = (S q_1)^T w = \lambda_1 (q_1^T w) = 0$，即 $W$ 是 $S$ 的不变子空间。把 $S$ 限制在 $W$ 上（在 $W$ 的正交基下仍为 $(n-1)\times(n-1)$ 实对称矩阵），按维数归纳即得完整的标准正交特征基 $Q = [q_1, \dots, q_n]$，满足 $SQ = Q\Lambda$，右乘 $Q^T$ 得 $S = Q\Lambda Q^T$。</li>
+            </ul>
+            <div class="derivation-takeaway">
+              <strong>几何本质——“旋转–伸缩–逆旋转”：</strong>对任意向量 $x$，计算 $Sx = Q(\Lambda (Q^T x))$ 分三步进行：① $Q^T$ 将坐标系旋转到特征轴方向；② $\Lambda$ 沿各特征轴独立缩放 $\lambda_i$ 倍（无交叉耦合）；③ $Q$ 将结果旋转回原坐标系。
+            </div>
+          </div>
+
+          <p>
+            利用谱定理，许多极值问题可以立即得到精确解析解。定义实对称矩阵 $S$ 的 <strong>Rayleigh 商</strong>（对任意非零向量 $x \in \mathbb{R}^n$）：
+          </p>
+          $$R(x) = \frac{x^T S x}{x^T x}.$$
+          <p>
+            令 $z = Q^T x$（由于 $Q$ 正交，$\|z\|_2 = \|x\|_2$），则 $R(x) = \frac{\sum_{i=1}^n \lambda_i z_i^2}{\sum_{i=1}^n z_i^2}$——它不过是所有特征值 $\lambda_i$ 的一个非负加权平均！按降序排列 $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_n$，立即得到：
+          </p>
+          $$\lambda_n \le \frac{x^T S x}{x^T x} \le \lambda_1,$$
+          <p>
+            最大值 $\lambda_1$ 在主特征向量 $q_1$ 处取到，最小值 $\lambda_n$ 在 $q_n$ 处取到。若进一步限制 $x$ 正交于前 $k-1$ 个特征向量 $q_1, \dots, q_{k-1}$，则最大值恰好是 $\lambda_k$（由 $q_k$ 取到）。这直接奠定了主成分分析（PCA）逐次最大化方差方向的数学依据，也是第 6 章谱聚类与第 4 章光滑强凸常数的直接来源。
+          </p>
+          <p>
+            同样由 Rayleigh 商，<strong>对称正定矩阵（$S \succ 0$）</strong>具备以下五条完全等价的判定条件：
+          </p>
+          <ol>
+            <li>对所有非零向量 $x \in \mathbb{R}^n$，二次型严格大于零：$x^T S x \gt 0$；</li>
+            <li>所有特征值严格大于零：$\lambda_i(S) \gt 0$；</li>
+            <li>所有顺序主子式（Leading Principal Minors）均严格大于零（Sylvester 判据）；</li>
+            <li>存在唯一对角元全为正的下三角矩阵 $L$，使 $S = L L^T$（Cholesky 分解）；</li>
+            <li>存在列满秩矩阵 $B$（不一定是方阵），使 $S = B^T B$（Gram 矩阵构造）。</li>
+          </ol>
+
+          <h3 id="sec-2-5">2.5 奇异值分解（SVD）、Eckart-Young 最佳低秩近似与伪逆</h3>
+          <p>
+            谱定理极为优美，但它要求矩阵必须是<strong>方阵且对称</strong>。现实中的数据表 $A \in \mathbb{R}^{m\times n}$（如用户-商品评分矩阵、词-文档矩阵或设计矩阵）几乎总是长方形的（$m \neq n$），甚至不可逆、秩亏。怎样对<strong>任意实矩阵</strong>做“旋转–伸缩–旋转”式的正交分解？答案是：输入空间和输出空间各自使用一套独立的正交基。这就是<strong>奇异值分解（SVD）</strong>。
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">定理 2.2：SVD 的构造性证明（由 $A^T A$ 出发）</div>
+            <p>设 $A \in \mathbb{R}^{m\times n}$ 的秩为 $r \le \min(m, n)$。构造矩阵 $A^T A \in \mathbb{R}^{n\times n}$，它显然实对称且半正定（$v^T A^T A v = \|Av\|_2^2 \ge 0$）。由谱定理，存在正交矩阵 $V = [v_1, \dots, v_n] \in \mathbb{R}^{n\times n}$ 和降序排列的非负特征值 $\lambda_1 \ge \dots \ge \lambda_r \gt 0 = \lambda_{r+1} = \dots = \lambda_n$，满足 $A^T A v_i = \lambda_i v_i$。</p>
+            <p>定义<strong>奇异值</strong> $\sigma_i = \sqrt{\lambda_i} \gt 0$（$i = 1, \dots, r$），并构造输出空间向量：</p>
+            $$u_i = \frac{1}{\sigma_i} A v_i \in \mathbb{R}^m, \qquad i = 1, \dots, r.$$
+            <p>检验 $\{u_1, \dots, u_r\}$ 是否标准正交：对任意 $1 \le i, j \le r$，</p>
+            $$u_i^T u_j = \frac{1}{\sigma_i \sigma_j} v_i^T (A^T A v_j) = \frac{\lambda_j}{\sigma_i \sigma_j} (v_i^T v_j) = \frac{\sigma_j}{\sigma_i} \delta_{ij} = \delta_{ij}!$$
+            <p>再将 $\{u_1, \dots, u_r\}$ 扩充为 $\mathbb{R}^m$ 的完整标准正交基 $U = [u_1, \dots, u_m] \in \mathbb{R}^{m\times m}$（新增基向量落在 $\operatorname{Null}(A^T)$ 中）。对 $i \le r$ 有 $A v_i = \sigma_i u_i$；对 $i \gt r$ 有 $\|Av_i\|_2^2 = v_i^T A^T A v_i = 0 \implies A v_i = 0$。写成矩阵形式即 $AV = U\Sigma$，右乘 $V^T$ 得 SVD：</p>
+            $$A = U \Sigma V^T = \sum_{i=1}^r \sigma_i u_i v_i^T,$$
+            <p>其中 $U \in \mathbb{R}^{m\times m}$、$V \in \mathbb{R}^{n\times n}$ 均为正交矩阵，$\Sigma \in \mathbb{R}^{m\times n}$ 仅在主对角线前 $r$ 个位置存放降序正奇异值 $\sigma_1 \ge \dots \ge \sigma_r \gt 0$。去掉零奇异值对应的冗余列即得<strong>紧奇异值分解（Thin/Compact SVD）</strong>：$A = U_r \Sigma_r V_r^T$。</p>
+            <div class="derivation-takeaway">
+              <strong>四个基本子空间的显式正交基：</strong>SVD 一举把 2.2 节的四个子空间全部正交显式化——$V$ 的前 $r$ 列张成 $\operatorname{Row}(A)$，后 $n-r$ 列张成 $\operatorname{Null}(A)$；$U$ 的前 $r$ 列张成 $\operatorname{Col}(A)$，后 $m-r$ 列张成 $\operatorname{Null}(A^T)$。
+            </div>
+          </div>
+
+          <p>
+            SVD 不仅给出矩阵的完整几何分解，还直接回答了数据压缩、去噪与推荐系统中最核心的问题：<strong>如果只允许用秩不超过 $k$（$k \lt r$）的矩阵 $B$ 来逼近 $A$，哪个 $B$ 误差最小？</strong>
+          </p>
+          <p>
+            <strong>Eckart-Young-Mirsky 定理</strong>给出肯定且优雅的答案：取紧 SVD 的前 $k$ 项截断 $A_k = \sum_{i=1}^k \sigma_i u_i v_i^T$，则在谱范数和 Frobenius 范数两种度量下，$A_k$ 都是全局最佳秩-$k$ 近似：
+          </p>
+          $$\min_{\operatorname{rank}(B) \le k} \|A - B\|_2 = \|A - A_k\|_2 = \sigma_{k+1}, \qquad \min_{\operatorname{rank}(B) \le k} \|A - B\|_F = \|A - A_k\|_F = \sqrt{\sum_{i=k+1}^r \sigma_i^2}.$$
+          <p>
+            （谱范数下界的简短证明非常精彩：对任意秩不超过 $k$ 的矩阵 $B$，其零空间 $\operatorname{Null}(B)$ 维数至少为 $n - k$；它与由前 $k+1$ 个右奇异向量张成的 $(k+1)$ 维子空间 $W_{k+1} = \operatorname{span}(v_1, \dots, v_{k+1})$ 在 $\mathbb{R}^n$ 中的维数之和为 $(n-k)+(k+1) = n+1 \gt n$，因此必存在单位向量 $x \in \operatorname{Null}(B) \cap W_{k+1}$。此时 $\|(A-B)x\|_2 = \|Ax\|_2 = \sqrt{\sum_{i=1}^{k+1} \sigma_i^2 (v_i^T x)^2} \ge \sigma_{k+1} \|x\|_2 = \sigma_{k+1}$，故 $\|A-B\|_2 \ge \sigma_{k+1} = \|A - A_k\|_2$。）
+          </p>
+          <p>
+            最后，当 $A$ 不是方阵或秩亏时，传统矩阵逆 $A^{-1}$ 不存在。利用紧 SVD 可以定义唯一的 <strong>Moore-Penrose 伪逆（Pseudoinverse）</strong>：
+          </p>
+          $$A^+ = V_r \Sigma_r^{-1} U_r^T = \sum_{i=1}^r \frac{1}{\sigma_i} v_i u_i^T.$$
+          <p>
+            它在代数上满足 $AA^+A = A$、$A^+AA^+ = A^+$ 以及 $AA^+$ 和 $A^+A$ 均对称；在最小二乘求解 $Aw \approx y$ 中，向量 $w^* = A^+ y$ 不仅使残差 $\|Aw - y\|_2$ 达到最小，而且在所有达到最小残差的无穷多个解（当 $A$ 列不满秩时）中，<strong>拥有最小的欧氏范数 $\|w\|_2$</strong>（即自动丢弃零空间分量，只保留行空间分量）。当 $A$ 列满秩时，$A^+ = (A^T A)^{-1} A^T$，退化为我们在 2.2 节推得的投影算子系数。
+          </p>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 960 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="基变换、实对称谱分解与SVD几何映射图">
+              <defs>
+                <marker id="m2-arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+                </marker>
+                <marker id="m2-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+                </marker>
+                <marker id="m2-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+                </marker>
+                <marker id="m2-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+                </marker>
+              </defs>
+
+              <rect x="10" y="10" width="940" height="310" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+              <text x="480" y="36" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">图 0-2：基变换坐标逆变（左）、实对称谱分解（中）与一般矩阵 SVD 映射（右）</text>
+
+              <!-- Panel 1: Basis Change -->
+              <rect x="26" y="54" width="248" height="248" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+              <text x="150" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">（a）基变换：同一向量两种坐标</text>
+              <!-- Origin (90, 232) -->
+              <line x1="65" y1="232" x2="245" y2="232" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#m2-arr-dark)"/>
+              <line x1="90" y1="260" x2="90" y2="96" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#m2-arr-dark)"/>
+              <!-- Old basis e1, e2 -->
+              <line x1="90" y1="232" x2="132" y2="232" stroke="#475569" stroke-width="2.2" marker-end="url(#m2-arr-dark)"/>
+              <text x="132" y="248" font-size="10.5" fill="#334155">e₁</text>
+              <line x1="90" y1="232" x2="90" y2="190" stroke="#475569" stroke-width="2.2" marker-end="url(#m2-arr-dark)"/>
+              <text x="72" y="192" font-size="10.5" fill="#334155">e₂</text>
+              <!-- New basis b1=(1,1), b2=(1,-1) scaled -->
+              <line x1="90" y1="232" x2="132" y2="190" stroke="#1d4ed8" stroke-width="2" marker-end="url(#m2-arr-blue)"/>
+              <text x="136" y="188" font-size="10.5" font-weight="600" fill="#1d4ed8">b₁</text>
+              <line x1="90" y1="232" x2="132" y2="274" stroke="#1d4ed8" stroke-width="2" marker-end="url(#m2-arr-blue)"/>
+              <text x="136" y="280" font-size="10.5" font-weight="600" fill="#1d4ed8">b₂</text>
+              <!-- Vector v = (3,1) -> (90+126, 232-42) = (216, 190) -->
+              <line x1="90" y1="232" x2="216" y2="190" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#m2-arr-red)"/>
+              <circle cx="216" cy="190" r="3.5" fill="#b91c1c"/>
+              <text x="220" y="184" font-size="10.5" font-weight="700" fill="#b91c1c">v</text>
+              <!-- Dashed projection in new basis: 2*b1 = (174,148), +1*b2 = (216,190) -->
+              <line x1="90" y1="232" x2="174" y2="148" stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="4,3"/>
+              <line x1="174" y1="148" x2="216" y2="190" stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="4,3"/>
+              <text x="128" y="142" font-size="9.5" fill="#1d4ed8">2b₁ + 1b₂</text>
+              <text x="150" y="293" text-anchor="middle" font-size="10" fill="#334155">B = AP ⇔ x_old = P x_new</text>
+
+              <!-- Panel 2: Spectral Theorem Q Λ Q^T -->
+              <rect x="290" y="54" width="322" height="248" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+              <text x="451" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#4338ca">（b）实对称谱分解 S = QΛQᵀ</text>
+              <text x="451" y="93" text-anchor="middle" font-size="10" fill="#64748b">同一空间内的「旋转 → 伸缩 → 逆旋转」</text>
+
+              <!-- Mini stage 1: unit circle -->
+              <circle cx="348" cy="175" r="34" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+              <line x1="348" y1="175" x2="372" y2="151" stroke="#b91c1c" stroke-width="2" marker-end="url(#m2-arr-red)"/>
+              <line x1="348" y1="175" x2="324" y2="151" stroke="#0f766e" stroke-width="2" marker-end="url(#m2-arr-teal)"/>
+              <text x="348" y="232" text-anchor="middle" font-size="10" fill="#334155">原单位圆</text>
+              <text x="348" y="246" text-anchor="middle" font-size="9.5" fill="#64748b">特征基 q₁, q₂</text>
+
+              <!-- Arrow 1: Q^T -->
+              <line x1="388" y1="175" x2="412" y2="175" stroke="#4338ca" stroke-width="1.5" marker-end="url(#m2-arr-dark)"/>
+              <text x="400" y="166" text-anchor="middle" font-size="10" font-weight="700" fill="#4338ca">Qᵀ</text>
+
+              <!-- Mini stage 2: aligned & stretched -->
+              <ellipse cx="454" cy="175" rx="34" ry="18" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+              <line x1="454" y1="175" x2="488" y2="175" stroke="#b91c1c" stroke-width="2" marker-end="url(#m2-arr-red)"/>
+              <line x1="454" y1="175" x2="454" y2="157" stroke="#0f766e" stroke-width="2" marker-end="url(#m2-arr-teal)"/>
+              <text x="454" y="232" text-anchor="middle" font-size="10" fill="#334155">Λ 沿轴伸缩</text>
+              <text x="454" y="246" text-anchor="middle" font-size="9.5" fill="#64748b">λ₁ &gt; λ₂</text>
+
+              <!-- Arrow 2: Q -->
+              <line x1="494" y1="175" x2="518" y2="175" stroke="#4338ca" stroke-width="1.5" marker-end="url(#m2-arr-dark)"/>
+              <text x="506" y="166" text-anchor="middle" font-size="10" font-weight="700" fill="#4338ca">Q</text>
+
+              <!-- Mini stage 3: rotated back -->
+              <g transform="translate(560, 175) rotate(-45)">
+                <ellipse cx="0" cy="0" rx="34" ry="18" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+                <line x1="0" y1="0" x2="34" y2="0" stroke="#b91c1c" stroke-width="2" marker-end="url(#m2-arr-red)"/>
+                <line x1="0" y1="0" x2="0" y2="-18" stroke="#0f766e" stroke-width="2" marker-end="url(#m2-arr-teal)"/>
+              </g>
+              <text x="560" y="232" text-anchor="middle" font-size="10" fill="#334155">转回原坐标系</text>
+              <text x="560" y="246" text-anchor="middle" font-size="9.5" fill="#64748b">轴仍正交于 q₁, q₂</text>
+
+              <text x="451" y="286" text-anchor="middle" font-size="10" fill="#4338ca">输入基与输出基相同（Qᵀ 与 Q 互逆）</text>
+
+              <!-- Panel 3: SVD U Σ V^T -->
+              <rect x="628" y="54" width="306" height="248" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+              <text x="781" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">（c）奇异值分解 A = UΣVᵀ</text>
+              <text x="781" y="93" text-anchor="middle" font-size="10" fill="#64748b">一般矩形矩阵：两套独立正交基（vᵢ → σᵢuᵢ）</text>
+
+              <!-- Domain circle -->
+              <circle cx="696" cy="175" r="36" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
+              <line x1="696" y1="175" x2="725" y2="154" stroke="#b91c1c" stroke-width="2.1" marker-end="url(#m2-arr-red)"/>
+              <text x="720" y="146" font-size="10" font-weight="600" fill="#b91c1c">v₁</text>
+              <line x1="696" y1="175" x2="675" y2="146" stroke="#1d4ed8" stroke-width="2.1" marker-end="url(#m2-arr-blue)"/>
+              <text x="664" y="143" font-size="10" font-weight="600" fill="#1d4ed8">v₂</text>
+              <text x="696" y="232" text-anchor="middle" font-size="10" fill="#334155">输入空间 ℝⁿ</text>
+              <text x="696" y="246" text-anchor="middle" font-size="9.5" fill="#64748b">单位球（正交基 V）</text>
+
+              <!-- Mapping Arrow -->
+              <line x1="740" y1="175" x2="792" y2="175" stroke="#0f766e" stroke-width="2" marker-end="url(#m2-arr-teal)"/>
+              <text x="766" y="164" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">A</text>
+              <text x="766" y="191" text-anchor="middle" font-size="9" fill="#64748b">Vᵀ → Σ → U</text>
+
+              <!-- Codomain ellipse -->
+              <g transform="translate(856, 175) rotate(22)">
+                <ellipse cx="0" cy="0" rx="48" ry="22" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
+                <line x1="0" y1="0" x2="48" y2="0" stroke="#b91c1c" stroke-width="2.1" marker-end="url(#m2-arr-red)"/>
+                <line x1="0" y1="0" x2="0" y2="-22" stroke="#1d4ed8" stroke-width="2.1" marker-end="url(#m2-arr-blue)"/>
+              </g>
+              <text x="888" y="180" font-size="10" font-weight="600" fill="#b91c1c">σ₁u₁</text>
+              <text x="844" y="142" font-size="10" font-weight="600" fill="#1d4ed8">σ₂u₂</text>
+              <text x="856" y="232" text-anchor="middle" font-size="10" fill="#334155">输出空间 ℝᵐ</text>
+              <text x="856" y="246" text-anchor="middle" font-size="9.5" fill="#64748b">超椭球（正交基 U）</text>
+
+              <text x="781" y="286" text-anchor="middle" font-size="10" fill="#0f766e">任何矩阵都把单位球映射为正交轴超椭球</text>
+            </svg>
+            <figcaption>图 0-2：线性代数的三条核心几何线索。（a）基矩阵 $B=AP$ 变换时，同一几何向量 $v$ 的坐标按逆矩阵 $x_{\text{new}}=P^{-1}x_{\text{old}}$ 变化；（b）实对称矩阵通过同一组正交基实现“旋转–伸缩–逆旋转”；（c）一般矩形矩阵借助两套独立正交基 $V$ 和 $U$ 将单位球拉伸为半轴长为奇异值 $\sigma_i$ 的超椭球。</figcaption>
+          </figure>
+
+          <p>
+            到这里，在理想的实数世界里，我们已经拥有了完美的投影公式 $(X^TX)^{-1}X^Ty$ 和完整的 SVD 分解。然而，一旦把它们写进 Python 或 C++ 代码，用有限比特的浮点数执行运算，原本代数等价的公式可能会得到截然不同的结果——有的精确到 15 位小数，有的却彻底失真甚至出现 <code>NaN</code>。下一节将揭开有限精度计算的边界与防护手段。
+          </p>
+        </section>
+
+        <!-- ==================== SECTION 3 ==================== -->
+        <section id="sec-3">
+          <h2>三、数值分析与有限精度：理想实数公式在计算机上为何失效</h2>
+          <p>
+            在纸面上，$(X^TX)^{-1}X^Ty$ 与基于 QR 分解的最小二乘解完全相等；$\log\sum e^{z_k}$ 与先减最大值再计算也毫无差异；$\frac{f(x+h)-f(x)}{h}$ 似乎只要 $h$ 越小就越精确。然而，计算机没有无穷位实数，只能用有限个二进制位近似表达实数。数值分析要回答的核心问题有两个：<strong>误差如何产生并被放大</strong>，以及<strong>如何改写算法避开灾难性失真</strong>。
+          </p>
+
+          <h3 id="sec-3-1">3.1 IEEE 754 浮点体系、灾难性抵消与有限差分最优步长</h3>
+          <p>
+            现代处理器遵循 <strong>IEEE 754 浮点数标准</strong>，把实数表示为科学计数法：
+          </p>
+          $$x = (-1)^s \times (1.m_1 m_2 \dots m_p)_2 \times 2^{e - b},$$
+          <p>
+            其中 $s$ 为符号位（1 位），$e$ 为指数位，$m$ 为尾数位（Mantissa，隐含前导 1，实际精度为 $p+1$ 位）。常用格式的相对舍入误差尺度由<strong>机器精度（Machine Epsilon）</strong> $\epsilon_{\text{mach}} = 2^{-p}$ 刻画——它是满足 $\operatorname{fl}(1 + \epsilon) \gt 1$ 的最小正浮点数（严格说 unit roundoff $u = \frac{1}{2}\epsilon_{\text{mach}}$）：
+          </p>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>格式</th>
+                  <th>符号/指数/尾数位</th>
+                  <th>机器精度 $\epsilon_{\text{mach}}$</th>
+                  <th>有效十进制位</th>
+                  <th>最大正则值约</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>FP64（<code>float64</code>）</td>
+                  <td>1 / 11 / 52</td>
+                  <td>$2^{-52} \approx 2.22 \times 10^{-16}$</td>
+                  <td>约 15～17 位</td>
+                  <td>$1.80 \times 10^{308}$</td>
+                </tr>
+                <tr>
+                  <td>FP32（<code>float32</code>）</td>
+                  <td>1 / 8 / 23</td>
+                  <td>$2^{-23} \approx 1.19 \times 10^{-7}$</td>
+                  <td>约 6～7 位</td>
+                  <td>$3.40 \times 10^{38}$</td>
+                </tr>
+                <tr>
+                  <td>BF16（<code>bfloat16</code>）</td>
+                  <td>1 / 8 / 7</td>
+                  <td>$2^{-7} \approx 7.81 \times 10^{-3}$</td>
+                  <td>约 2～3 位</td>
+                  <td>$3.39 \times 10^{38}$</td>
+                </tr>
+                <tr>
+                  <td>FP16（<code>float16</code>）</td>
+                  <td>1 / 5 / 10</td>
+                  <td>$2^{-10} \approx 9.77 \times 10^{-4}$</td>
+                  <td>约 3～4 位</td>
+                  <td>$65504$</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            注意到 <strong>BF16 与 FP32 拥有相同的指数位数（8 位）</strong>，因此在深度学习混合精度训练中不容易发生上溢（<code>Inf</code>）或下溢（归零），这是它得以在现代大语言模型训练中取代 FP16 的直接硬件原因。
+          </p>
+          <p>
+            有限精度带来的最隐蔽风险是<strong>灾难性抵消（Catastrophic Cancellation）</strong>：两个大小相近、各自带有相对舍入误差 $O(\epsilon_{\text{mach}})$ 的浮点数相减时，高位有效数字彼此抵消，低位原本只是舍入噪声的比特被突然放大为结果的主体。一个经典例子是单遍方差公式 $\frac{1}{n}\sum x_i^2 - \bar{x}^2$：当所有观测值都形如 $10^9 + \delta_i$（其中 $\delta_i \sim O(1)$）时，两个高达 $10^{18}$ 的数相减，在 FP64 下有效位损失超过 16 位，算出的方差可能变成 $0$ 甚至负数。
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">推导 3.1：有限差分数值求导的截断误差 vs 舍入误差权衡</div>
+            <p>设函数 $f$ 足够光滑，在浮点计算中满足 $|\tilde{f}(x) - f(x)| \le \epsilon |f(x)|$（这里 $\epsilon \sim \epsilon_{\text{mach}}$）。</p>
+            <p><strong>（1）前向差分：</strong>由二阶泰勒展开 $f(x+h) = f(x) + hf'(x) + \frac{h^2}{2}f''(\xi)$，总误差受两项夹击：</p>
+            $$\left|\frac{\tilde{f}(x+h) - \tilde{f}(x)}{h} - f'(x)\right| \le \underbrace{\frac{h}{2} M_2}_{\text{截断误差}} + \underbrace{\frac{2\epsilon M_0}{h}}_{\text{舍入抵消误差}},$$
+            <p>其中 $M_0, M_2$ 分别为 $|f|$ 与 $|f''|$ 的局部上界。对 $h$ 求导令其为零（或由 AM-GM 不等式）：$\frac{M_2}{2} = \frac{2\epsilon M_0}{h^2}$，解得最优步长与最小误差量级：</p>
+            $$h^*_{\text{fwd}} = 2\sqrt{\frac{\epsilon M_0}{M_2}} \propto \epsilon_{\text{mach}}^{1/2}, \qquad E^*_{\text{fwd}} \propto \epsilon_{\text{mach}}^{1/2}.$$
+            <p>在 FP64（$\epsilon \approx 2.2\times 10^{-16}$）下，取 $h \approx 10^{-8}$，前向差分最多只有约 8 位有效精度。</p>
+
+            <p><strong>（2）中心差分：</strong>将 $f(x+h)$ 与 $f(x-h)$ 的三阶泰勒展开相减，偶次项 $f(x)$ 与 $\frac{h^2}{2}f''(x)$ 恰好抵消：</p>
+            $$\left|\frac{\tilde{f}(x+h) - \tilde{f}(x-h)}{2h} - f'(x)\right| \le \underbrace{\frac{h^2}{6} M_3}_{\text{截断误差}} + \underbrace{\frac{\epsilon M_0}{h}}_{\text{舍入抵消误差}}.$$
+            <p>对 $h$ 求导令其为零：$\frac{M_3}{3} h = \frac{\epsilon M_0}{h^2}$，解得：</p>
+            $$h^*_{\text{ctr}} = \left(\frac{3\epsilon M_0}{M_3}\right)^{1/3} \propto \epsilon_{\text{mach}}^{1/3}, \qquad E^*_{\text{ctr}} \propto \epsilon_{\text{mach}}^{2/3}.$$
+            <p>在 FP64 下取 $h \approx 6\times 10^{-6}$，误差可降至约 $10^{-11}$。这就是为什么梯度检验（Gradient Check）一律采用中心差分而非前向差分，且绝不能把 $h$ 设得过小（如 $10^{-15}$）。</p>
+          </div>
+
+          <h3 id="sec-3-2">3.2 问题敏感度：条件数扰动界与正规方程条件数平方</h3>
+          <p>
+            即使算法本身没有犯任何抵消错误，某些数学问题天生对输入数据的微小扰动极为敏感。刻画线性方程组 $Ax = b$（$A$ 非奇异）敏感度的核心指标是<strong>条件数（Condition Number）</strong>：
+          </p>
+          $$\kappa_p(A) = \|A\|_p \|A^{-1}\|_p \ge \|AA^{-1}\|_p = \|I\|_p = 1.$$
+          <p>
+            特别地，对于诱导 2-范数（谱范数），由 SVD 可得 $\kappa_2(A) = \frac{\sigma_{\max}(A)}{\sigma_{\min}(A)}$；若 $A$ 为对称正定矩阵，则 $\kappa_2(A) = \frac{\lambda_{\max}(A)}{\lambda_{\min}(A)}$，几何上恰好是变换超椭球最长半轴与最短半轴之比。
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">定理 3.2：线性系统扰动界与正规方程的条件数平方效应</div>
+            <p><strong>（1）右端项扰动界：</strong>设 $Ax = b$，右端数据存在扰动 $\delta b$ 导致解变为 $x + \delta x$，即 $A(x+\delta x) = b + \delta b$。两式相减得 $\delta x = A^{-1}\delta b$，取范数有 $\|\delta x\|_p \le \|A^{-1}\|_p \|\delta b\|_p$。又由 $b = Ax$ 得 $\|b\|_p \le \|A\|_p \|x\|_p \implies \frac{1}{\|x\|_p} \le \frac{\|A\|_p}{\|b\|_p}$。两式相乘即得相对误差放大上界：</p>
+            $$\frac{\|\delta x\|_p}{\|x\|_p} \le \|A\|_p \|A^{-1}\|_p \frac{\|\delta b\|_p}{\|b\|_p} = \kappa_p(A) \frac{\|\delta b\|_p}{\|b\|_p}.$$
+            <p>经验法则：若 $\kappa(A) \approx 10^k$，在 FP64（约 16 位有效数字）下求解，输入数据哪怕只有机器精度级的舍入误差，解的有效数字也可能损失约 $k$ 位。当 $k \ge 16$ 时，求出的解可能毫无意义。</p>
+
+            <p><strong>（2）正规方程条件数平方证明：</strong>设设计矩阵 $X \in \mathbb{R}^{n\times d}$ 列满秩，其紧 SVD 为 $X = U_r \Sigma_r V_r^T$（$r=d$）。计算正规方程的系数矩阵：</p>
+            $$X^T X = V_r \Sigma_r U_r^T U_r \Sigma_r V_r^T = V_r \Sigma_r^2 V_r^T.$$
+            <p>由于 $V_r$ 正交，对称正定矩阵 $X^T X$ 的特征值恰好是 $X$ 奇异值的平方 $\sigma_i^2$！因此：</p>
+            $$\kappa_2(X^T X) = \frac{\sigma_{\max}^2(X)}{\sigma_{\min}^2(X)} = \left(\frac{\sigma_{\max}(X)}{\sigma_{\min}(X)}\right)^2 = \kappa_2(X)^2.$$
+            <div class="derivation-takeaway">
+              <strong>实践推论：</strong>如果特征存在较强多重共线性（例如 $\kappa_2(X) = 10^8$），直接显式构造 $X^TX$ 并求逆会让条件数飙升到 $10^{16}$，彻底摧毁 FP64 精度！因此工业级线性回归求解器（如 <code>scipy.linalg.lstsq</code>、<code>np.linalg.lstsq</code>）<strong>从不显式计算 $(X^TX)^{-1}$</strong>，而是直接对 $X$ 做 QR 分解或 SVD。
+            </div>
+          </div>
+
+          <h3 id="sec-3-3">3.3 线性方程组分解算法对比与三大稳定计算范式</h3>
+          <p>
+            针对不同结构的矩阵，数值线性代数提供了多种分解与迭代算法，各自在复杂度、稳定性与适用场景上做了权衡：
+          </p>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>方法</th>
+                  <th>适用矩阵类型</th>
+                  <th>时间复杂度（$n\times d$ 或 $n\times n$）</th>
+                  <th>核心优势与局限</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>带部分选主元 LU（$PA = LU$）</td>
+                  <td>一般可逆方阵</td>
+                  <td>$\frac{2}{3}n^3$</td>
+                  <td>通用直接求解器；选主元避免除零与主元膨胀</td>
+                </tr>
+                <tr>
+                  <td>Cholesky 分解（$S = LL^T$）</td>
+                  <td>对称正定方阵</td>
+                  <td>$\frac{1}{3}n^3$</td>
+                  <td>开销仅为 LU 一半，无需选主元且数值极稳；顺便验证正定性</td>
+                </tr>
+                <tr>
+                  <td>QR 分解（Householder 反射）</td>
+                  <td>高瘦矩形矩阵（$n \ge d$）</td>
+                  <td>$2nd^2 - \frac{2}{3}d^3$</td>
+                  <td>直接正交化求解最小二乘，条件数保持 $\kappa_2(X)$ 不平方</td>
+                </tr>
+                <tr>
+                  <td>SVD 分解</td>
+                  <td>任意矩阵（含秩亏）</td>
+                  <td>$O(nd^2)$（常数大于 QR）</td>
+                  <td>稳定性最强，同时给出伪逆、最小范数解与最佳低秩近似</td>
+                </tr>
+                <tr>
+                  <td>幂迭代（Power Iteration）</td>
+                  <td>大型稀疏矩阵主特征对</td>
+                  <td>每次迭代 $O(\text{nnz})$</td>
+                  <td>无需存储稠密矩阵，收敛率 $|\lambda_2/\lambda_1|^k$（PageRank 核心）</td>
+                </tr>
+                <tr>
+                  <td>共轭梯度法（CG）</td>
+                  <td>大型稀疏对称正定系统</td>
+                  <td>每次迭代 $O(\text{nnz})$</td>
+                  <td>最多 $n$ 步精确收敛，通常 $O(\sqrt{\kappa}\log(1/\epsilon))$ 步达标</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            除了线性求解器外，在数据科学与深度学习工程中，以下<strong>三大稳定计算范式</strong>几乎每天都会用到：
+          </p>
+          <ol>
+            <li><strong>Log-Sum-Exp 平移不变性（防上溢/下溢）：</strong>直接计算 $\log\sum_k e^{z_k}$ 时，只要某个 $z_k \gt 709$（FP64）或 $\gt 88$（FP32），指数项就会上溢为 <code>Inf</code>；如果所有 $z_k$ 都很负，则会全部下溢为 $0$ 导致 $\log 0 = -\infty$。利用恒等式，令 $m = \max_k z_k$：
+            $$\log\sum_{k=1}^K e^{z_k} = m + \log\sum_{k=1}^K e^{z_k - m}.$$
+            此时最大指数为 $e^0 = 1$，既绝不上溢，也至少有一项为 $1$ 而绝不下溢。Softmax 同理：先减去 $m$ 再做归一化。</li>
+            <li><strong>Welford 在线方差递推（防灾难性抵消）：</strong>单遍流式计算均值与离差平方和 $M_{2,n} = \sum_{i=1}^n (x_i - \bar{x}_n)^2$ 时，每来一个新样本 $x_n$，记 $\delta = x_n - \bar{x}_{n-1}$，更新：
+            $$\bar{x}_n = \bar{x}_{n-1} + \frac{\delta}{n}, \qquad \delta_2 = x_n - \bar{x}_n, \qquad M_{2,n} = M_{2,n-1} + \delta \cdot \delta_2.$$
+            由于 $\delta$ 与 $\delta_2$ 同号（均以均值差形式出现），$\delta\delta_2 \ge 0$ 严格非负，彻底消除了“大平方数相减”的抵消风险。方差即为 $M_{2,n}/n$（样本方差除以 $n-1$）。</li>
+            <li><strong>牛顿-拉夫森（Newton-Raphson）求根与局部二次收敛证明：</strong>求解光滑方程 $g(x) = 0$ 时，每次用切线交点更新 $x_{k+1} = x_k - \frac{g(x_k)}{g'(x_k)}$。设 $x^*$ 为单根（$g(x^*)=0,\, g'(x^*)\neq 0$），记误差 $e_k = x_k - x^*$。对 $g(x^*)$ 在 $x_k$ 处做二阶泰勒展开：
+            $$0 = g(x^*) = g(x_k) + g'(x_k)(x^* - x_k) + \frac{1}{2}g''(\xi_k)(x^* - x_k)^2.$$
+            两边同除以 $g'(x_k)$ 并整理得：
+            $$e_{k+1} = x_{k+1} - x^* = \left(x_k - x^* - \frac{g(x_k)}{g'(x_k)}\right) = \frac{g''(\xi_k)}{2g'(x_k)} e_k^2.$$
+            因此当 $x_0$ 离根足够近时，误差满足 $|e_{k+1}| \le C |e_k|^2$——<strong>每迭代一次，有效小数位数大约翻倍</strong>（从 $10^{-2} \to 10^{-4} \to 10^{-8} \to 10^{-16}$）。</li>
+          </ol>
+
+          <p>
+            数值分析告诉我们如何稳定地算好每一步线性代数与微分；而接下来要回答的是：在面对成千上万维的非线性目标函数时，究竟该如何设计迭代更新规则，保证它稳步走向全局最优而不是卡住或发散？这就是第四节最优化理论的主题。
+          </p>
+        </section>
+
+        <!-- ==================== SECTION 4 ==================== -->
+        <section id="sec-4">
+          <h2>四、最优化理论：在曲率差异与约束空间中高效寻优</h2>
+          <p>
+            无论是线性回归、逻辑回归、支持向量机，还是神经网络训练，本质上都可以写成 $\min_{x \in \mathcal{C}} f(x)$ 的形式。最朴素的想法是不断沿着负梯度方向走一小步。但我们很快会遇到四个现实问题：怎样才能保证找到的局部极小就是全局极小？在各向拉伸的“窄山谷”里梯度下降为什么来回震荡、步长上限到底是多少？如果函数存在尖点（如 $|x|$）无法求导怎么办？如果参数必须满足不等式或等式约束（如 SVM 间隔或概率单纯形）又该如何刻画最优条件？
+          </p>
+
+          <h3 id="sec-4-1">4.1 凸集、凸函数判定与 Jensen 不等式归纳证明</h3>
+          <p>
+            非凸问题可能有大量局部极小点与鞍点，而<strong>凸优化（Convex Optimization）</strong>拥有一条极其珍贵的全局保障：<strong>任何局部极小点都必为全局极小点</strong>。
+          </p>
+          <p>
+            集合 $\mathcal{C} \subseteq \mathbb{R}^d$ 称为<strong>凸集</strong>，若对任意 $x, y \in \mathcal{C}$ 及 $\theta \in [0, 1]$，连线上的所有点都在集合内：$\theta x + (1-\theta)y \in \mathcal{C}$。定义在凸集 $\mathcal{C}$ 上的函数 $f:\mathcal{C}\to\mathbb{R}$ 称为<strong>凸函数</strong>，若对任意 $x, y \in \mathcal{C}$ 与 $\theta \in [0, 1]$：
+          </p>
+          $$f(\theta x + (1-\theta)y) \le \theta f(x) + (1-\theta) f(y).$$
+          <p>
+            几何上，函数图像上任意两点的割线总在函数曲线的上方。对于可微或二阶可微函数，有两个更便于验算的等价判定：
+          </p>
+          <ul>
+            <li><strong>一阶条件（支撑超平面）：</strong>$f$ 为凸函数 $\iff$ 对任意 $x, y \in \mathcal{C}$，有 $f(y) \ge f(x) + \nabla f(x)^T (y - x)$。即每一点处的切平面都完全托在函数图像下方。由它立即可见：若某点 $\nabla f(x^*) = 0$，则对所有 $y \in \mathcal{C}$ 有 $f(y) \ge f(x^*)$，$x^*$ 必为全局极小点！</li>
+            <li><strong>二阶条件（Hessian 半正定）：</strong>$f$ 为凸函数 $\iff$ 对所有 $x \in \mathcal{C}$，Hessian 矩阵半正定 $H(x) \succeq 0$（所有特征值 $\lambda_i \ge 0$）。若 $H(x) \succeq \mu I$（$\mu \gt 0$），则称 $f$ 为 <strong>$\mu$-强凸函数</strong>，具有唯一的全局极小点。</li>
+          </ul>
+
+          <div class="derivation-box">
+            <div class="box-title">定理 4.1：Jensen 不等式（数学归纳证明）与期望推广</div>
+            <p>设 $f$ 为凸函数，$x_1, \dots, x_n \in \mathcal{C}$，权重 $\theta_1, \dots, \theta_n \ge 0$ 且 $\sum_{i=1}^n \theta_i = 1$，则：</p>
+            $$f\!\left(\sum_{i=1}^n \theta_i x_i\right) \le \sum_{i=1}^n \theta_i f(x_i).$$
+            <p><strong>证明（归纳法）：</strong>$n = 2$ 即凸函数定义。假设结论对 $n-1$ 成立。对于 $n$，若 $\theta_n = 1$ 则其余权重全为 $0$，结论平凡成立；若 $\theta_n \lt 1$，令 $S = 1 - \theta_n = \sum_{i=1}^{n-1} \theta_i \gt 0$，将前 $n-1$ 项归一化：</p>
+            $$f\!\left(\sum_{i=1}^n \theta_i x_i\right) = f\!\left(\theta_n x_n + (1-\theta_n)\sum_{i=1}^{n-1} \frac{\theta_i}{1-\theta_n} x_i\right) \le \theta_n f(x_n) + (1-\theta_n) f\!\left(\sum_{i=1}^{n-1} \frac{\theta_i}{1-\theta_n} x_i\right).$$
+            <p>对右侧括号内 $n-1$ 项的凸组合应用归纳假设，即得：</p>
+            $$\le \theta_n f(x_n) + (1-\theta_n)\sum_{i=1}^{n-1} \frac{\theta_i}{1-\theta_n} f(x_i) = \sum_{i=1}^n \theta_i f(x_i).$$
+            <p>取极限（或积分形式）推广到随机变量 $X$，即得在概率与信息论中无处不在的 <strong>Jensen 不等式</strong>：$f(\mathbb{E}[X]) \le \mathbb{E}[f(X)]$。当 $f$ 严格凸时，等号成立当且仅当 $X$ 几乎处处为常数。例如取 $f(t) = -\log t$（严格凸）即可立即证明 $\mathbb{E}[\log X] \le \log \mathbb{E}[X]$，这也是 EM 算法构造 ELBO 下界与 Gibbs 不等式（见 <a href="#sec-5-5">5.5 节</a>）的共同核心。</p>
+          </div>
+
+          <h3 id="sec-4-2">4.2 $L$-光滑与 $\mu$-强凸下的梯度下降收敛率完整推导</h3>
+          <p>
+            知道了函数是凸的，我们还想知道：梯度下降 $x_{k+1} = x_k - \eta \nabla f(x_k)$ 到底能不能保证下降？步长 $\eta$ 选多大不会炸掉？多少步能把误差降到 $\epsilon$？为此需要分别给曲率加上<strong>上界（光滑性）</strong>和<strong>下界（强凸性）</strong>。
+          </p>
+          <ul>
+            <li><strong>$L$-光滑（Lipschitz 连续梯度）：</strong>$\|\nabla f(y) - \nabla f(x)\|_2 \le L \|y - x\|_2$（对于二阶可微函数等价于最大特征值上界 $H(x) \preceq L I$）。由微积分基本定理积分可得著名的<strong>二次上界（Descent Lemma）</strong>：
+            $$f(y) \le f(x) + \nabla f(x)^T (y - x) + \frac{L}{2} \|y - x\|_2^2.$$
+            </li>
+            <li><strong>$\mu$-强凸（Strong Convexity）：</strong>等价于最小特征值下界 $H(x) \succeq \mu I$（$\mu \gt 0$），给出<strong>二次下界</strong>：
+            $$f(y) \ge f(x) + \nabla f(x)^T (y - x) + \frac{\mu}{2} \|y - x\|_2^2.$$
+            </li>
+          </ul>
+          <p>
+            把 $L$ 与 $\mu$ 的比值记为目标函数的<strong>条件数</strong> $\kappa = L / \mu \ge 1$，恰好与二次函数 $f(x) = \frac{1}{2}x^T H x$ 的矩阵条件数 $\kappa_2(H) = \lambda_{\max}/\lambda_{\min}$ 完全一致。
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">定理 4.2：梯度下降单步下降、步长上界与线性收敛率完整证明</div>
+            <p><strong>（1）单步下降与步长稳定上界 $\eta \lt 2/L$：</strong>将更新式 $y = x_{k+1} = x_k - \eta \nabla f(x_k)$ 代入 $L$-光滑二次上界：</p>
+            $$f(x_{k+1}) \le f(x_k) - \eta \|\nabla f(x_k)\|_2^2 + \frac{L \eta^2}{2} \|\nabla f(x_k)\|_2^2 = f(x_k) - \eta\!\left(1 - \frac{L\eta}{2}\right)\|\nabla f(x_k)\|_2^2.$$
+            <p>要使右端系数为正、保证严格下降，必须满足 $1 - \frac{L\eta}{2} \gt 0 \iff 0 \lt \eta \lt \frac{2}{L}$。最大化二次系数 $\eta(1 - L\eta/2)$ 可得最优理论步长 $\eta^* = \frac{1}{L}$，此时：</p>
+            $$f(x_{k+1}) \le f(x_k) - \frac{1}{2L} \|\nabla f(x_k)\|_2^2.$$
+
+            <p><strong>（2）Polyak-Łojasiewicz（PL）不等式：</strong>对 $\mu$-强凸二次下界关于 $y$ 求全局最小值。右侧是关于 $y$ 的开口向上二次函数，求导令零得最小化点 $y^* = x - \frac{1}{\mu}\nabla f(x)$，代回即得（左侧因 $f(y) \ge f(x^*)$）：</p>
+            $$f(x^*) \ge f(x) - \frac{1}{2\mu} \|\nabla f(x)\|_2^2 \iff \|\nabla f(x)\|_2^2 \ge 2\mu \bigl(f(x) - f(x^*)\bigr).$$
+            <p>（注：PL 条件本身比强凸更弱，即使某些非凸问题只要满足 PL 也能享有线性收敛。）</p>
+
+            <p><strong>（3）函数值线性收敛率：</strong>将 PL 不等式代入步骤（1）的最优步长单步下降式，两侧同时减去 $f(x^*)$：</p>
+            $$f(x_{k+1}) - f(x^*) \le \bigl(f(x_k) - f(x^*)\bigr) - \frac{\mu}{L}\bigl(f(x_k) - f(x^*)\bigr) = \left(1 - \frac{\mu}{L}\right)\bigl(f(x_k) - f(x^*)\bigr).$$
+            <p>递推 $k$ 步，并利用基础不等式 $1 - t \le e^{-t}$：</p>
+            $$f(x_k) - f(x^*) \le \left(1 - \frac{1}{\kappa}\right)^k \bigl(f(x_0) - f(x^*)\bigr) \le e^{-k/\kappa}\bigl(f(x_0) - f(x^*)\bigr).$$
+            <div class="derivation-takeaway">
+              <strong>迭代复杂度与病态瓶颈：</strong>要将函数值误差降至 $\epsilon$ 以内，只需 $k = O(\kappa \log(1/\epsilon))$ 步。当 $\kappa$ 很大（等高线呈极其狭长的椭圆峡谷）时，梯度方向几乎垂直于峡谷主轴；步长一旦超过 $2/L$ 就会在峡谷两侧剧烈发散，被迫压到 $1/L$ 以下时，沿平缓长轴方向只能蜗牛般爬行，走出标准的<strong>之字形震荡</strong>。
+            </div>
+          </div>
+
+          <p>
+            既然震荡来源于垂直于峡谷主轴的分量反复来回反向，如何抑制它？<strong>经典动量法（Polyak Heavy-Ball）</strong>与 <strong>Nesterov 加速梯度（NAG）</strong>引入历史速度积累项 $v_{k+1} = \beta v_k + \nabla f(x_k)$（Nesterov 在预估点 $x_k - \beta\eta v_k$ 处计算梯度），正交方向的震荡因正负抵消而衰减，主轴方向则不断加速。理论证明，Nesterov 加速能将 $L$-光滑 $\mu$-强凸问题的迭代复杂度从 $O(\kappa \log(1/\epsilon))$ <strong>改进到最优下界 $O(\sqrt{\kappa}\log(1/\epsilon))$</strong>。如果 $\kappa = 10^4$，迭代次数可从万级降至百级。
+          </p>
+
+          <h3 id="sec-4-3">4.3 牛顿步仿射不变性、L-BFGS、自然梯度与近端算子</h3>
+          <p>
+            一阶加速仍然依赖条件数 $\sqrt{\kappa}$。能否直接消除坐标系拉伸带来的病态曲率？回想 1.1 节的马氏度量最速方向：取二阶泰勒近似 $f(x+\Delta x) \approx f(x) + \nabla f(x)^T \Delta x + \frac{1}{2}\Delta x^T H(x)\Delta x$ 并令其导数为零，得到<strong>牛顿步（Newton Step）</strong>：
+          </p>
+          $$x_{k+1} = x_k - H(x_k)^{-1} \nabla f(x_k).$$
+          <p>
+            它拥有两个一阶方法完全不具备的优雅性质：对于正定二次函数，一步即可精确抵达全局极小；对于一般强凸光滑函数，牛顿步具有<strong>仿射不变性（Affine Invariance）</strong>——若做任意可逆坐标变换 $x = T z$，定义 $\tilde{f}(z) = f(Tz)$，则 $\nabla \tilde{f}(z) = T^T \nabla f(x)$ 且 $\tilde{H}(z) = T^T H(x) T$，因此：
+          </p>
+          $$\Delta z = -\tilde{H}^{-1}\nabla \tilde{f} = -(T^T H T)^{-1} T^T \nabla f = -T^{-1} H^{-1} \nabla f \implies T \Delta z = \Delta x!$$
+          <p>
+            也就是说，牛顿法完全不受特征单位缩放或线性混合的影响，条件数对它失去了威力。但直接计算并求逆 $d\times d$ 的 Hessian 需要 $O(d^3)$ 时间与 $O(d^2)$ 内存，在高维场景下不可行，因此衍生出两条核心实用路线：
+          </p>
+          <ul>
+            <li><strong>拟牛顿法（BFGS / L-BFGS）：</strong>不显式计算 Hessian，而是仅利用最近 $m$ 步的位移向量 $s_k = x_{k+1}-x_k$ 和梯度差 $y_k = \nabla f(x_{k+1}) - \nabla f(x_k)$ 维护逆 Hessian 的低秩正定近似（L-BFGS 将内存降为 $O(md)$，是逻辑回归与经典科学计算的标准求解器）。</li>
+            <li><strong>自然梯度（Natural Gradient）：</strong>当优化对象是概率分布参数 $\theta$ 时，欧氏距离 $\|\Delta \theta\|_2$ 并不度量分布本身的差异。改用 KL 散度 $D_{\text{KL}}(p_\theta \| p_{\theta+\Delta\theta}) \approx \frac{1}{2}\Delta\theta^T F(\theta)\Delta\theta$（其中 $F$ 为 <a href="#sec-5-4">5.4 节</a>的 Fisher 信息矩阵）作为步长约束，最速下降方向即变为 $\tilde{g} = -F(\theta)^{-1}\nabla_\theta \mathcal{L}(\theta)$，它对参数化方式（如均值方差 vs 自然参数）保持不变。</li>
+          </ul>
+          <p>
+            另一类棘手问题是<strong>非光滑凸优化</strong>，最典型的是带 $\ell_1$ 正则化的复合目标 $\min_x g(x) + \lambda \|x\|_1$（如 Lasso），其中 $\|x\|_1$ 在 $x_j = 0$ 处不可微。解决路径有两条：
+          </p>
+          <p>
+            第一条是把梯度推广为<strong>次梯度（Subgradient）</strong>：向量 $v \in \mathbb{R}^d$ 满足 $h(y) \ge h(x) + v^T(y-x)$（$\forall y$），所有次梯度的集合称为次微分 $\partial h(x)$。对 $h(t) = |t|$，有 $\partial |t| = \{1\}$（$t \gt 0$）、$\{-1\}$（$t \lt 0$）以及区间 $[-1, 1]$（$t = 0$）。但纯次梯度法很难精确走到 $x_j = 0$ 的稀疏解上。
+          </p>
+          <p>
+            更优雅的第二条路径是<strong>近端梯度法（Proximal Gradient / ISTA）</strong>：只对光滑项 $g(x)$ 做一步梯度下降得到 $z = x_k - \eta \nabla g(x_k)$，再求解带二次锚点的<strong>近端算子（Proximal Operator）</strong>：
+          </p>
+          $$\operatorname{prox}_{\gamma h}(z) = \arg\min_x \left\{ h(x) + \frac{1}{2\gamma}\|x - z\|_2^2 \right\}.$$
+          <p>
+            当 $h(x) = \lambda \|x\|_1$ 时，目标函数按坐标完全可分，对每一维令次梯度条件 $0 \in \lambda \partial |x_j| + \frac{1}{\gamma}(x_j - z_j)$ 成立（即 $z_j - x_j \in \gamma\lambda \partial |x_j|$），分三种情况讨论立即得到解析解——<strong>软阈值算子（Soft-Thresholding Operator）</strong>：
+          </p>
+          $$\bigl[\operatorname{prox}_{\gamma\lambda\|\cdot\|_1}(z)\bigr]_j = \operatorname{sign}(z_j)\max(|z_j| - \gamma\lambda,\; 0).$$
+          <p>
+            可以看到，凡是绝对值落在死区 $[-\gamma\lambda, \gamma\lambda]$ 内的坐标会被<strong>精确压为零</strong>，这正是 Lasso 能够产生严格稀疏解的算法机制。
+          </p>
+
+          <h3 id="sec-4-4">4.4 约束优化、拉格朗日对偶与 KKT 四大条件</h3>
+          <p>
+            最后考虑带约束的一般优化问题（原始问题 Primal Problem）：
+          </p>
+          $$\min_{x \in \mathbb{R}^d} f(x) \qquad \text{s.t.} \quad g_i(x) \le 0 \;(i=1,\dots,m), \quad h_j(x) = 0 \;(j=1,\dots,p).$$
+          <p>
+            引入对偶乘子 $\lambda \in \mathbb{R}_+^m$（要求 $\lambda_i \ge 0$）和 $\nu \in \mathbb{R}^p$（无符号限制），构造<strong>拉格朗日函数</strong>：
+          </p>
+          $$\mathcal{L}(x, \lambda, \nu) = f(x) + \sum_{i=1}^m \lambda_i g_i(x) + \sum_{j=1}^p \nu_j h_j(x),$$
+          <p>
+            以及<strong>拉格朗日对偶函数</strong> $d(\lambda, \nu) = \inf_{x \in \mathbb{R}^d} \mathcal{L}(x, \lambda, \nu)$。注意 $d(\lambda, \nu)$ 是关于 $(\lambda, \nu)$ 的一族仿射函数的逐点下确界，因此<strong>无论原始问题是否凸，对偶函数 $d(\lambda, \nu)$ 永远是凹函数</strong>，最大化 $d$（即对偶问题）永远是一个凸优化问题。
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">定理 4.3：弱对偶定理证明、Slater 强对偶与 KKT 四大条件</div>
+            <p><strong>（1）弱对偶定理（Weak Duality，恒成立）：</strong>设 $x$ 为原始问题的任意可行点（满足 $g_i(x) \le 0,\, h_j(x) = 0$），$(\lambda, \nu)$ 为对偶可行点（$\lambda_i \ge 0$）。则每一项 $\lambda_i g_i(x) \le 0$ 且 $\nu_j h_j(x) = 0$，于是：</p>
+            $$d(\lambda, \nu) = \inf_{x'} \mathcal{L}(x', \lambda, \nu) \le \mathcal{L}(x, \lambda, \nu) = f(x) + \underbrace{\sum_i \lambda_i g_i(x)}_{\le 0} + \underbrace{\sum_j \nu_j h_j(x)}_{= 0} \le f(x).$$
+            <p>取左侧对 $(\lambda \ge 0, \nu)$ 的上确界 $d^*$ 与右侧对可行 $x$ 的下确界 $p^*$，恒有 <strong>$d^* \le p^*$</strong>。差值 $p^* - d^* \ge 0$ 称为对偶间隙。</p>
+
+            <p><strong>（2）Slater 条件与强对偶（Strong Duality）：</strong>当原始问题为凸优化（$f, g_i$ 凸，$h_j$ 仿射），且存在严格内点 $\tilde{x}$ 使所有非仿射不等式严格满足 $g_i(\tilde{x}) \lt 0$（同时 $h_j(\tilde{x}) = 0$）时，强对偶成立：<strong>$d^* = p^*$</strong>，对偶间隙为零。</p>
+
+            <p><strong>（3）KKT 四大条件：</strong>若强对偶成立且最优原始/对偶解 $(x^*, \lambda^*, \nu^*)$ 存在，把 $x^*, \lambda^*, \nu^*$ 代入上述弱对偶不等式链，首尾相等（$d^* = p^*$），迫使中间每一处“$\le$”都必须精确取等号！由此直接导出 <strong>Karush-Kuhn-Tucker（KKT）条件</strong>：</p>
+            <ol>
+              <li><strong>原始可行性（Primal Feasibility）：</strong>$g_i(x^*) \le 0$，$h_j(x^*) = 0$；</li>
+              <li><strong>对偶可行性（Dual Feasibility）：</strong>$\lambda_i^* \ge 0$；</li>
+              <li><strong>平稳性（Stationarity）：</strong>由于 $x^*$ 达到 $\mathcal{L}(x, \lambda^*, \nu^*)$ 的无约束极小，故 $\nabla_x f(x^*) + \sum_{i=1}^m \lambda_i^* \nabla g_i(x^*) + \sum_{j=1}^p \nu_j^* \nabla h_j(x^*) = 0$；</li>
+              <li><strong>互补松弛性（Complementary Slackness）：</strong>$\sum_i \lambda_i^* g_i(x^*) = 0$，又因每项均 $\le 0$，故对每个 $i$ 有 <strong>$\lambda_i^* g_i(x^*) = 0$</strong>。</li>
+            </ol>
+            <div class="derivation-takeaway">
+              <strong>互补松弛的深刻含义：</strong>对每一个不等式约束，要么约束未被激活（$g_i(x^*) \lt 0$），此时对应乘子必为零（$\lambda_i^* = 0$，该约束对解毫无影响）；要么乘子严格为正（$\lambda_i^* \gt 0$），此时约束必紧贴边界（$g_i(x^*) = 0$）。在支持向量机（第 6 章）中，这直接解释了为何只有落在间隔边界上的“支持向量”才具有非零拉格朗日乘子 $\alpha_i \gt 0$。
+            </div>
+          </div>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 960 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="病态条件数下梯度下降震荡与有限差分U形误差双拼图">
+              <defs>
+                <marker id="m3-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+                </marker>
+                <marker id="m3-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+                </marker>
+                <marker id="m3-arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+                </marker>
+              </defs>
+
+              <rect x="10" y="10" width="940" height="316" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+              <text x="480" y="36" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">图 0-3：病态条件数下的优化轨迹（左）与有限差分 U 形误差曲线（右）</text>
+
+              <!-- Left Panel: GD Zig-zag vs Momentum -->
+              <rect x="26" y="54" width="446" height="254" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+              <text x="249" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">（a）狭长椭圆等高线（高条件数 κ = L/μ）</text>
+
+              <!-- Contours centered at (375, 185) -->
+              <ellipse cx="375" cy="185" rx="22" ry="6" fill="none" stroke="#cbd5e1" stroke-width="1.1"/>
+              <ellipse cx="375" cy="185" rx="58" ry="15" fill="none" stroke="#cbd5e1" stroke-width="1.1"/>
+              <ellipse cx="375" cy="185" rx="112" ry="29" fill="none" stroke="#cbd5e1" stroke-width="1.1"/>
+              <ellipse cx="375" cy="185" rx="176" ry="46" fill="none" stroke="#cbd5e1" stroke-width="1.1"/>
+              <ellipse cx="375" cy="185" rx="242" ry="63" fill="none" stroke="#cbd5e1" stroke-width="1.0" stroke-dasharray="4,3"/>
+
+              <!-- Optimum x* -->
+              <circle cx="375" cy="185" r="4.5" fill="#0f172a"/>
+              <text x="384" y="189" font-size="11" font-weight="700" fill="#0f172a">x*</text>
+
+              <!-- GD zig-zag path (red) -->
+              <polyline points="82,135 128,233 176,143 218,221 258,154 292,208 320,166 344,198 360,178"
+                        fill="none" stroke="#b91c1c" stroke-width="2" stroke-linejoin="round" marker-end="url(#m3-arr-red)"/>
+              <circle cx="82" cy="135" r="4" fill="#b91c1c"/>
+              <text x="64" y="128" font-size="10" font-weight="700" fill="#b91c1c">x₀</text>
+
+              <!-- Momentum smooth path (teal) -->
+              <path d="M 82 135 Q 112 204 176 196 T 308 184 L 368 185"
+                    fill="none" stroke="#0f766e" stroke-width="2.4" marker-end="url(#m3-arr-teal)"/>
+
+              <!-- Legend inside left panel -->
+              <rect x="44" y="256" width="408" height="38" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+              <line x1="60" y1="275" x2="88" y2="275" stroke="#b91c1c" stroke-width="2"/>
+              <text x="94" y="279" font-size="10.5" fill="#334155">普通 GD：O(κ log(1/ε))，垂向来回震荡</text>
+              <line x1="278" y1="275" x2="306" y2="275" stroke="#0f766e" stroke-width="2.4"/>
+              <text x="312" y="279" font-size="10.5" fill="#334155">动量/NAG：O(√κ log(1/ε))</text>
+
+              <!-- Right Panel: Finite Difference U-shaped Error Curve (log-log) -->
+              <rect x="488" y="54" width="446" height="254" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+              <text x="711" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">（b）有限差分总误差（log-log 双对数坐标）</text>
+
+              <!-- Axes -->
+              <line x1="548" y1="254" x2="904" y2="254" stroke="#334155" stroke-width="1.3" marker-end="url(#m3-arr-dark)"/>
+              <line x1="548" y1="254" x2="548" y2="96" stroke="#334155" stroke-width="1.3" marker-end="url(#m3-arr-dark)"/>
+              <text x="726" y="278" text-anchor="middle" font-size="10.5" fill="#334155">步长 h（从左 10⁻¹⁵ 到右 10⁻¹）</text>
+              <text x="515" y="176" text-anchor="middle" font-size="10.5" fill="#334155" transform="rotate(-90 515 176)">相对误差 |E(h)|</text>
+
+              <!-- X ticks -->
+              <text x="572" y="267" text-anchor="middle" font-size="9" fill="#64748b">10⁻¹⁴</text>
+              <text x="650" y="267" text-anchor="middle" font-size="9" fill="#64748b">10⁻¹⁰</text>
+              <text x="706" y="267" text-anchor="middle" font-size="9" fill="#1d4ed8" font-weight="700">10⁻⁸</text>
+              <text x="762" y="267" text-anchor="middle" font-size="9" fill="#0f766e" font-weight="700">10⁻⁵·⁵</text>
+              <text x="868" y="267" text-anchor="middle" font-size="9" fill="#64748b">10⁻¹</text>
+
+              <!-- Y ticks -->
+              <text x="541" y="114" text-anchor="end" font-size="9" fill="#64748b">10⁻²</text>
+              <text x="541" y="178" text-anchor="end" font-size="9" fill="#64748b">10⁻⁸</text>
+              <text x="541" y="218" text-anchor="end" font-size="9" fill="#64748b">10⁻¹¹</text>
+
+              <!-- Rounding noise line (slope -1) -->
+              <line x1="564" y1="108" x2="782" y2="246" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3"/>
+              <text x="580" y="152" font-size="9.5" fill="#64748b">舍入抵消主导</text>
+              <text x="580" y="164" font-size="9" fill="#64748b">~ ε_mach / h</text>
+
+              <!-- Forward difference U-curve (blue) -->
+              <path d="M 564 106 L 680 176 Q 706 188 730 176 L 876 112"
+                    fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+              <circle cx="706" cy="182" r="4" fill="#1d4ed8"/>
+              <text x="706" y="166" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d4ed8">前向最优 ~ε^(1/2)</text>
+
+              <!-- Central difference U-curve (teal) -->
+              <path d="M 564 114 L 732 214 Q 762 228 790 208 L 882 126"
+                    fill="none" stroke="#0f766e" stroke-width="2.2"/>
+              <circle cx="762" cy="220" r="4" fill="#0f766e"/>
+              <text x="782" y="238" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">中心最优 ~ε^(2/3)</text>
+
+              <text x="842" y="156" font-size="9.5" fill="#64748b">截断主导</text>
+              <text x="842" y="168" font-size="9" fill="#64748b">~ h 或 h²</text>
+
+              <!-- Legend bar -->
+              <text x="726" y="295" text-anchor="middle" font-size="10" fill="#b45309">FP64 下中心差分（h≈6×10⁻⁶）比前向差分多约 3 位精度</text>
+            </svg>
+            <figcaption>图 0-3：（a）高条件数目标函数上，负梯度方向几乎与山谷主轴垂直，导致普通梯度下降来回震荡，而动量加速抵消垂向分量、快速沿主轴推进；（b）有限差分中过大的步长引入泰勒截断误差，过小的步长引爆浮点抵消误差，双对数图呈现标志性的 U 形折中曲线。</figcaption>
+          </figure>
+
+          <p>
+            前四节已经完整覆盖了确定性数学世界中的变化率、空间几何、有限精度与优化算法。然而，现实数据总是由充满随机波动的抽样过程生成的——我们观测到的损失只是真实总体期望的一个带噪估计，我们做出的业务决策也必须回答“这次提升是真实效应还是偶然波动”。第五节将建立贯穿统计推断、A/B 测试与生成建模的概率论与信息论基石。
+          </p>
+        </section>
+
+        <!-- ==================== SECTION 5 ==================== -->
+        <section id="sec-5">
+          <h2>五、概率统计与信息论：推断总体并度量分布差异</h2>
+          <p>
+            统计学与机器学习要面对的核心不确定性在于：我们手头只有有限个随机样本，却想推断背后的总体分布、检验某种干预是否真实有效，或者让模型学到的概率分布尽可能贴近真实数据分布。本节按照“条件分解 → 分布结构 → 大样本集中 → 参数估计极限 → 分布散度”的次序，集中证明第 4～9 章最常引用的核心定理。
+          </p>
+
+          <h3 id="sec-5-1">5.1 条件期望与全方差公式（Law of Total Variance）</h3>
+          <p>
+            将随机变量 $Y$ 视为我们关心的业务或目标指标（如用户成交额、模型预测误差），$X$ 为辅助观测变量（如用户群组、实验前协变量）。条件期望 $\mathbb{E}[Y \mid X]$ 本身是关于 $X$ 的随机变量，并且是所有关于 $X$ 的函数中均方误差最小的最佳预测器。它满足<strong>重期望公式（塔性质，Tower Property）</strong>：
+          </p>
+          $$\mathbb{E}\bigl[\mathbb{E}[Y \mid X]\bigr] = \mathbb{E}[Y].$$
+          <p>
+            基于重期望公式，总方差可以精确拆解为“组内波动的平均”与“组间均值的波动”两项互不重叠的正交分量。
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">定理 5.1：全方差公式（Eve's Law）严格证明</div>
+            <p>假设 $\operatorname{Var}(Y) \lt \infty$，则：</p>
+            $$\operatorname{Var}(Y) = \mathbb{E}\bigl[\operatorname{Var}(Y \mid X)\bigr] + \operatorname{Var}\bigl(\mathbb{E}[Y \mid X]\bigr).$$
+            <p><strong>证明：</strong>利用方差定义 $\operatorname{Var}(Z) = \mathbb{E}[Z^2] - (\mathbb{E}[Z])^2$，并配合重期望公式展开两项：</p>
+            <ol>
+              <li>第一项（条件方差的期望）：
+              $$\mathbb{E}\bigl[\operatorname{Var}(Y \mid X)\bigr] = \mathbb{E}\Bigl[\mathbb{E}[Y^2 \mid X] - \bigl(\mathbb{E}[Y \mid X]\bigr)^2\Bigr] = \mathbb{E}[Y^2] - \mathbb{E}\Bigl[\bigl(\mathbb{E}[Y \mid X]\bigr)^2\Bigr].$$</li>
+              <li>第二项（条件期望的方差）：
+              $$\operatorname{Var}\bigl(\mathbb{E}[Y \mid X]\bigr) = \mathbb{E}\Bigl[\bigl(\mathbb{E}[Y \mid X]\bigr)^2\Bigr] - \Bigl(\mathbb{E}\bigl[\mathbb{E}[Y \mid X]\bigr]\Bigr)^2 = \mathbb{E}\Bigl[\bigl(\mathbb{E}[Y \mid X]\bigr)^2\Bigr] - (\mathbb{E}[Y])^2.$$</li>
+            </ol>
+            <p>两式相加，中间项 $\mathbb{E}[(\mathbb{E}[Y\mid X])^2]$ 一正一负精确抵消，剩下的恰为 $\mathbb{E}[Y^2] - (\mathbb{E}[Y])^2 = \operatorname{Var}(Y)$。</p>
+            <div class="derivation-takeaway">
+              <strong>跨章应用直觉：</strong>在随机森林/Bagging（第 6 章）中，它解释了为什么条件期望部分（模型信号）保留下来而不可约方差被拆分；在 A/B 测试的 CUPED 与分层抽样（第 5 章）中，它直接给出了通过协变量 $X$ 能解释多少比例的方差（$\operatorname{Var}(\mathbb{E}[Y\mid X])/\operatorname{Var}(Y) = \rho^2$）；在对比“比率均值”与“用户级均值”方差时，它也是标准分解工具。
+            </div>
+          </div>
+
+          <h3 id="sec-5-2">5.2 核心分布族、共轭先验、多元高斯与指数族</h3>
+          <p>
+            在贝叶斯推断中，若先验分布与后验分布属于同一分布族，称为<strong>共轭先验（Conjugate Prior）</strong>，它让后验更新退化为超参数的简单加减：
+          </p>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>似然分布</th>
+                  <th>未知参数</th>
+                  <th>共轭先验</th>
+                  <th>观测样本后的后验超参数更新</th>
+                  <th>典型场景</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>$\operatorname{Bernoulli}(p)$ / $\operatorname{Bin}(n,p)$</td>
+                  <td>概率 $p$</td>
+                  <td>$\operatorname{Beta}(\alpha, \beta)$</td>
+                  <td>$\operatorname{Beta}\!\left(\alpha + \sum x_i,\; \beta + n - \sum x_i\right)$</td>
+                  <td>点击率估计、Thompson Sampling</td>
+                </tr>
+                <tr>
+                  <td>$\operatorname{Categorical}(p)$ / $\operatorname{Mult}(n,p)$</td>
+                  <td>概率向量 $p$</td>
+                  <td>$\operatorname{Dirichlet}(\alpha)$</td>
+                  <td>$\operatorname{Dirichlet}(\alpha + c)$（$c$ 为各类计数）</td>
+                  <td>主题模型（LDA）、多臂老虎机</td>
+                </tr>
+                <tr>
+                  <td>$\operatorname{Poisson}(\lambda)$</td>
+                  <td>速率 $\lambda$</td>
+                  <td>$\operatorname{Gamma}(\alpha, \beta)$</td>
+                  <td>$\operatorname{Gamma}\!\left(\alpha + \sum x_i,\; \beta + n\right)$</td>
+                  <td>订单量/故障数到达率建模</td>
+                </tr>
+                <tr>
+                  <td>$\mathcal{N}(\mu, \sigma^2)$（$\sigma^2$ 已知）</td>
+                  <td>均值 $\mu$</td>
+                  <td>$\mathcal{N}(\mu_0, \tau_0^2)$</td>
+                  <td>精度相加：$\tau_n^{-2} = \tau_0^{-2} + n\sigma^{-2}$</td>
+                  <td>经验贝叶斯均值收缩（与 Ridge 等价）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <strong>多元高斯分布分块边缘与条件分布：</strong>设联合随机向量 $x = \begin{bmatrix}x_a\\ x_b\end{bmatrix} \sim \mathcal{N}\!\left(\begin{bmatrix}\mu_a\\ \mu_b\end{bmatrix}, \begin{bmatrix}\Sigma_{aa} &amp; \Sigma_{ab}\\ \Sigma_{ba} &amp; \Sigma_{bb}\end{bmatrix}\right)$（假设 $\Sigma_{bb} \succ 0$）。其<strong>边缘分布</strong>只需直接截取对应分块：$x_a \sim \mathcal{N}(\mu_a, \Sigma_{aa})$。而其<strong>条件分布</strong> $x_a \mid x_b$ 仍为高斯分布，由 Schur 补配方法可得：
+          </p>
+          $$x_a \mid x_b \;\sim\; \mathcal{N}\!\Bigl(\mu_a + \Sigma_{ab}\Sigma_{bb}^{-1}(x_b - \mu_b),\;\; \Sigma_{aa} - \Sigma_{ab}\Sigma_{bb}^{-1}\Sigma_{ba}\Bigr).$$
+          <p>
+            （验证直觉：记残差 $r = x_a - \Sigma_{ab}\Sigma_{bb}^{-1}x_b$，直接算协方差得 $\operatorname{Cov}(r, x_b) = \Sigma_{ab} - \Sigma_{ab}\Sigma_{bb}^{-1}\Sigma_{bb} = 0$。联合高斯下零协方差等价于统计独立，因此 $r \perp x_b$，于是 $x_a \mid x_b = \Sigma_{ab}\Sigma_{bb}^{-1}x_b + r$ 的均值与协方差立即可读出！）注意条件均值恰是最小均方误差线性回归预测，条件协方差则严格小于边缘协方差 $\Sigma_{aa}$（多观测了信息 $x_b$，不确定性必然下降）。
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">定理 5.2：指数族（Exponential Family）统一矩生成恒等式</div>
+            <p>Bernoulli、Gaussian、Poisson、Gamma、Beta 等分布均可以统一写成<strong>自然参数化指数族</strong>形式：</p>
+            $$p(x \mid \eta) = h(x)\exp\!\bigl(\eta^T T(x) - A(\eta)\bigr),$$
+            <p>其中 $\eta$ 为自然参数，$T(x)$ 为充分统计量，$A(\eta) = \log\int h(x)\exp(\eta^T T(x))\,dx$ 为<strong>对数配分函数（Log-Partition Function）</strong>，负责保证概率积分为 $1$。</p>
+            <p>对恒等式 $\int h(x)\exp(\eta^T T(x) - A(\eta))\,dx = 1$ 两边关于 $\eta$ 求梯度（满足正则条件下交换求导与积分）：</p>
+            $$0 = \int p(x\mid\eta)\bigl(T(x) - \nabla A(\eta)\bigr)\,dx = \mathbb{E}[T(x)] - \nabla A(\eta) \implies \nabla A(\eta) = \mathbb{E}[T(x)].$$
+            <p>再次对 $\eta$ 求导（即求 $A(\eta)$ 的 Hessian）：</p>
+            $$0 = \int p(x\mid\eta)\Bigl[\bigl(T(x)-\nabla A(\eta)\bigr)\bigl(T(x)-\nabla A(\eta)\bigr)^T - \nabla^2 A(\eta)\Bigr]\,dx \implies \nabla^2 A(\eta) = \operatorname{Cov}(T(x)) \succeq 0.$$
+            <div class="derivation-takeaway">
+              <strong>两大推论：</strong>（1）由于协方差矩阵恒半正定，对数配分函数 $A(\eta)$ <strong>必为凸函数</strong>，因此指数族与广义线性模型（GLM，如逻辑回归、泊松回归）的负对数似然优化<strong>一定是凸优化问题</strong>；（2）这直接解释了为什么 GLM 的典范连接函数（Canonical Link）总能导出简洁统一的梯度公式 $X^T(\hat{y} - y)$。
+            </div>
+          </div>
+
+          <h3 id="sec-5-3">5.3 集中不等式、极限理论与一般 Delta Method</h3>
+          <p>
+            如何从样本均值 $\bar{X}_n = \frac{1}{n}\sum_{i=1}^n X_i$ 的波动幅度，控制它偏离真实总体均值 $\mu$ 的概率？下面三条不等式形成一条从弱到强、条件逐渐收紧的经典递进链：
+          </p>
+          <ol>
+            <li><strong>Markov 不等式（仅需非负与一阶矩）：</strong>若 $Z \ge 0$ 且 $a \gt 0$，由指示函数 $a\,\mathbf{1}_{Z \ge a} \le Z$ 取期望即得：
+            $$\mathbb{P}(Z \ge a) \le \frac{\mathbb{E}[Z]}{a}.$$</li>
+            <li><strong>Chebyshev 不等式（引入二阶方差）：</strong>令 $Z = (X - \mu)^2$、$a = \epsilon^2$ 代入 Markov 不等式，得：
+            $$\mathbb{P}(|X - \mu| \ge \epsilon) \le \frac{\operatorname{Var}(X)}{\epsilon^2}.$$
+            对独立同分布均值 $\bar{X}_n$，尾部概率按 $O(1/(n\epsilon^2))$ 幂律衰减——这已足以证明<strong>弱大数定律（WLLN）</strong>：$\bar{X}_n \xrightarrow{p} \mu$。</li>
+            <li><strong>Hoeffding 不等式（有界随机变量的指数衰减）：</strong>设 $X_1, \dots, X_n$ 相互独立且有界 $X_i \in [a_i, b_i]$。利用有界零均值变量的矩生成函数上界（Hoeffding 引理 $\mathbb{E}[e^{s(X_i-\mu_i)}] \le e^{s^2(b_i-a_i)^2/8}$），配合 Chernoff 方法 $\mathbb{P}(\bar{X}_n - \mu \ge \epsilon) \le \inf_{s \gt 0} e^{-s n \epsilon}\prod_i \mathbb{E}[e^{s(X_i-\mu_i)}]$ 并对 $s$ 极小化，得双边指数集中界：
+            $$\mathbb{P}\bigl(|\bar{X}_n - \mu| \ge \epsilon\bigr) \le 2\exp\!\left(-\frac{2n^2 \epsilon^2}{\sum_{i=1}^n (b_i - a_i)^2}\right).$$
+            若所有 $X_i \in [0, 1]$，上界简化为 $2\exp(-2n\epsilon^2)$。它无需知道精确方差，是统计学习泛化误差界与多臂老虎机 UCB 算法的理论基石。</li>
+          </ol>
+
+          <p>
+            大数定律只告诉我们 $\bar{X}_n$ 会收敛到 $\mu$，而<strong>中心极限定理（CLT）</strong>刻画了收敛过程中的涨落分布形状：设 $X_1, \dots, X_n$ 独立同分布，均值 $\mu$、方差 $\sigma^2 \in (0, \infty)$，则标准化和依分布收敛于标准正态：
+          </p>
+          $$\sqrt{n}\,(\bar{X}_n - \mu) \xrightarrow{\;d\;} \mathcal{N}(0, \sigma^2).$$
+          <p>
+            然而在真实业务中，许多核心指标并不是简单均值，而是<strong>均值之比或非线性函数</strong>，例如点击率/客单价/总成交转化率 $R = \frac{\bar{Y}_n}{\bar{X}_n}$ 或胜率优势比 $\log\frac{p}{1-p}$。这时需要借助泰勒展开把 CLT 传递到非线性函数上，即<strong>一般 Delta Method</strong>。
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">定理 5.3：多元 Delta Method（非线性统计量的渐近方差）</div>
+            <p>设统计量向量 $\hat{\theta}_n \in \mathbb{R}^k$ 满足渐近正态 $\sqrt{n}(\hat{\theta}_n - \theta) \xrightarrow{d} \mathcal{N}(0, \Sigma)$，光滑函数 $g:\mathbb{R}^k \to \mathbb{R}$ 在 $\theta$ 处可微且梯度 $\nabla g(\theta) \neq 0$。由一阶泰勒展开：</p>
+            $$g(\hat{\theta}_n) - g(\theta) = \nabla g(\theta)^T (\hat{\theta}_n - \theta) + o_p(\|\hat{\theta}_n - \theta\|_2).$$
+            <p>两边同乘 $\sqrt{n}$，由 Slutsky 定理（高阶余项依概率趋于 0），得到：</p>
+            $$\sqrt{n}\bigl(g(\hat{\theta}_n) - g(\theta)\bigr) \xrightarrow{\;d\;} \mathcal{N}\!\Bigl(0,\;\; \nabla g(\theta)^T \Sigma\, \nabla g(\theta)\Bigr).$$
+            <p><strong>经典示例——比率指标 $g(\mu_y, \mu_x) = \mu_y / \mu_x$：</strong>梯度为 $\nabla g = \left[\frac{1}{\mu_x},\; -\frac{\mu_y}{\mu_x^2}\right]^T$。代入上式立即得出 A/B 测试（第 5 章）中比率指标的渐近方差公式：</p>
+            $$\operatorname{Var}\!\left(\frac{\bar{Y}_n}{\bar{X}_n}\right) \approx \frac{1}{n\,\mu_x^2}\left(\sigma_y^2 + \frac{\mu_y^2}{\mu_x^2}\sigma_x^2 - 2\frac{\mu_y}{\mu_x}\operatorname{Cov}(X, Y)\right).$$
+            <p>注意协方差项前面是负号——当分子和分母正相关（如订单金额与订单数）时，忽略相关性、直接把分母当作常数会严重误判显著性。</p>
+          </div>
+
+          <h3 id="sec-5-4">5.4 MLE、MAP、Fisher 信息与 Cramér-Rao 下界</h3>
+          <p>
+            给定独立同分布样本 $\mathcal{D} = \{x_1, \dots, x_n\}$ 来自参数化模型 $p(x \mid \theta)$，<strong>最大似然估计（MLE）</strong>最大化对数似然 $\ell(\theta) = \sum_{i=1}^n \log p(x_i \mid \theta)$；<strong>最大后验估计（MAP）</strong>则引入先验 $p(\theta)$，最大化 $\log p(\theta \mid \mathcal{D}) = \ell(\theta) + \log p(\theta) + \text{const}$。当 $\theta$ 取零均值高斯先验 $\mathcal{N}(0, \tau^2 I)$ 时，$\log p(\theta)$ 对应 $\ell_2$（Ridge）正则项；取拉普拉斯先验时，对应 $\ell_1$（Lasso）正则项。
+          </p>
+          <p>
+            一个深刻的统计极限问题是：对于未知参数 $\theta$ 的<strong>任意无偏估计量</strong> $\hat{\theta}(X)$（即 $\mathbb{E}_\theta[\hat{\theta}(X)] = \theta$），它的方差最多能压缩到多小？答案由 <strong>Fisher 信息量</strong>给出。定义单样本对数似然的梯度为<strong>得分函数（Score Function）</strong> $s(x;\theta) = \nabla_\theta \log p(x\mid\theta)$。在满足积分与求导可交换的正则条件下：
+          </p>
+          <ul>
+            <li>得分函数期望为零：$\mathbb{E}[s(X;\theta)] = \int p(x\mid\theta)\frac{\nabla_\theta p(x\mid\theta)}{p(x\mid\theta)}\,dx = \nabla_\theta \int p(x\mid\theta)\,dx = \nabla_\theta 1 = 0$；</li>
+            <li><strong>Fisher 信息（矩阵）</strong>定义为得分函数的协方差，且等于负 Hessian 的期望（Bartlett 第二恒等式）：
+            $$I(\theta) = \operatorname{Cov}(s(X;\theta)) = \mathbb{E}\bigl[s(X;\theta) s(X;\theta)^T\bigr] = -\mathbb{E}\bigl[\nabla_\theta^2 \log p(x\mid\theta)\bigr].$$
+            （证明：对 $\int p \nabla \log p = 0$ 再求一次导，得 $\int (\nabla p)(\nabla \log p)^T + \int p \nabla^2 \log p = 0$，又 $\nabla p = p \nabla \log p$，移项即得。）对 $n$ 个 i.i.d. 样本，总 Fisher 信息具有可加性：$I_n(\theta) = n I(\theta)$。</li>
+          </ul>
+
+          <div class="derivation-box">
+            <div class="box-title">定理 5.4：Cramér-Rao 方差下界（CRLB）证明（一维标量情形）</div>
+            <p>设 $\hat{\theta}(X)$ 是关于标量参数 $\theta$ 的任意无偏估计量（$\mathbb{E}[\hat{\theta}(X)] = \theta$），记 $S = \frac{\partial}{\partial\theta}\log p(X\mid\theta)$（已知 $\mathbb{E}[S] = 0$，且 $\operatorname{Var}(S) = I_n(\theta)$）。</p>
+            <p>对无偏条件 $\int \hat{\theta}(x) p(x\mid\theta)\,dx = \theta$ 两边关于 $\theta$ 求导：</p>
+            $$1 = \int \hat{\theta}(x) \frac{\partial p(x\mid\theta)}{\partial\theta}\,dx = \int \hat{\theta}(x) p(x\mid\theta) S\,dx = \mathbb{E}[\hat{\theta} S] = \operatorname{Cov}(\hat{\theta}, S),$$
+            <p>最后一步用到了 $\mathbb{E}[S] = 0$。对协方差应用 1.1 节的 Cauchy-Schwarz 不等式：$|\operatorname{Cov}(\hat{\theta}, S)|^2 \le \operatorname{Var}(\hat{\theta})\operatorname{Var}(S)$：</p>
+            $$1 \le \operatorname{Var}(\hat{\theta}) \cdot I_n(\theta) \implies \operatorname{Var}(\hat{\theta}) \ge \frac{1}{I_n(\theta)}.$$
+            <p>（多维参数情形同理推广为矩阵不等式 $\operatorname{Cov}(\hat{\theta}) \succeq I_n(\theta)^{-1}$。）</p>
+            <div class="derivation-takeaway">
+              <strong>直觉解读：</strong>对数似然在真实参数处越“尖锐”（曲率 $-\mathbb{E}[\ell'']$ 越大），数据对参数变化越敏感，Fisher 信息越大，估计方差下界就越小。且在大样本下，MLE 的渐近方差恰好达到 $I_n(\theta)^{-1}$，说明 MLE 具有渐近有效性（Asymptotic Efficiency）。
+            </div>
+          </div>
+
+          <h3 id="sec-5-5">5.5 熵、交叉熵、Gibbs 不等式、KL 方向性与互信息</h3>
+          <p>
+            信息论把“不确定性”和“分布差异”变成了可精确计算的标量。对于离散分布 $P$（连续分布将求和换为积分即得微分熵），定义：
+          </p>
+          <ul>
+            <li><strong>香农熵（Entropy）：</strong>$H(P) = -\sum_x P(x)\log P(x) = \mathbb{E}_{x\sim P}[-\log P(x)]$，度量按真实分布 $P$ 编码所需的最小平均信息量；</li>
+            <li><strong>交叉熵（Cross-Entropy）：</strong>$H(P, Q) = -\sum_x P(x)\log Q(x) = \mathbb{E}_{x\sim P}[-\log Q(x)]$，度量用模型分布 $Q$ 的编码方案去压缩真实来自 $P$ 的样本所需的平均信息量；</li>
+            <li><strong>KL 散度（相对熵，Kullback-Leibler Divergence）：</strong>
+            $$D_{\text{KL}}(P \| Q) = \sum_x P(x)\log\frac{P(x)}{Q(x)} = H(P, Q) - H(P).$$</li>
+          </ul>
+          <p>
+            因为真实分布的熵 $H(P)$ 与模型参数无关，<strong>最小化交叉熵 $H(P, Q_\theta)$ 完全等价于最小化 $D_{\text{KL}}(P \| Q_\theta)$，也等价于最大化样本对数似然（MLE）</strong>。
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">定理 5.5：Gibbs 不等式（$D_{\text{KL}}(P\|Q) \ge 0$）严格证明</div>
+            <p>对任意两个概率分布 $P, Q$（要求 $P$ 的支撑集包含于 $Q$ 的支撑集），恒有 $D_{\text{KL}}(P \| Q) \ge 0$，且等号成立当且仅当 $P = Q$ 几乎处处相等。</p>
+            <p><strong>证明：</strong>利用严格凸函数 $f(t) = -\log t$ 应用 4.1 节的 Jensen 不等式（或直接利用切线不等式 $\log u \le u - 1$，当且仅当 $u=1$ 取等）：</p>
+            $$-D_{\text{KL}}(P \| Q) = \sum_{x:P(x)\gt 0} P(x)\log\frac{Q(x)}{P(x)} \le \sum_{x:P(x)\gt 0} P(x)\left(\frac{Q(x)}{P(x)} - 1\right) = \sum_{x:P(x)\gt 0} Q(x) - \sum_{x:P(x)\gt 0} P(x) \le 1 - 1 = 0.$$
+            <p>故 $D_{\text{KL}}(P \| Q) \ge 0$。等号成立需同时满足：① 对所有 $P(x) \gt 0$ 有 $Q(x)/P(x) = 1$（即 $Q(x)=P(x)$）；② $\sum_{P(x)\gt 0} Q(x) = 1$（即 $P(x)=0$ 处 $Q(x)=0$）。两者合并即 $P = Q$。</p>
+          </div>
+
+          <p>
+            KL 散度满足非负性，但<strong>不满足对称性</strong>：$D_{\text{KL}}(P \| Q) \neq D_{\text{KL}}(Q \| P)$。在真实分布 $P$ 呈多峰（如两个分离的高斯峰）、而近似分布 $Q_\theta$ 只能取单峰高斯时，优化哪一个方向会学到截然不同的模型行为：
+          </p>
+          <ul>
+            <li><strong>前向 KL（Forward KL / Inclusive）：$\min_\theta D_{\text{KL}}(P \| Q_\theta) = \min_\theta \mathbb{E}_{x\sim P}[-\log Q_\theta(x)]$。</strong>这是 MLE 与交叉熵训练的方向。只要真实分布 $P(x) \gt 0$ 而模型漏掉了这个峰（$Q_\theta(x) \to 0$），惩罚项 $-P(x)\log Q_\theta(x)$ 会<strong>趋近无穷大</strong>！因此它被称为<strong>零避免（Zero-avoiding / Mode-covering）</strong>——迫使单峰 $Q_\theta$ 伸宽自己以覆盖所有峰，哪怕把高概率质量放在两峰之间原本概率为零的“空白区”。</li>
+            <li><strong>反向 KL（Reverse KL / Exclusive）：$\min_\theta D_{\text{KL}}(Q_\theta \| P) = \min_\theta \mathbb{E}_{x\sim Q_\theta}[\log Q_\theta(x) - \log P(x)]$。</strong>这是变分推断（VI）和部分策略优化（如 RLHF）常用的方向。当真实分布 $P(x) \approx 0$ 时，模型必须令 $Q_\theta(x) \approx 0$ 否则惩罚爆炸；而只要 $Q_\theta(x) \approx 0$，它完全可以忽略另一处真实峰而不受惩罚！因此它被称为<strong>众数寻求（Mode-seeking）</strong>——宁可集中精力拟合好其中一个主峰，也绝不把概率浪费在低密度区域。</li>
+          </ul>
+          <p>
+            最后，利用 KL 散度还可以简洁定义度量两个随机变量依赖强度的<strong>互信息（Mutual Information）</strong>：
+          </p>
+          $$I(X; Y) = D_{\text{KL}}\bigl(P_{X,Y} \,\|\, P_X P_Y\bigr) = H(X) - H(X \mid Y) = H(Y) - H(Y \mid X) = H(X) + H(Y) - H(X, Y).$$
+          <p>
+            由 Gibbs 不等式立即得知 $I(X; Y) \ge 0$，且等号成立当且仅当 $X$ 与 $Y$ 严格独立（$P_{X,Y} = P_X P_Y$）。与仅刻画线性相关的 Pearson 相关系数不同，互信息能捕捉任意非线性统计依赖。
+          </p>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 960 326" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="信息论韦恩图与Forward vs Reverse KL双峰拟合对比图">
+              <defs>
+                <marker id="m4-arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+                </marker>
+              </defs>
+
+              <rect x="10" y="10" width="940" height="306" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+              <text x="480" y="36" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">图 0-4：信息论熵与互信息关系（左）及双峰分布 Forward KL vs Reverse KL 拟合（右）</text>
+
+              <!-- Left Panel: Information Theory Venn Diagram -->
+              <rect x="26" y="54" width="386" height="244" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+              <text x="219" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#4338ca">（a）联合熵、条件熵与互信息关系</text>
+
+              <!-- Two overlapping circles -->
+              <circle cx="176" cy="176" r="76" fill="#eff6ff" fill-opacity="0.82" stroke="#1d4ed8" stroke-width="2"/>
+              <circle cx="262" cy="176" r="76" fill="#f0fdfa" fill-opacity="0.72" stroke="#0f766e" stroke-width="2"/>
+
+              <!-- Labels inside Venn -->
+              <text x="142" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">H(X|Y)</text>
+              <text x="142" y="187" text-anchor="middle" font-size="9.5" fill="#475569">仅 X 独有</text>
+
+              <text x="219" y="170" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b91c1c">I(X;Y)</text>
+              <text x="219" y="187" text-anchor="middle" font-size="9.5" fill="#475569">共享信息</text>
+
+              <text x="296" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">H(Y|X)</text>
+              <text x="296" y="187" text-anchor="middle" font-size="9.5" fill="#475569">仅 Y 独有</text>
+
+              <!-- Top braces / labels -->
+              <text x="166" y="96" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1d4ed8">H(X)</text>
+              <text x="272" y="96" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">H(Y)</text>
+              <text x="219" y="276" text-anchor="middle" font-size="10.5" fill="#334155">总面积 = 联合熵 H(X,Y) = H(X|Y) + I(X;Y) + H(Y|X)</text>
+
+              <!-- Right Panel: Forward KL vs Reverse KL on bimodal P -->
+              <rect x="428" y="54" width="506" height="244" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+              <text x="681" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">（b）用单峰高斯 Q 逼近双峰真实分布 P</text>
+
+              <!-- Sub-plot 1: Forward KL -->
+              <text x="556" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">Forward KL: D_KL(P ‖ Q)</text>
+              <text x="556" y="112" text-anchor="middle" font-size="9.5" fill="#64748b">Mode-covering（零避免）</text>
+              <line x1="448" y1="240" x2="664" y2="240" stroke="#334155" stroke-width="1.2" marker-end="url(#m4-arr-dark)"/>
+              <!-- Bimodal P (dark gray dashed) -->
+              <path d="M 454 239 Q 486 239 504 166 Q 518 122 532 168 Q 556 236 580 168 Q 594 122 608 166 Q 626 239 656 239"
+                    fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5,3"/>
+              <!-- Wide Gaussian Q (blue solid) -->
+              <path d="M 454 238 Q 492 224 522 186 Q 556 150 590 186 Q 620 224 656 238"
+                    fill="#eff6ff" fill-opacity="0.5" stroke="#1d4ed8" stroke-width="2.4"/>
+              <text x="556" y="258" text-anchor="middle" font-size="9.5" fill="#1d4ed8">覆盖两峰，但中间低谷放置了虚假质量</text>
+
+              <!-- Divider -->
+              <line x1="681" y1="92" x2="681" y2="266" stroke="#e2e8f0" stroke-width="1.2"/>
+
+              <!-- Sub-plot 2: Reverse KL -->
+              <text x="806" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">Reverse KL: D_KL(Q ‖ P)</text>
+              <text x="806" y="112" text-anchor="middle" font-size="9.5" fill="#64748b">Mode-seeking（众数寻求）</text>
+              <line x1="698" y1="240" x2="914" y2="240" stroke="#334155" stroke-width="1.2" marker-end="url(#m4-arr-dark)"/>
+              <!-- Bimodal P (dark gray dashed) -->
+              <path d="M 704 239 Q 736 239 754 166 Q 768 122 782 168 Q 806 236 830 168 Q 844 122 858 166 Q 876 239 906 239"
+                    fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5,3"/>
+              <!-- Narrow Gaussian Q locking onto left mode (red solid) -->
+              <path d="M 720 239 Q 742 234 756 172 Q 768 124 780 172 Q 794 234 816 239"
+                    fill="#fef2f2" fill-opacity="0.55" stroke="#b91c1c" stroke-width="2.4"/>
+              <text x="806" y="258" text-anchor="middle" font-size="9.5" fill="#b91c1c">锁定单个主峰，忽略右侧次峰</text>
+
+              <!-- Legend -->
+              <text x="681" y="284" text-anchor="middle" font-size="10" fill="#475569">虚线：真实双峰分布 P(x)　｜　实线：单峰高斯近似 Q(x)</text>
+            </svg>
+            <figcaption>图 0-4：（a）熵、条件熵、联合熵与互信息满足直观的集合韦恩关系，互信息恰好等于两圆重叠面积；（b）受限于不对称性，前向 KL（MLE/交叉熵）倾向于“撒网覆盖全部众数”，反向 KL（VI/部分策略梯度）倾向于“精准锁定单一众数”。</figcaption>
+          </figure>
+        </section>
+
+        <!-- ==================== SECTION 6 ==================== -->
+        <section id="sec-6">
+          <h2>六、跨章定理索引、Python 数值验证与思考题</h2>
+          <p>
+            到此，本书所需的通用数学地基已经全部就位。下面提供一张随查随用的跨章引用索引表、两段可以直接运行检验本章核心理论的 Python 脚本，以及 8 道聚焦本质理解的思考题。
+          </p>
+
+          <h3 id="sec-6-1">6.1 数学定理与第 1～9 章应用位置索引</h3>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>本章锚点</th>
+                  <th>核心定理 / 结论</th>
+                  <th>直接应用章节与具体对象</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><a href="#sec-1"><code>#sec-1</code></a></td>
+                  <td>Cauchy-Schwarz 与最速下降、Hessian 符号谱、VJP、迹技巧、Softmax 雅可比</td>
+                  <td>06 线性/逻辑回归梯度；07 反向传播与 Softmax 交叉熵；08 Attention 与位置编码梯度</td>
+                </tr>
+                <tr>
+                  <td><a href="#sec-2"><code>#sec-2</code></a></td>
+                  <td>基变换与相似不变量、正交投影 $X(X^TX)^{-1}X^T$、谱定理、SVD 与 Eckart-Young</td>
+                  <td>02 NumPy 矩阵运算；05 CUPED 协方差投影；06 OLS/PCA/谱聚类/推荐 SVD；08 LoRA 低秩微调</td>
+                </tr>
+                <tr>
+                  <td><a href="#sec-3"><code>#sec-3</code></a></td>
+                  <td>IEEE 754 精度、条件数平方 $\kappa_2(X^TX)=\kappa_2(X)^2$、QR/Cholesky、LSE、Welford</td>
+                  <td>02/03 数值稳定方差与矩阵求解；06 共线性与 Ridge 求解；07 混合精度 BF16 训练；08 稳定 Softmax</td>
+                </tr>
+                <tr>
+                  <td><a href="#sec-4"><code>#sec-4</code></a></td>
+                  <td>Jensen 不等式、GD 线性收敛率 $(1-\mu/L)^k$、动量/牛顿/自然梯度、软阈值、KKT</td>
+                  <td>06 SVM 对偶与支持向量、Lasso 稀疏解；07 Adam/预热/梯度裁剪；08 约束策略优化与 RLHF</td>
+                </tr>
+                <tr>
+                  <td><a href="#sec-5"><code>#sec-5</code></a></td>
+                  <td>全方差公式、指数族矩恒等式、Hoeffding、Delta Method、CRLB、Gibbs/KL/互信息</td>
+                  <td>04 异动监控阈值；05 A/B 测试样本量、比率指标方差、CUPED；06 贝叶斯与信息增益分裂；08/09 DPO 与模型评估</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="sec-6-2">6.2 Python 数值验证脚本</h3>
+          <p>
+            数学证明给出理论保证，数值实验则能让我们亲眼看见条件数平方、收敛速率、U 形误差曲线以及 KL 方向性在计算机上的真实表现。以下两段脚本仅依赖 <code>numpy</code> 与标准库，可直接本地运行。
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>verify_linalg_optim.py — 条件数平方、QR vs 正规方程、GD vs 动量收敛对比</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">import numpy as np
+
+
+def check_condition_number_squaring() -&gt; None:
+    """验证正规方程 cond(X^T X) = cond(X)^2 导致的精度损失。"""
+    rng = np.random.default_rng(42)
+    n, d = 60, 8
+    # 构造奇异值跨越 1e0 ~ 1e-7 的病态设计矩阵 (cond ≈ 1e7)
+    U, _ = np.linalg.qr(rng.standard_normal((n, d)))
+    V, _ = np.linalg.qr(rng.standard_normal((d, d)))
+    sigmas = np.logspace(0, -7, d)
+    X = U @ np.diag(sigmas) @ V.T
+
+    w_true = rng.standard_normal(d)
+    y = X @ w_true
+
+    cond_X = np.linalg.cond(X)
+    cond_XtX = np.linalg.cond(X.T @ X)
+
+    # 方法 1：显式求解正规方程（不推荐）
+    w_normal = np.linalg.solve(X.T @ X, X.T @ y)
+    # 方法 2：基于 SVD/QR 的 lstsq（工业标准）
+    w_lstsq, *_ = np.linalg.lstsq(X, y, rcond=None)
+
+    err_normal = np.linalg.norm(w_normal - w_true) / np.linalg.norm(w_true)
+    err_lstsq = np.linalg.norm(w_lstsq - w_true) / np.linalg.norm(w_true)
+
+    print("=== 1. 条件数平方效应验证 ===")
+    print(f"cond(X)   = {cond_X:.2e}")
+    print(f"cond(X^TX)= {cond_XtX:.2e}  (理论值 cond(X)^2 = {cond_X**2:.2e})")
+    print(f"正规方程相对误差 = {err_normal:.2e}")
+    print(f"QR/SVD 相对误差  = {err_lstsq:.2e}")
+
+
+def check_gd_vs_momentum() -&gt; None:
+    """在二次目标 f(x) = 0.5*(mu*x1^2 + L*x2^2) 上对比 GD 与动量收敛。"""
+    mu, L = 1.0, 100.0  # 条件数 kappa = 100
+    kappa = L / mu
+
+    def grad(x: np.ndarray) -&gt; np.ndarray:
+        return np.array([mu * x[0], L * x[1]])
+
+    def loss(x: np.ndarray) -&gt; float:
+        return 0.5 * (mu * x[0] ** 2 + L * x[1] ** 2)
+
+    x0 = np.array([10.0, 1.0])
+
+    # 普通 GD：最优理论步长 eta = 1/L
+    x_gd = x0.copy()
+    eta_gd = 1.0 / L
+    # Polyak 动量：理论最优参数
+    eta_mom = 4.0 / ((np.sqrt(L) + np.sqrt(mu)) ** 2)
+    beta_mom = ((np.sqrt(L) - np.sqrt(mu)) / (np.sqrt(L) + np.sqrt(mu))) ** 2
+    x_mom = x0.copy()
+    v = np.zeros_like(x0)
+
+    print("\n=== 2. 梯度下降 vs 动量收敛对比 (kappa = 100) ===")
+    for k in range(1, 151):
+        x_gd = x_gd - eta_gd * grad(x_gd)
+        v = beta_mom * v + eta_mom * grad(x_mom)
+        x_mom = x_mom - v
+        if k in (10, 30, 60, 100, 150):
+            bound = ((1.0 - 1.0 / kappa) ** k) * loss(x0)
+            print(
+                f"k={k:3d} | GD loss={loss(x_gd):.2e} (上界 {bound:.2e}) "
+                f"| Momentum loss={loss(x_mom):.2e}"
+            )
+
+
+if __name__ == "__main__":
+    check_condition_number_squaring()
+    check_gd_vs_momentum()
+</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>verify_num_stat_info.py — 有限差分 U 形误差、全方差分解与 Forward/Reverse KL</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">import numpy as np
+
+
+def check_finite_diff_u_curve() -&gt; None:
+    """在 f(x) = sin(x) (x=1.0) 上验证前向差分与中心差分的最优步长。"""
+    x0 = 1.0
+    exact = np.cos(x0)
+    print("=== 1. 有限差分 U 形误差验证 (FP64) ===")
+    print(f"{'h':&gt;10s} | {'forward_err':&gt;12s} | {'central_err':&gt;12s}")
+    for exp in [-2, -4, -5, -6, -8, -10, -12, -14]:
+        h = 10.0 ** exp
+        fwd = (np.sin(x0 + h) - np.sin(x0)) / h
+        ctr = (np.sin(x0 + h) - np.sin(x0 - h)) / (2.0 * h)
+        print(f"{h:10.0e} | {abs(fwd - exact):12.3e} | {abs(ctr - exact):12.3e}")
+
+
+def check_total_variance() -&gt; None:
+    """用分层模拟数据验证 Var(Y) = E[Var(Y|X)] + Var(E[Y|X])。"""
+    rng = np.random.default_rng(7)
+    n = 200_000
+    groups = rng.integers(0, 3, size=n)  # 3 个等概率群组
+    means = np.array([10.0, 20.0, 35.0])
+    stds = np.array([2.0, 5.0, 3.0])
+    y = rng.normal(means[groups], stds[groups])
+
+    var_total = np.var(y)
+    within = np.mean([np.var(y[groups == g]) for g in range(3)])
+    between = np.var([np.mean(y[groups == g]) for g in range(3)])
+    print("\n=== 2. 全方差公式分解验证 ===")
+    print(f"Var(Y)                = {var_total:.4f}")
+    print(f"E[Var(Y|X)]           = {within:.4f}")
+    print(f"Var(E[Y|X])           = {between:.4f}")
+    print(f"两者之和               = {within + between:.4f}")
+
+
+def check_forward_vs_reverse_kl() -&gt; None:
+    """在离散化双峰混合高斯 P 上比较单峰高斯 Q 的 Forward vs Reverse KL 最优解。"""
+    xs = np.linspace(-8.0, 8.0, 1601)
+    dx = xs[1] - xs[0]
+
+    def gauss(x: np.ndarray, mu: float, sigma: float) -&gt; np.ndarray:
+        return np.exp(-0.5 * ((x - mu) / sigma) ** 2) / (np.sqrt(2 * np.pi) * sigma)
+
+    # 双峰分布：权重 0.6 在 -2.5，权重 0.4 在 +2.5
+    p = 0.6 * gauss(xs, -2.5, 0.7) + 0.4 * gauss(xs, 2.5, 0.7)
+    p /= np.sum(p * dx)
+
+    # Forward KL 的解析最优单峰高斯即矩匹配（均值与方差匹配 P）
+    mu_fwd = np.sum(xs * p * dx)
+    sig_fwd = np.sqrt(np.sum(((xs - mu_fwd) ** 2) * p * dx))
+
+    # Reverse KL 通过网格搜索寻找最优单峰高斯 (mu, sigma)
+    best_rkl, mu_rev, sig_rev = np.inf, 0.0, 1.0
+    for mu in np.linspace(-3.5, 3.5, 71):
+        for sig in np.linspace(0.4, 2.5, 22):
+            q = gauss(xs, mu, sig)
+            q /= np.sum(q * dx)
+            mask = q &gt; 1e-12
+            rkl = np.sum(q[mask] * np.log(q[mask] / (p[mask] + 1e-30)) * dx)
+            if rkl &lt; best_rkl:
+                best_rkl, mu_rev, sig_rev = rkl, mu, sig
+
+    print("\n=== 3. Forward KL vs Reverse KL 单峰拟合验证 ===")
+    print(f"Forward KL 最优单峰高斯: mu = {mu_fwd:+.2f}, sigma = {sig_fwd:.2f} (覆盖两峰)")
+    print(f"Reverse KL 最优单峰高斯: mu = {mu_rev:+.2f}, sigma = {sig_rev:.2f} (锁定主峰)")
+
+
+if __name__ == "__main__":
+    check_finite_diff_u_curve()
+    check_total_variance()
+    check_forward_vs_reverse_kl()
+</code></pre>
+          </div>
+
+          <h3 id="sec-6-3">6.3 思考题（Q1～Q8）</h3>
+          <p>以下 8 道思考题检验对本章核心证明、几何直觉与计算边界的掌握程度。点击卡片展开参考解析。</p>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q1</span> 为什么说“负梯度是最速下降方向”隐含了度量选择？如果把约束换成 $\ell_1$ 或马氏范数会发生什么？</summary>
+            <div class="qa-body">
+              <p>因为“最速”必须先定义单位步长球的形状：$\min_{\|u\|\le 1} \nabla f(x)^T u$。欧氏 $\ell_2$ 球各向同性，由 Cauchy-Schwarz 不等式给出唯一解 $u^* \propto -\nabla f(x)$。若换为 $\ell_1$ 球（尖角落在坐标轴），最优方向只沿梯度绝对值最大的单个坐标轴移动（坐标下降）；若换为马氏球 $\sqrt{u^T P u}\le 1$，最优方向变为 $-P^{-1}\nabla f(x)$，分别对应牛顿法（$P=H$）和自然梯度（$P=F$）。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q2</span> 反向传播为什么选用 VJP（反向模式自动微分）而不是 JVP（前向模式）？</summary>
+            <div class="qa-body">
+              <p>复合映射的 Jacobian 是矩阵连乘 $J_L J_{L-1}\cdots J_1$。若输入维度 $n$ 极大而输出维度 $k$ 极小（神经网络训练中损失为标量，$k=1$，$n$ 可达十亿），前向模式每次只能算一个输入方向对所有输出的导数，需要 $n$ 次前向；反向模式从左向右乘行向量 $1\times J_L\cdots J_1$，只需一次反向传递就能同时得到对全部参数的梯度，代价仅为前向计算的常数倍（代价是需要缓存中间激活值）。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q3</span> 矩阵基变换下 $B = AP$ 与 $x_{\text{new}} = P^{-1}x_{\text{old}}$ 为何方向相反？特征值、迹与行列式为何不随相似变换改变？</summary>
+            <div class="qa-body">
+              <p>同一个几何向量 $v = A x_{\text{old}} = B x_{\text{new}}$ 不会因为换坐标系而改变。当基矩阵右乘 $P$ 变大或旋转时，坐标读数必须左乘 $P^{-1}$ 做反向抵消。同一线性算子在新基下记为 $P^{-1}MP$（相似矩阵）。因为特征多项式满足 $\det(\lambda I - P^{-1}MP) = \det(P^{-1})\det(\lambda I - M)\det(P) = \det(\lambda I - M)$，特征值（及其和——迹、其积——行列式）反映的是算子内在的几何拉伸，而非观察坐标系的选取。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q4</span> 为什么在工程中求解最小二乘 $\min \|Xw - y\|_2^2$ 时，应该避免显式计算 $(X^T X)^{-1} X^T y$？</summary>
+            <div class="qa-body">
+              <p>由 SVD $X = U_r \Sigma_r V_r^T$ 可知，$X^T X = V_r \Sigma_r^2 V_r^T$ 的奇异值是 $X$ 奇异值的平方，因此条件数满足 $\kappa_2(X^T X) = \kappa_2(X)^2$。若特征存在共线性使 $\kappa_2(X) = 10^8$，正规方程的条件数就放大到 $10^{16}$，彻底耗尽 FP64 的约 16 位有效数字。直接对 $X$ 做 Householder QR 分解或 SVD 可以把条件数维持在 $\kappa_2(X)$ 的量级，数值稳定性远优于显式求逆。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q5</span> 在 FP64 下用中心差分做梯度检验时，为什么把步长 $h$ 设成 $10^{-14}$ 反而会得到完全错误的梯度？</summary>
+            <div class="qa-body">
+              <p>有限差分总误差由截断误差 $O(h^2)$ 与浮点舍入抵消误差 $O(\epsilon_{\text{mach}}/h)$ 两部分叠加而成。当 $h = 10^{-14}$ 时，分子 $f(x+h)$ 与 $f(x-h)$ 高位几乎完全相同，相减发生灾难性抵消，再除以极小的 $2h$ 后舍入噪声被放大约 $10^{14}$ 倍，结果甚至可能丢失全部有效位。理论最优步长为 $h^* \propto \epsilon_{\text{mach}}^{1/3} \approx 6\times 10^{-6}$，误差可达 $O(\epsilon_{\text{mach}}^{2/3}) \approx 10^{-11}$。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q6</span> 强凸光滑条件下梯度下降的步长上界为何是 $2/L$？Nesterov 加速从根本上改善了什么？</summary>
+            <div class="qa-body">
+              <p>将 $x_{k+1} = x_k - \eta \nabla f(x_k)$ 代入 $L$-光滑二次上界得到 $f(x_{k+1}) \le f(x_k) - \eta(1 - L\eta/2)\|\nabla f(x_k)\|_2^2$。一旦 $\eta \ge 2/L$，括号项非正，高曲率方向上单步就会“越过谷底并弹得更高”导致发散。取 $\eta = 1/L$ 时收敛率为 $(1 - 1/\kappa)^k$，需要 $O(\kappa \log(1/\epsilon))$ 步；Nesterov 加速通过动量抵消垂向震荡、叠加主轴速度，把迭代复杂度从 $O(\kappa\log(1/\epsilon))$ 改进到 $O(\sqrt{\kappa}\log(1/\epsilon))$。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q7</span> 拉格朗日对偶中的互补松弛条件 $\lambda_i^* g_i(x^*) = 0$ 在几何与建模上分别说明了什么？</summary>
+            <div class="qa-body">
+              <p>强对偶成立时，弱对偶链上每一处不等号必须取等，迫使每个不等式约束都满足 $\lambda_i^* g_i(x^*) = 0$。几何上，这意味着一个约束要么处于松弛内部（$g_i(x^*) \lt 0$），此时局部移动不会碰到它，因此它对最优解毫无作用（$\lambda_i^* = 0$）；要么紧贴约束边界（$g_i(x^*) = 0$），此时约束产生的“法向推力” $\lambda_i^* \nabla g_i(x^*)$ 必须与目标函数梯度相平衡。在 SVM 中，这正是只有边界点成为支持向量（$\alpha_i \gt 0$）的原因。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q8</span> 用单峰高斯近似双峰分布时，Forward KL 与 Reverse KL 的拟合结果为何截然不同？各自对应哪类算法？</summary>
+            <div class="qa-body">
+              <p>Forward KL $D_{\text{KL}}(P\|Q) = \mathbb{E}_P[\log(P/Q)]$ 在真实分布 $P(x)\gt 0$ 而模型 $Q(x)\to 0$ 时惩罚趋向无穷（零避免 / Mode-covering），因此迫使 $Q$ 展宽以覆盖全部峰，哪怕中间低谷出现了不合理的概率质量——它等价于最大似然估计（MLE）和交叉熵训练。Reverse KL $D_{\text{KL}}(Q\|P) = \mathbb{E}_Q[\log(Q/P)]$ 在 $P(x)\approx 0$ 处禁止 $Q(x)\gt 0$，却允许忽略某个真实峰（Mode-seeking），因此 $Q$ 会紧贴其中一个主峰——它常见于变分推断（VI）和部分策略优化目标中。</p>
+            </div>
+          </details>
+        </section>
+
+        <nav class="module-footer" aria-label="章节翻页">
+          <div class="footer-placeholder"></div>
+          <a href="index.html" class="footer-nav-link home">返回总览</a>
+          <a href="01-sql.html" class="footer-nav-link next">
+            <span class="footer-nav-label">下一模块 →</span>
+            <span class="footer-nav-title">01 分析型 SQL</span>
+          </a>
+        </nav>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

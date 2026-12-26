@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="./assets/manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <title>第 2 章：NumPy 数值计算 — DS &amp; Algo 教科书讲义</title>
+  <link rel="stylesheet" href="./assets/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="./assets/app.js"></script>
+</head>
+<body>
+  <div class="reading-progress"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="sidebar-toggle" class="icon-btn sidebar-toggle" type="button" aria-label="展开或收起目录">目录</button>
+      <a href="index.html" class="brand-link">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>DS &amp; Algo 讲义</span>
+      </a>
+      <nav class="nav-links" aria-label="全书章节导航">
+        <a href="index.html">总览</a>
+        <a href="00-math-foundations.html">00 数学基础</a>
+        <a href="01-sql.html">01 SQL</a>
+        <a href="02-numpy.html" class="active">02 NumPy</a>
+        <a href="03-pandas.html">03 Pandas</a>
+        <a href="04-metrics-anomaly.html">04 指标与异动</a>
+        <a href="05-abtest.html">05 A/B 测试</a>
+        <a href="06-machine-learning.html">06 机器学习</a>
+        <a href="07-deep-learning.html">07 深度学习</a>
+        <a href="08-llm.html">08 大语言模型</a>
+        <a href="09-ai-work.html">09 AI 工程</a>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <div class="search-wrap">
+        <input id="page-search" type="search" placeholder="搜索本页…" aria-label="搜索本页内容" />
+        <span class="search-count" aria-live="polite"></span>
+      </div>
+      <button id="toggle-qa" class="icon-btn" type="button">展开问答</button>
+      <button id="theme-toggle" class="icon-btn" type="button">🌙 暗色</button>
+    </div>
+  </header>
+
+  <div class="page-layout">
+    <!-- Left Sidebar TOC -->
+    <aside class="sidebar" aria-label="本章目录">
+      <div class="toc-title">第 2 章 · 目录</div>
+      <ul class="toc">
+        <li><a href="#intro">本章导言与演进路线</a></li>
+        <li><a href="#sec-1">2.1 从标量循环到多维数组思维</a></li>
+        <li class="toc-sub"><a href="#sec-1-1">原生列表循环为何缓慢</a></li>
+        <li class="toc-sub"><a href="#sec-1-2">shape、dtype 与 axis 归约</a></li>
+        <li class="toc-sub"><a href="#sec-1-3">切片、掩码与花式索引</a></li>
+        <li><a href="#sec-2">2.2 跨维度向量化表达</a></li>
+        <li class="toc-sub"><a href="#sec-2-1">ufunc 与广播三规则</a></li>
+        <li class="toc-sub"><a href="#sec-2-2">重复索引的原地更新陷阱</a></li>
+        <li class="toc-sub"><a href="#sec-2-3">张量缩并 einsum 与路径优化</a></li>
+        <li><a href="#sec-3">2.3 连续内存、步长视图与缓存</a></li>
+        <li class="toc-sub"><a href="#sec-3-1">shape 与 strides 偏移模型</a></li>
+        <li class="toc-sub"><a href="#sec-3-2">View 与 Copy 判定规则</a></li>
+        <li class="toc-sub"><a href="#sec-3-3">Cache Line 与滑动窗口</a></li>
+        <li><a href="#sec-4">2.4 有限精度下的数值稳定实战</a></li>
+        <li class="toc-sub"><a href="#sec-4-1">浮点格式与大数吃小数</a></li>
+        <li class="toc-sub"><a href="#sec-4-2">三大稳定计算模式</a></li>
+        <li class="toc-sub"><a href="#sec-4-3">独立随机流 default_rng</a></li>
+        <li><a href="#sec-5">2.5 纯数组算法与思考题</a></li>
+        <li class="toc-sub"><a href="#sec-5-1">成对欧氏距离与负零修复</a></li>
+        <li class="toc-sub"><a href="#sec-5-2">向量化 K-Means（含空簇）</a></li>
+        <li class="toc-sub"><a href="#sec-5-3">argpartition Top-K 与交叉熵</a></li>
+        <li class="toc-sub"><a href="#sec-5-4">思考题（Q1～Q8）</a></li>
+      </ul>
+      <div class="sidebar-meta">
+        <strong>前置知识</strong>：基本 Python 语法与基础线性代数。<br />
+        <strong>数学参考</strong>：浮点误差与条件数可按需查阅 <code>00-math-foundations.html#sec-3</code>。
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <div class="content-inner">
+        <!-- Module Hero -->
+        <header class="module-hero">
+          <span class="module-badge">MODULE 02 · NUMERICAL COMPUTING</span>
+          <h1>NumPy 数值计算</h1>
+          <p class="module-subtitle">从多维数组思维到内存步长与数值稳定：理解现代数据科学计算引擎如何在 Python 的高层表达力与底层连续内存吞吐率之间取得平衡。</p>
+          <div class="meta-pills">
+            <span class="meta-pill">5 个递进章节</span>
+            <span class="meta-pill">3 幅原理 SVG 图解</span>
+            <span class="meta-pill">3 个无循环算法实战</span>
+            <span class="meta-pill">8 道思考题</span>
+            <span class="meta-pill">预计阅读 55 分钟</span>
+          </div>
+          <div class="prerequisites">
+            <strong>阅读基础：</strong>本模块为独立专题讲义，假定读者已熟悉基本 Python 语法与基础向量/矩阵运算。涉及浮点精度与条件数扰动界的通用数学证明，可按需查阅 <a href="00-math-foundations.html#sec-3">00 数学基础 · 数值分析</a>。
+          </div>
+        </header>
+
+        <!-- Chapter Intro -->
+        <section id="intro">
+          <h2>本章导言</h2>
+          <p>Python 之所以成为数据科学与机器学习领域的通用语言，很大程度上得益于它简洁的语法与丰富的生态。然而，Python 解释器本身是一台面向通用动态对象的虚拟机，并不擅长直接处理百万级甚至亿级浮点数的密集算术循环。如果在纯 Python 中用 <code>for</code> 循环逐元素执行向量点积、特征归一化或矩阵乘法，计算耗时往往比 C 或 Fortran 程序慢一至两个数量级。</p>
+          <p>NumPy 的核心使命，是在不离开 Python 交互式语法的前提下，为数值计算提供接近底层编译语言的内存布局与执行速度。但仅仅把 <code>list</code> 换成 <code>ndarray</code>、背诵几个 API 名称，并不足以写出既快又对的代码：如果误解广播规则，静默生成的错误形状会让模型指标失真；如果混淆视图（View）与拷贝（Copy），原地修改可能意外污染上游数据；如果忽视浮点数的有限精度，看似正确的代数恒等式会在极端输入下输出 <code>nan</code> 或负方差。</p>
+          <p>因此，本章围绕一个贯穿始终的问题展开：<strong>如何以“整块数组”的方式思考计算，看清它在内存中的真实排布，并保证有限精度运算的数值可靠性？</strong>图 2-1 给出了全章五节的递进路线。</p>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 880 230" width="880" height="230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="第 2 章 NumPy 演进路线图">
+              <defs>
+                <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" />
+                </marker>
+              </defs>
+
+              <!-- Background subtle header strip -->
+              <text x="440" y="26" text-anchor="middle" font-family="sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">第 2 章 演进主线：从“为什么需要数组”到“写出快且稳定的纯数组算法”</text>
+
+              <!-- Stage 1 -->
+              <rect x="16" y="48" width="148" height="106" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6" />
+              <rect x="16" y="48" width="148" height="26" rx="8" fill="#1d4ed8" />
+              <rect x="16" y="64" width="148" height="10" fill="#1d4ed8" />
+              <text x="90" y="65" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">2.1 数组思维</text>
+              <text x="90" y="92" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="600" fill="#0f172a">标量循环瓶颈</text>
+              <text x="90" y="112" text-anchor="middle" font-family="sans-serif" font-size="10.2" fill="#334155">shape / dtype / axis</text>
+              <text x="90" y="129" text-anchor="middle" font-family="sans-serif" font-size="10.2" fill="#334155">切片·掩码·花式索引</text>
+
+              <!-- Arrow 1->2 -->
+              <line x1="164" y1="101" x2="188" y2="101" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+
+              <!-- Stage 2 -->
+              <rect x="191" y="48" width="148" height="106" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6" />
+              <rect x="191" y="48" width="148" height="26" rx="8" fill="#0f766e" />
+              <rect x="191" y="64" width="148" height="10" fill="#0f766e" />
+              <text x="265" y="65" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">2.2 向量化表达</text>
+              <text x="265" y="92" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="600" fill="#0f172a">消除显式循环</text>
+              <text x="265" y="112" text-anchor="middle" font-family="sans-serif" font-size="10.2" fill="#334155">ufunc 与广播三规则</text>
+              <text x="265" y="129" text-anchor="middle" font-family="sans-serif" font-size="10.2" fill="#334155">add.at 与 einsum</text>
+
+              <!-- Arrow 2->3 -->
+              <line x1="339" y1="101" x2="363" y2="101" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+
+              <!-- Stage 3 -->
+              <rect x="366" y="48" width="148" height="106" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6" />
+              <rect x="366" y="48" width="148" height="26" rx="8" fill="#4338ca" />
+              <rect x="366" y="64" width="148" height="10" fill="#4338ca" />
+              <text x="440" y="65" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">2.3 内存视图</text>
+              <text x="440" y="92" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="600" fill="#0f172a">为何零拷贝转置？</text>
+              <text x="440" y="112" text-anchor="middle" font-family="sans-serif" font-size="10.2" fill="#334155">strides 字节偏移</text>
+              <text x="440" y="129" text-anchor="middle" font-family="sans-serif" font-size="10.2" fill="#334155">View/Copy 与 Cache</text>
+
+              <!-- Arrow 3->4 -->
+              <line x1="514" y1="101" x2="538" y2="101" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+
+              <!-- Stage 4 -->
+              <rect x="541" y="48" width="148" height="106" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" />
+              <rect x="541" y="48" width="148" height="26" rx="8" fill="#b45309" />
+              <rect x="541" y="64" width="148" height="10" fill="#b45309" />
+              <text x="615" y="65" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">2.4 数值稳定</text>
+              <text x="615" y="92" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="600" fill="#0f172a">算得快还须算得准</text>
+              <text x="615" y="112" text-anchor="middle" font-family="sans-serif" font-size="10.2" fill="#334155">LSE · Welford 方差</text>
+              <text x="615" y="129" text-anchor="middle" font-family="sans-serif" font-size="10.2" fill="#334155">solve/QR 替代 inv</text>
+
+              <!-- Arrow 4->5 -->
+              <line x1="689" y1="101" x2="713" y2="101" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+
+              <!-- Stage 5 -->
+              <rect x="716" y="48" width="148" height="106" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.6" />
+              <rect x="716" y="48" width="148" height="26" rx="8" fill="#b91c1c" />
+              <rect x="716" y="64" width="148" height="10" fill="#b91c1c" />
+              <text x="790" y="65" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">2.5 算法实战</text>
+              <text x="790" y="92" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="600" fill="#0f172a">综合运用与校验</text>
+              <text x="790" y="112" text-anchor="middle" font-family="sans-serif" font-size="10.2" fill="#334155">成对距离 · K-Means</text>
+              <text x="790" y="129" text-anchor="middle" font-family="sans-serif" font-size="10.2" fill="#334155">argpartition Top-K</text>
+
+              <!-- Bottom motivating bar -->
+              <rect x="16" y="172" width="848" height="42" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" />
+              <text x="90" y="191" text-anchor="middle" font-family="sans-serif" font-size="9.8" fill="#475569">痛点：装箱指针</text>
+              <text x="90" y="205" text-anchor="middle" font-family="sans-serif" font-size="9.8" fill="#475569">与逐元素解释开销</text>
+
+              <text x="265" y="191" text-anchor="middle" font-family="sans-serif" font-size="9.8" fill="#475569">疑问：跨维度算术</text>
+              <text x="265" y="205" text-anchor="middle" font-family="sans-serif" font-size="9.8" fill="#475569">如何无循环表达？</text>
+
+              <text x="440" y="191" text-anchor="middle" font-family="sans-serif" font-size="9.8" fill="#475569">好奇：转置与广播</text>
+              <text x="440" y="205" text-anchor="middle" font-family="sans-serif" font-size="9.8" fill="#475569">为何几乎零耗时？</text>
+
+              <text x="615" y="191" text-anchor="middle" font-family="sans-serif" font-size="9.8" fill="#475569">隐患：溢出、抵消</text>
+              <text x="615" y="205" text-anchor="middle" font-family="sans-serif" font-size="9.8" fill="#475569">与病态矩阵求逆</text>
+
+              <text x="790" y="191" text-anchor="middle" font-family="sans-serif" font-size="9.8" fill="#475569">目标：可读、高速、</text>
+              <text x="790" y="205" text-anchor="middle" font-family="sans-serif" font-size="9.8" fill="#475569">数值可靠的数组代码</text>
+            </svg>
+            <figcaption><strong>图 2-1</strong>：第 2 章演进路线图。每一节都由上一节留下的具体工程疑问或瓶颈自然驱动，从表层语法逐步下潜到内存布局与浮点精度，最终汇聚到经典算法的无循环实现。</figcaption>
+          </figure>
+        </section>
+
+        <!-- Section 2.1 -->
+        <section id="sec-1">
+          <h2>2.1 从标量循环到多维数组思维</h2>
+          <p>设想一个非常普通的机器学习预处理任务：从数据库导出了 $N = 10^6$ 条样本，每条样本包含 $d = 64$ 个数值特征。现在我们要完成两件事——第一，计算两个长度一百万的特征向量 <code>x</code> 和 <code>y</code> 的点积 $\sum_{i=1}^{N} x_i y_i$；第二，对整个特征矩阵按列做均值中心化与标准化。</p>
+          <p>在接触科学计算库之前，最朴素的写法是把数据放进 Python 原生 <code>list</code>，再用 <code>for</code> 循环逐元素相乘并累加。这段代码逻辑清晰，但在百万级数据上往往要耗时上百毫秒；如果放进梯度下降迭代几百轮，仅预处理和内积计算就会拖慢整个实验流程。而同样的操作改写为 NumPy 表达式 <code>x @ y</code>，通常只需要一两毫秒，提速幅度可达一至两个数量级。为什么同样的加法和乘法，执行速度相差如此悬殊？</p>
+
+          <h3 id="sec-1-1">原生列表循环为何缓慢</h3>
+          <p>速度差异的根源并不只是“C 比 Python 快”这句笼统的概括，而是<strong>数据在内存中的表示方式</strong>与<strong>类型检查发生的频率</strong>截然不同。</p>
+          <p>Python 的 <code>list</code> 是一个高度灵活的异质容器，它允许第 0 个元素是整数、第 1 个元素是字符串、第 2 个元素是自定义对象。为此，<code>list</code> 底层连续存放的并不是数值本身，而是一排指向堆内存中 <code>PyObject</code> 结构体的<strong>指针</strong>。每个 Python 浮点数（<code>float</code>）除了占 8 字节的 IEEE 754 双精度值以外，还要额外携带引用计数和类型指针等对象头元数据（64 位 CPython 下单个 <code>float</code> 对象共占 24 字节，外加列表槽位中的 8 字节指针）。于是，当 <code>for</code> 循环执行 <code>x[i] * y[i]</code> 时，CPU 必须反复完成以下步骤：</p>
+          <ol>
+            <li><strong>字节码派发</strong>：解释器每迭代一次都要推进循环计数器、提取字节码指令并分派执行。</li>
+            <li><strong>指针解引用与缓存分散</strong>：先从 <code>list</code> 数组中读出指针，再跳转到堆上可能彼此不相邻的地址读取实际的 <code>float</code> 值，硬件预取器难以预测下一步会访问哪里。</li>
+            <li><strong>动态类型检查与装箱</strong>：每次执行乘法之前，解释器都要检查两个操作数的运行时类型、寻找对应的 <code>__mul__</code> 方法，算出结果后再在堆上新分配一个 <code>float</code> 对象用于“装箱”。</li>
+          </ol>
+          <p>NumPy 的核心数据结构 <code>ndarray</code>（N-dimensional array）做出了一个果断的权衡：<strong>放弃异质性，要求所有元素具有完全相同的固定类型（<code>dtype</code>）</strong>。正因为如此，<code>ndarray</code> 可以把一百万个 <code>float64</code> 数值紧凑地排成一块连续的 8 MB 原始字节缓冲区，中间没有任何指针和对象头。类型检查只需要在进入底层 C/Fortran 循环之前执行<strong>一次</strong>，随后的百万次乘加就能以紧凑的机器指令连续执行，甚至利用现代 CPU 的 SIMD（单指令多数据）向量寄存器在一个时钟周期内同时处理 4 个 <code>float64</code> 或 8 个 <code>float32</code>。</p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>对比维度</th>
+                  <th>Python 原生 <code>list</code></th>
+                  <th>NumPy <code>ndarray</code></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>元素类型约束</td>
+                  <td>异质（可混放任意对象）</td>
+                  <td>同质（全局统一固定 <code>dtype</code>）</td>
+                </tr>
+                <tr>
+                  <td>底层内存布局</td>
+                  <td>连续指针数组，实际对象分散在堆中</td>
+                  <td>紧凑连续的原始数值字节缓冲区</td>
+                </tr>
+                <tr>
+                  <td>单元素内存开销（64 位）</td>
+                  <td>约 32 字节（8B 指针 + 24B <code>float</code> 对象头与值）</td>
+                  <td>精确等于 <code>itemsize</code>（如 <code>float64</code> 为 8B，<code>float32</code> 为 4B）</td>
+                </tr>
+                <tr>
+                  <td>类型分派与循环位置</td>
+                  <td>每次迭代在 Python 字节码层动态检查</td>
+                  <td>进入 C/BLAS 循环前检查一次，循环内零对象头开销</td>
+                </tr>
+                <tr>
+                  <td>适用场景</td>
+                  <td>变长集合、异质记录、少量控制流对象</td>
+                  <td>密集数值矩阵、信号、图像、张量与统计模拟</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>python — 对比原生 list 循环与 ndarray 点积的耗时与内存语义</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">import time
+import numpy as np
+
+N = 1_000_000
+rng = np.random.default_rng(42)
+a_np = rng.standard_normal(N)
+b_np = rng.standard_normal(N)
+a_list = a_np.tolist()
+b_list = b_np.tolist()
+
+# 1) 纯 Python 标量循环
+t0 = time.perf_counter()
+dot_py = 0.0
+for x, y in zip(a_list, b_list):
+    dot_py += x * y
+t1 = time.perf_counter()
+
+# 2) NumPy 向量化点积（底层调用 BLAS ddot）
+t2 = time.perf_counter()
+dot_np = a_np @ b_np
+t3 = time.perf_counter()
+
+print(f"Python list: {(t1 - t0) * 1e3:.2f} ms, result = {dot_py:.6f}")
+print(f"NumPy array: {(t3 - t2) * 1e3:.2f} ms, result = {dot_np:.6f}")
+print(f"差异: {abs(dot_py - dot_np):.2e}")</code></pre>
+          </div>
+
+          <p>细心的读者可能会注意到，两种写法得到的 <code>dot_py</code> 和 <code>dot_np</code> 在小数点后极远处可能有 $10^{-11}$ 量级的微小差异。这是因为浮点加法不满足严格结合律（成对求和与顺序累加的舍入路径不同），关于浮点误差的工程应对我们会在 2.4 节专门展开。</p>
+
+          <h3 id="sec-1-2"><code>ndarray</code> 的核心心智：<code>shape</code>、<code>dtype</code> 与 <code>axis</code> 归约</h3>
+          <p>把数据装进 <code>ndarray</code> 后，第一步是建立清晰的维度直觉。每个 <code>ndarray</code> 都由几个关键属性描述：</p>
+          <ul>
+            <li><code>ndim</code>：数组的轴（维度）个数。标量为 0，向量为 1，矩阵为 2，批处理序列张量（如 <code>(batch, time, feature)</code>）为 3。</li>
+            <li><code>shape</code>：一个长度为 <code>ndim</code> 的元组<strong>属性（不是方法，切勿误写为 <code>a.shape()</code>）</strong>，按从外到内的顺序给出每个轴的长度。例如特征矩阵 <code>X</code> 的形状为 <code>(N, d)</code>，表示有 <code>N</code> 行（样本）与 <code>d</code> 列（特征）。使用 <code>a.reshape(-1, 1)</code> 时，<code>-1</code> 表示让 NumPy 根据其余维度自动推算该轴长度，但<strong>一次 <code>reshape</code> 中最多只能有一个 <code>-1</code></strong>。</li>
+            <li><code>dtype</code>：每个元素解释为数值的方式与位宽（如 <code>float64</code>、<code>float32</code>、<code>int64</code>、<code>bool</code>），<code>itemsize</code> 给出单个元素占用的字节数。</li>
+            <li><code>size</code> 与 <code>nbytes</code>：元素总数等于 <code>shape</code> 各维乘积，数据缓冲区理论字节数等于 <code>size * itemsize</code>。</li>
+          </ul>
+
+          <div class="intuition-box">
+            <div class="box-title">直觉心法：沿哪个轴归约，就消掉哪个轴</div>
+            <p>初学者最常混淆 <code>X.mean(axis=0)</code> 和 <code>X.mean(axis=1)</code> 究竟是“按行”还是“按列”。其实不必死记中文措辞，只需记住一条形状规律：<strong><code>axis=k</code> 表示“沿第 <code>k</code> 个轴遍历并聚合，最终把 <code>shape[k]</code> 这个维度消去（或者在 <code>keepdims=True</code> 时压缩为 1）”</strong>——也可以像玩 <strong>2048</strong> 一样记忆：<code>a.sum(axis=0)</code> 就是沿垂直方向把多行压扁合并成一行，<code>a.sum(axis=1)</code> 就是沿水平方向把多列压扁合并成一列。</p>
+            <p>以形状为 <code>(1000, 64)</code> 的特征矩阵 <code>X</code>（样本 × 特征）为例：</p>
+            <ul>
+              <li><code>X.mean(axis=0)</code>：消掉长度 1000 的样本轴（第 0 轴），结果形状为 <code>(64,)</code>——即<strong>每个特征在所有样本上的均值</strong>。</li>
+              <li><code>X.mean(axis=1)</code>：消掉长度 64 的特征轴（第 1 轴），结果形状为 <code>(1000,)</code>——即<strong>每个样本在所有特征上的均值</strong>。</li>
+              <li>对于三维张量 <code>T</code>（形状 <code>(batch=32, seq=128, dim=768)</code>），<code>T.sum(axis=(0, 1))</code> 同时消去第 0、1 轴，得到 <code>(768,)</code>；而 <code>T.mean(axis=-1, keepdims=True)</code> 沿最后一个特征轴聚合但保留维度占位，得到 <code>(32, 128, 1)</code>，方便随后直接做减法归一化。</li>
+            </ul>
+          </div>
+
+          <p>在创建数组时，工程实践中需要特别留意<strong>拷贝语义</strong>与<strong>区间端点语义</strong>这两组极易混用的函数：</p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>创建函数</th>
+                  <th>核心行为与关键参数</th>
+                  <th>典型注意点</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>np.array(obj, copy=True)</code></td>
+                  <td>默认复制输入数据生成独立数组</td>
+                  <td>在 NumPy 2.0 中若传 <code>copy=False</code> 且输入无法零拷贝转换时会抛出 <code>ValueError</code>，显式表达契约</td>
+                </tr>
+                <tr>
+                  <td><code>np.asarray(obj)</code></td>
+                  <td>若 <code>obj</code> 已是同 <code>dtype</code> 的 <code>ndarray</code>，直接返回原引用（零拷贝）</td>
+                  <td>库函数入口首选；避免无谓内存复制，但修改返回值可能同步改写调用方数组</td>
+                </tr>
+                <tr>
+                  <td><code>np.arange(start, stop, step)</code></td>
+                  <td>左闭右开 <code>[start, stop)</code>，按固定步长生成</td>
+                  <td>步长为浮点数（如 <code>0.1</code>）时可能因舍入误差意外多出或缺少末尾端点</td>
+                </tr>
+                <tr>
+                  <td><code>np.linspace(start, stop, num)</code></td>
+                  <td>默认闭区间 <code>[start, stop]</code>，按<strong>精确元素个数</strong>等距切分</td>
+                  <td>浮点区间画图与积分网格优先使用它；可用 <code>endpoint=False</code> 改为左闭右开</td>
+                </tr>
+                <tr>
+                  <td><code>np.logspace(a, b, num)</code></td>
+                  <td>在 $[10^a, 10^b]$ 上按对数等距生成 <code>num</code> 个点</td>
+                  <td>适合搜索跨越多个数量级的超参数（如正则系数 $\lambda \in [10^{-5}, 10^2]$）</td>
+                </tr>
+                <tr>
+                  <td><code>np.fromiter(iterable, dtype)</code></td>
+                  <td>从任意可迭代对象（如 <code>range(5)</code>、生成器）流式构建 1D 数组</td>
+                  <td>避免先用 <code>list(...)</code> 中转占双倍内存；已知长度时传 <code>count=</code> 可再提速</td>
+                </tr>
+                <tr>
+                  <td><code>np.empty</code> / <code>zeros</code> / <code>ones</code></td>
+                  <td>分配指定 <code>shape</code> 数组；<code>*_like(x)</code> 继承形状与 <code>dtype</code></td>
+                  <td><code>np.empty</code> 不做清零初始化，仅在随后的语句会<strong>完全覆写</strong>所有位置时使用</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>python — 创建函数的拷贝语义与端点语义验证</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">import numpy as np
+
+src = np.array([1.0, 2.0, 3.0], dtype=np.float64)
+a_copy = np.array(src)          # 默认拷贝：独立缓冲区
+a_ref  = np.asarray(src)        # 零拷贝引用：与 src 共享内存
+a_cast = np.asarray(src, dtype=np.float32)  # dtype 改变，必须新分配拷贝
+
+print("a_copy is src:", a_copy is src)      # False
+print("a_ref  is src:", a_ref is src)       # True
+print("a_cast is src:", a_cast is src)      # False
+
+# 浮点网格：linspace 精确控制点数，logspace 生成对数刻度
+grid_linear = np.linspace(0.0, 1.0, 5)      # [0.  , 0.25, 0.5 , 0.75, 1.  ]
+lambdas = np.logspace(-4, 1, 6)             # [1e-4, 1e-3, 1e-2, 1e-1, 1.0, 10.0]
+
+# axis 归约：保留维度方便后续广播
+X = np.arange(12, dtype=np.float64).reshape(3, 4)
+col_mean = X.mean(axis=0)                   # shape (4,)
+row_mean_keep = X.mean(axis=1, keepdims=True)  # shape (3, 1)
+print("col_mean shape:", col_mean.shape, "row_mean_keep shape:", row_mean_keep.shape)</code></pre>
+          </div>
+
+          <h3 id="sec-1-3">索引的三种语义：基础切片、布尔掩码与花式索引</h3>
+          <p>学会创建和归约后，紧接着要解决的是“如何抽取或修改子集”。NumPy 提供了三类看起来都使用方括号 <code>[...]</code>、但底层行为截然不同的索引机制。如果不区分它们的返回形态（视图还是拷贝、是否压平维度），很容易在特征工程中埋下难以察觉的缺陷。</p>
+          <ol>
+            <li><strong>基础切片（Basic Slicing）</strong>：使用整数、切片 <code>start:stop:step</code>（亦可显式构造切片器对象 <code>s = slice(2, 7, 2); a[s]</code>；步长取 <code>-1</code> 可沿该轴倒序，逗号始终用于分隔不同维度）、<code>...</code>（<code>Ellipsis</code>）或 <code>np.newaxis</code>（即 <code>None</code>）。它返回原数组的<strong>视图（View）</strong>，几乎不消耗额外内存和时间，修改切片会直接修改原数组（其底层原因将在 2.3 节用 <code>strides</code> 揭开）。</li>
+            <li><strong>布尔掩码（Boolean Masking）</strong>：方括号内是同形（或前几维匹配）的布尔数组（比较运算符 <code>&gt;</code>、<code>==</code> 等已被重载，逐元素返回布尔掩码）。由于满足 <code>True</code> 的元素在原矩阵中通常不再构成规则的矩形网格，NumPy <strong>必须分配新内存返回拷贝</strong>，且<strong>全维布尔索引 <code>X[X &gt; 5]</code> 始终压平为一维数组</strong>。若只想<strong>保留形状</strong>做条件赋值/替换，应写 <code>X[X &gt; 5] = 0</code> 或 <code>np.where(X &gt; 5, X, 0)</code>；若<strong>仅对某一个维度施加布尔索引</strong>（如 <code>X[row_mask, :]</code>），其余维度不会被压缩，只按掩码筛选该轴位置。</li>
+            <li><strong>花式索引（Fancy / Integer Array Indexing）</strong>：方括号内传入整数列表或整数 <code>ndarray</code>（如 <code>X[[2, 0, 2]]</code>）。同样因为结果元素可能不连续甚至重复，NumPy 返回<strong>独立拷贝</strong>。若多个轴同时传入整数数组（如 <code>X[row_idx, col_idx]</code>），两个索引数组会按广播规则配对，提取对应坐标点；如果想取行列的笛卡尔子矩阵，必须使用 <code>np.ix_(row_idx, col_idx)</code>。</li>
+          </ol>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>索引类型</th>
+                  <th>示例语法</th>
+                  <th>返回结果</th>
+                  <th>输出形状规则</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>基础切片</td>
+                  <td><code>X[1:4, ::2]</code></td>
+                  <td>视图（View，共享内存）</td>
+                  <td>保留规则矩形结构（单个整数索引会降维）</td>
+                </tr>
+                <tr>
+                  <td>布尔掩码</td>
+                  <td><code>X[X &gt; 0]</code></td>
+                  <td>拷贝（Copy，独立内存）</td>
+                  <td>若掩码与原数组同维，<strong>压平为 1D</strong></td>
+                </tr>
+                <tr>
+                  <td>条件选择</td>
+                  <td><code>np.where(X &gt; 0, X, 0.0)</code></td>
+                  <td>新数组（Copy）</td>
+                  <td>严格保持广播后的原形状</td>
+                </tr>
+                <tr>
+                  <td>花式索引（配对）</td>
+                  <td><code>X[[0, 2], [1, 3]]</code></td>
+                  <td>拷贝（Copy）</td>
+                  <td>按索引数组广播形状取点，输出 <code>(2,)</code></td>
+                </tr>
+                <tr>
+                  <td>花式索引（子块）</td>
+                  <td><code>X[np.ix_([0, 2], [1, 3])]</code></td>
+                  <td>拷贝（Copy）</td>
+                  <td>行列笛卡尔积子矩阵，输出 <code>(2, 2)</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>python — 三种索引的形状与内存语义实测</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">import numpy as np
+
+X = np.arange(12).reshape(3, 4)
+
+# 1) 基础切片 -&gt; View
+sub = X[:, 1:3]
+print("切片共享内存:", np.shares_memory(X, sub))  # True
+
+# 2) 布尔掩码 -&gt; 压平 1D 的 Copy；用 np.where 保持形状
+pos_flat = X[X % 2 == 0]                      # shape (6,)
+pos_keep = np.where(X % 2 == 0, X, -1)        # shape (3, 4)
+print("掩码压平:", pos_flat.shape, "where 保形:", pos_keep.shape)
+
+# 3) 花式索引：配对取点 vs np.ix_ 取子矩阵
+pts = X[[0, 2], [1, 3]]                       # 仅取 (0,1) 与 (2,3)，shape (2,)
+blk = X[np.ix_([0, 2], [1, 3])]               # 取行 {0,2} × 列 {1,3}，shape (2, 2)
+print("配对:", pts, "子块:\n", blk)</code></pre>
+          </div>
+
+          <p>注：在极少数需要逐元素读写多维数组且不方便改写为表达式的场合，可用 <code>for x in np.nditer(a, op_flags=['readwrite']): x[...] = 2 * x</code> 原地迭代（注意必须用 <code>[...]</code> 写入缓冲区）；常用统计别名还包括 <code>np.amin</code>、<code>np.amax</code>、<code>np.median</code>、<code>np.var</code>（默认总体方差 <code>ddof=0</code>，样本方差需设 <code>ddof=1</code>）。</p>
+          <p>至此，我们已经能把数据高效装入同质多维数组，并准确地切片、掩码和沿轴归约。然而，在真实建模代码里，大量计算并非“单个数组内部聚合”，而是<strong>两个形状不相同的数组之间的跨维度运算</strong>——例如从每行特征中减去列均值、把一维偏置加到二维隐藏层输出、或者批量计算多组矩阵乘法。如果不写显式 <code>for</code> 循环，该如何优雅而无歧义地表达这类运算？这就是下一节的主题。</p>
+        </section>
+
+        <!-- Section 2.2 -->
+        <section id="sec-2">
+          <h2>2.2 跨维度向量化表达：通用函数、广播与 <code>einsum</code></h2>
+          <p>在 2.1 节中，我们已经用 <code>X.mean(axis=0)</code> 算出了特征矩阵 $X \in \mathbb{R}^{N \times d}$ 的列均值向量 $\mu$，它的形状是 <code>(d,)</code>。接下来要把矩阵中的<strong>每一行</strong>都减去这个均值向量以完成中心化：如果用标量循环，我们需要外层遍历 $N$ 行、内层遍历 $d$ 列；即使只写一行循环 <code>for i in range(N): X[i] -= mu</code>，当 $N$ 达到百万级时，Python 层迭代开销仍会显著拖慢速度。</p>
+          <p>解决这一问题的机制，由通用函数（Universal Function, 简称 <code>ufunc</code>）与广播（Broadcasting）共同构成。</p>
+
+          <h3 id="sec-2-1">通用函数（<code>ufunc</code>）与广播三规则</h3>
+          <p><strong>通用函数</strong>是 NumPy 对底层编译化逐元素算子的抽象，例如加减乘除、<code>np.exp</code>、<code>np.log</code>、<code>np.sin</code>、<code>np.maximum</code> 等。每个 <code>ufunc</code> 不仅支持普通的数组逐元素运算，还内置了几种结构化操作方法，常能避免不必要的临时数组分配：</p>
+          <ul>
+            <li><code>ufunc.reduce(a, axis)</code>：沿指定轴累积归约（如 <code>np.add.reduce</code> 即 <code>sum</code>，<code>np.maximum.reduce</code> 即 <code>max</code>）。</li>
+            <li><code>ufunc.accumulate(a, axis)</code>：保留每一步的中间前缀结果（如 <code>np.add.accumulate</code> 即 <code>cumsum</code>）。</li>
+            <li><code>ufunc.outer(a, b)</code>：对 <code>a</code> 和 <code>b</code> 的所有元素对计算结果（如 <code>np.multiply.outer</code> 计算外积矩阵）。</li>
+            <li><code>ufunc.at(a, indices, b)</code>：无缓冲的原地索引更新，我们将在 2.2.2 节看到它如何修复重复索引陷阱。</li>
+          </ul>
+          <p>当两个参与 <code>ufunc</code> 运算的数组形状不同时，NumPy 不会直接报错，而是尝试按一套严格、无歧义的<strong>广播三规则</strong>将它们逻辑对齐到共同形状：</p>
+          <ol>
+            <li><strong>维度右对齐，左侧补 1</strong>：若两个数组维数 <code>ndim</code> 不同，在维数较小的那个数组的 <code>shape</code> 左侧补足长度为 1 的维度，直到两者维数相等。</li>
+            <li><strong>逐轴兼容检验</strong>：从右向左逐一比较每个轴的长度。仅当该轴上两者的长度<strong>相等</strong>，或者<strong>其中至少一个为 1</strong> 时，才视为兼容；否则立即抛出 <code>ValueError: operands could not be broadcast together</code>。</li>
+            <li><strong>输出形状取最大值</strong>：每个轴上输出数组的长度取两者该轴长度的最大值；原长度为 1 的轴会“虚拟延伸”至该最大长度（底层并不真正复制内存，详见 2.3 节的 <code>stride=0</code> 机制）。</li>
+          </ol>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>操作数 A 形状</th>
+                  <th>操作数 B 形状</th>
+                  <th>右对齐补 1 后</th>
+                  <th>是否兼容 / 结果形状</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>(1000, 64)</code></td>
+                  <td><code>(64,)</code></td>
+                  <td><code>(1000, 64)</code> vs <code>(1, 64)</code></td>
+                  <td>兼容 → <code>(1000, 64)</code>（每行减去列均值）</td>
+                </tr>
+                <tr>
+                  <td><code>(1000, 64)</code></td>
+                  <td><code>(1000, 1)</code></td>
+                  <td><code>(1000, 64)</code> vs <code>(1000, 1)</code></td>
+                  <td>兼容 → <code>(1000, 64)</code>（每行减去行均值）</td>
+                </tr>
+                <tr>
+                  <td><code>(1000, 64)</code></td>
+                  <td><code>(1000,)</code></td>
+                  <td><code>(1000, 64)</code> vs <code>(1, 1000)</code></td>
+                  <td><strong>不兼容</strong>（末维 64 ≠ 1000，报 <code>ValueError</code>）</td>
+                </tr>
+                <tr>
+                  <td><code>(32, 1, 128)</code></td>
+                  <td><code>(16, 128)</code></td>
+                  <td><code>(32, 1, 128)</code> vs <code>(1, 16, 128)</code></td>
+                  <td>兼容 → <code>(32, 16, 128)</code>（双向同时延伸）</td>
+                </tr>
+                <tr>
+                  <td><code>(N, 1, d)</code></td>
+                  <td><code>(1, M, d)</code></td>
+                  <td><code>(N, 1, d)</code> vs <code>(1, M, d)</code></td>
+                  <td>兼容 → <code>(N, M, d)</code>（构造所有样本对差向量）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pitfall-box">
+            <div class="box-title">常见陷阱：方阵按行中心化忘记写 <code>keepdims=True</code></div>
+            <p>假设 <code>X</code> 是一个非方阵 <code>(1000, 64)</code>，如果你漏写 <code>keepdims=True</code> 而写成 <code>X - X.mean(axis=1)</code>，NumPy 会因为 <code>64 != 1000</code> 立刻报错，你马上就能发现问题。然而，一旦 <code>X</code> 恰好是<strong>方阵</strong> <code>(d, d)</code>（例如协方差矩阵或正方形图像），<code>X.mean(axis=1)</code> 的形状是 <code>(d,)</code>，按广播规则右对齐后变成 <code>(1, d)</code>——代码<strong>不会报任何错</strong>，而是静默地把<strong>每一行</strong>减去第 <code>j</code> 行的均值挂到第 <code>j</code> <strong>列</strong>上，彻底算错！</p>
+            <p>养成固定习惯：凡是归约后紧接着要与原数组做广播运算，<strong>始终显式传 <code>keepdims=True</code></strong>（即 <code>X - X.mean(axis=1, keepdims=True)</code>），或用 <code>[:, None]</code> 明确标出被广播的轴。</p>
+          </div>
+
+          <h3 id="sec-2-2">一个隐蔽的缓冲陷阱：重复索引的原地更新</h3>
+          <p>广播与向量化非常顺手，但当把花式索引与原地增强赋值 <code>+=</code> 组合在一起时，会出现一个极具迷惑性的行为。假设我们要把一批可能包含重复 ID 的事件计数累加到桶数组 <code>a</code> 中：</p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>python — 重复索引原地更新的缓冲竞争与 np.add.at / bincount 修复</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">import numpy as np
+
+# 预期：下标 0 被累加两次，下标 1 被累加一次，结果应为 [2., 1., 0.]
+idx = np.array([0, 0, 1])
+
+# 错误写法：缓冲赋值覆盖
+a_bug = np.zeros(3)
+a_bug[idx] += 1.0
+print("错误结果 a_bug :", a_bug)    # 输出 [1. 1. 0.] ！丢失了一次累加
+
+# 修复一：无缓冲原地 ufunc —— np.add.at
+a_fix = np.zeros(3)
+np.add.at(a_fix, idx, 1.0)
+print("add.at 结果    :", a_fix)    # 输出 [2. 1. 0.]
+
+# 修复二：对于非负整数索引累加，np.bincount 通常更快（底层顺序 C 循环）
+weights = np.array([1.0, 1.0, 1.0])
+a_fast = np.bincount(idx, weights=weights, minlength=3)
+print("bincount 结果  :", a_fast)   # 输出 [2. 1. 0.]</code></pre>
+          </div>
+
+          <p>为什么 <code>a_bug[idx] += 1.0</code> 会丢失一次累加？因为 Python 把它翻译为三条独立步骤：</p>
+          <ol>
+            <li><code>temp = a_bug.__getitem__(idx)</code>：由于 <code>idx</code> 是花式索引，这一步返回一份独立<strong>拷贝</strong> <code>temp = [0., 0., 0.]</code>；</li>
+            <li><code>temp = temp + 1.0</code>：在临时缓冲数组上逐位加 1，得到 <code>temp = [1., 1., 1.]</code>；</li>
+            <li><code>a_bug.__setitem__(idx, temp)</code>：按顺序写回 <code>a_bug[0] = 1.0</code>、<code>a_bug[0] = 1.0</code>、<code>a_bug[1] = 1.0</code>——第二次写入只是用同样的 <code>1.0</code> 覆盖了第一次写入。</li>
+          </ol>
+          <p><code>np.add.at(a, idx, 1.0)</code> 绕过了创建临时拷贝的缓冲步骤，直接对 <code>a</code> 的每个目标位置逐个执行无缓冲的原地加法，因此语义严格正确。若目标索引为非负整数且仅需做加法聚合（类似 SQL 的 <code>GROUP BY idx SUM(w)</code>），<code>np.bincount(idx, weights=w, minlength=K)</code> 不仅语义等价，通常还比 <code>np.add.at</code> 更快，因为它避免了对通用 <code>ufunc</code> 调度路径的开销。</p>
+
+          <h3 id="sec-2-3">统一的张量缩并语言：<code>np.einsum</code> 与路径优化</h3>
+          <p>随着维度上升到三维及以上（例如批处理注意力分数、双线性形式或协方差批计算），传统线性代数函数开始出现细微的语义分歧：例如对形状为 <code>(B, M, K)</code> 与 <code>(B, K, N)</code> 的两个三维数组，<code>np.matmul</code>（等价于中缀算符 <code>@</code>）执行的是<strong>批处理矩阵乘法</strong>，输出 <code>(B, M, N)</code>；而 <code>np.dot</code> 会把第一个数组的最后一维与第二个数组的倒数第二维做张量外积式缩并，输出令人意外的四维数组 <code>(B, M, B, N)</code>。此外，组合多次 <code>transpose</code> 与 <code>reshape</code> 也容易让公式失去可读性。</p>
+          <p>爱因斯坦求和约定函数 <code>np.einsum</code> 提供了一种极其紧凑、与数学下标几乎一一对应的统一语言。规则只有两条：<strong>在箭头左侧出现但右侧消失的下标表示沿该轴求和（缩并）；在箭头右侧保留的下标决定输出轴的排列顺序</strong>。</p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>常见运算</th>
+                  <th><code>np.einsum</code> 表达式</th>
+                  <th>等价数学公式 / 说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>向量内积</td>
+                  <td><code>np.einsum('i,i-&gt;', x, y)</code></td>
+                  <td>$\sum_i x_i y_i$（无输出下标，返回标量）</td>
+                </tr>
+                <tr>
+                  <td>矩阵迹 / 取对角线</td>
+                  <td><code>'ii-&gt;'</code> / <code>'ii-&gt;i'</code></td>
+                  <td>$\operatorname{tr}(A) = \sum_i A_{ii}$；保留 <code>i</code> 则提取对角向量</td>
+                </tr>
+                <tr>
+                  <td>矩阵转置</td>
+                  <td><code>'ij-&gt;ji'</code></td>
+                  <td>$A^\top$（与 <code>A.T</code> 视图不同，注意视情况返回视图/拷贝）</td>
+                </tr>
+                <tr>
+                  <td>批处理矩阵乘法</td>
+                  <td><code>'bik,bkj-&gt;bij'</code></td>
+                  <td>对每个 batch <code>b</code> 计算 $A_b B_b$，等价 <code>A @ B</code></td>
+                </tr>
+                <tr>
+                  <td>多头注意力打分</td>
+                  <td><code>'bhqd,bhkd-&gt;bhqk'</code></td>
+                  <td>对特征维 <code>d</code> 做内积，同时保留 batch、head、query、key</td>
+                </tr>
+                <tr>
+                  <td>成对双线性二次型</td>
+                  <td><code>'bi,ij,bj-&gt;b'</code></td>
+                  <td>批量计算 $x_b^\top W x_b$，无需生成 $(B, B)$ 矩阵</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p><code>einsum</code> 还有一个经常被低估的工程价值：<strong>通过 <code>optimize=True</code> 自动重排缩并顺序，可将计算复杂度降低几个数量级</strong>。考虑一个三项乘积：$A \in \mathbb{R}^{N \times K}$、$B \in \mathbb{R}^{K \times M}$、向量 $c \in \mathbb{R}^{M}$。由于矩阵乘法满足结合律，数学上 $(AB)c = A(Bc)$，但二者的浮点运算量截然不同：</p>
+          <ul>
+            <li><strong>先算 $(AB)c$</strong>：生成中间矩阵 $AB \in \mathbb{R}^{N \times M}$ 需要 $NKM$ 次乘加，再乘 $c$ 需要 $NM$ 次，总复杂度 $\mathcal{O}(NKM + NM)$；</li>
+            <li><strong>先算 $A(Bc)$</strong>：先生成中间向量 $Bc \in \mathbb{R}^{K}$ 仅需 $KM$ 次乘加，再左乘 $A$ 需要 $NK$ 次，总复杂度 $\mathcal{O}(KM + NK)$。</li>
+          </ul>
+          <p>当 $N = 1000, K = 500, M = 1000$ 时，先算 $(AB)c$ 需要约 $5.01 \times 10^8$ 次乘加并分配一个 8 MB 的中间矩阵；而先算 $A(Bc)$ 只需要约 $10^6$ 次乘加——<strong>运算量相差约 500 倍</strong>！默认情况下 <code>einsum(..., optimize=False)</code> 会按参数从左到右朴素执行，开启 <code>optimize=True</code>（或事先用 <code>np.einsum_path</code> 检查计划）即可自动选择最优结合路径并委派给 BLAS 加速。</p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>python — 检查 np.einsum_path 自动重排缩并路径</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">import numpy as np
+
+rng = np.random.default_rng(0)
+A = rng.standard_normal((1000, 500))
+B = rng.standard_normal((500, 1000))
+c = rng.standard_normal(1000)
+
+# 查看优化后的缩并顺序与理论 FLOPs 降低倍数
+path, info = np.einsum_path('ik,kj,j-&gt;i', A, B, c, optimize='optimal')
+print(info)
+
+# 实际执行（结果与 (A @ (B @ c)) 数值一致）
+y = np.einsum('ik,kj,j-&gt;i', A, B, c, optimize=True)
+print("输出形状:", y.shape, "与 A@(B@c) 最大误差:", np.max(np.abs(y - A @ (B @ c))))</code></pre>
+          </div>
+
+          <p>到此为止，我们已经掌握了用数组、广播和 <code>einsum</code> 表达复杂数值运算的工具。但细心的读者在刚才的练习中可能已经产生了一个疑问：<strong>为什么基础切片 <code>X[:, 1:3]</code>、转置 <code>A.T</code> 乃至把形状为 <code>(64,)</code> 的向量广播成 <code>(1000000, 64)</code>，几乎瞬间完成而且不占额外内存？</strong>要回答这个问题，我们需要掀开 <code>ndarray</code> 的表层，直接观察它的内存模型。</p>
+        </section>
+
+        <!-- Section 2.3 -->
+        <section id="sec-3">
+          <h2>2.3 深入底层：连续内存、步长视图与缓存局部性</h2>
+          <p>如果把 <code>ndarray</code> 想象成计算机内存中的一块刚性二维网格，我们就无法解释为什么转置矩阵和广播向量可以瞬间完成。实际上，无论数组逻辑上是二维矩阵还是五维张量，计算机的物理主存永远是一条<strong>一维线性字节序列</strong>。NumPy 之所以能如此灵活，靠的是一个优雅的解耦设计：<strong>把“原始字节缓冲区”与“解释它的元数据头”彻底分开</strong>。</p>
+
+          <h3 id="sec-3-1">元数据与数据缓冲区解耦：<code>shape</code>、<code>strides</code> 与字节偏移公式</h3>
+          <p>每个 <code>ndarray</code> 对象可以抽象地理解为两大部分：指向连续原始字节块的指针 <code>data</code>，以及一组轻量级的描述信息——<code>dtype</code>（每个元素占多少字节）、<code>shape</code>（每个轴有几个元素）和 <strong><code>strides</code>（步长元组，单位为字节）</strong>。</p>
+          <p><code>strides</code> 的含义非常直白：<code>strides[r]</code> 表示<strong>沿第 <code>r</code> 个轴把索引加 1 时，底层字节指针需要向前跳过多少字节</strong>。如图 2-2 所示，任意多维索引 $(i_0, i_1, \dots, i_{k-1})$ 对应的物理内存字节偏移量，都由一个统一的线性公式给出：</p>
+          $$\text{offset}(i_0, i_1, \dots, i_{k-1}) = \sum_{r=0}^{k-1} i_r \cdot s_r$$
+          <p>其中 $s_r = \text{strides}[r]$。让我们用一个具体的 $3 \times 4$ <code>float64</code>（每个元素 8 字节）矩阵来感受两种最常见的连续排布方式：</p>
+          <ul>
+            <li><strong>C-order（行优先，NumPy 默认）</strong>：同一行的相邻元素在内存中紧密相连。沿列（第 1 轴）走一步只需跳 8 字节；沿行（第 0 轴）走一步需要跳过整整一行共 $4 \times 8 = 32$ 字节。因此 <code>strides = (32, 8)</code>。</li>
+            <li><strong>F-order（列优先，Fortran / MATLAB 默认）</strong>：同一列的相邻元素紧密相连。沿行走一步跳 8 字节，沿列走一步跳过一整列共 $3 \times 8 = 24$ 字节。因此 <code>strides = (8, 24)</code>。</li>
+          </ul>
+          <p>一旦理解了这个公式，先前所有的“零耗时操作”便瞬间变得毫无神秘感：</p>
+          <ul>
+            <li><strong>转置 <code>A.T</code></strong>：不需要搬动缓冲区里哪怕 1 个字节！只需要构造一个新的元数据头，把 <code>shape</code> 反转、<code>strides</code> 同步反转（<code>(32, 8)</code> 变为 <code>(8, 32)</code>），时间复杂度是严格 $\mathcal{O}(1)$。</li>
+            <li><strong>间隔切片 <code>A[:, ::2]</code></strong>：只需把第 1 轴的长度减半，并把对应的步长翻倍为 <code>16</code>，同样是 $\mathcal{O}(1)$ 视图。</li>
+            <li><strong>广播延伸（Broadcast）</strong>：当长度 1 的轴被广播为长度 $M$ 时，NumPy 只需要把该轴的步长设为 <strong><code>stride = 0</code></strong>！无论索引 $i_r$ 从 0 变到 $M-1$，$i_r \cdot 0 = 0$，指针永远读取同一份物理元素——既不耗内存，也不用预拷贝。</li>
+          </ul>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 880 315" width="880" height="315" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ndarray 数据缓冲区与 shape/strides 视图解耦示意图">
+              <defs>
+                <marker id="arr-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+                </marker>
+                <marker id="arr-indigo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4338ca" />
+                </marker>
+                <marker id="arr-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e" />
+                </marker>
+                <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309" />
+                </marker>
+              </defs>
+
+              <text x="440" y="24" text-anchor="middle" font-family="sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">元数据头（View）与物理连续内存（Buffer）的解耦：同一份 48 字节支撑三种逻辑视图</text>
+
+              <!-- Metadata Head 1: Original A -->
+              <rect x="26" y="46" width="246" height="106" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6" />
+              <text x="149" y="68" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#4338ca">视图 1：原数组 A（C-order）</text>
+              <text x="42" y="90" font-family="monospace" font-size="11" fill="#0f172a">shape   = (2, 3)</text>
+              <text x="42" y="108" font-family="monospace" font-size="11" fill="#0f172a">strides = (24, 8)  bytes</text>
+              <text x="42" y="126" font-family="monospace" font-size="10.5" fill="#475569">dtype   = float64 (8 B)</text>
+              <text x="42" y="143" font-family="sans-serif" font-size="10" fill="#4338ca">A[1,2] → 1×24 + 2×8 = 40 B</text>
+
+              <!-- Metadata Head 2: Transpose A.T -->
+              <rect x="317" y="46" width="246" height="106" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6" />
+              <text x="440" y="68" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#0f766e">视图 2：转置 A.T（零拷贝）</text>
+              <text x="333" y="90" font-family="monospace" font-size="11" fill="#0f172a">shape   = (3, 2)</text>
+              <text x="333" y="108" font-family="monospace" font-size="11" fill="#0f172a">strides = (8, 24)  bytes</text>
+              <text x="333" y="126" font-family="monospace" font-size="10.5" fill="#475569">仅交换元组，无数据搬移</text>
+              <text x="333" y="143" font-family="sans-serif" font-size="10" fill="#0f766e">A.T[2,1] → 2×8 + 1×24 = 40 B</text>
+
+              <!-- Metadata Head 3: Broadcast view -->
+              <rect x="608" y="46" width="246" height="106" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" />
+              <text x="731" y="68" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#b45309">视图 3：广播首行至 (4, 3)</text>
+              <text x="624" y="90" font-family="monospace" font-size="11" fill="#0f172a">shape   = (4, 3)</text>
+              <text x="624" y="108" font-family="monospace" font-size="11" font-weight="700" fill="#b91c1c">strides = (0, 8)   bytes</text>
+              <text x="624" y="126" font-family="monospace" font-size="10.5" fill="#475569">flags.writeable = False</text>
+              <text x="624" y="143" font-family="sans-serif" font-size="10" fill="#b45309">B[r,2] → r×0 + 2×8 = 16 B</text>
+
+              <!-- Pointers to shared buffer -->
+              <path d="M 149 152 L 149 208" fill="none" stroke="#4338ca" stroke-width="1.8" marker-end="url(#arr-indigo)" />
+              <text x="157" y="185" font-family="sans-serif" font-size="10" fill="#4338ca">data ptr (+0 B)</text>
+
+              <path d="M 440 152 L 178 210" fill="none" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arr-teal)" />
+              <text x="335" y="191" font-family="sans-serif" font-size="10" fill="#0f766e">共享同一缓冲区</text>
+
+              <path d="M 731 152 L 210 212" fill="none" stroke="#b45309" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arr-amber)" />
+              <text x="580" y="191" font-family="sans-serif" font-size="10" fill="#b45309">行步长归零，反复读取前 3 个元素</text>
+
+              <!-- Shared flat 1D buffer (6 float64 = 48 bytes) -->
+              <rect x="112" y="214" width="660" height="54" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.8" />
+              <!-- 6 cells of 110px each -->
+              <line x1="222" y1="214" x2="222" y2="268" stroke="#94a3b8" stroke-width="1.2" />
+              <line x1="332" y1="214" x2="332" y2="268" stroke="#94a3b8" stroke-width="1.2" />
+              <line x1="442" y1="214" x2="442" y2="268" stroke="#334155" stroke-width="1.6" stroke-dasharray="4 2" />
+              <line x1="552" y1="214" x2="552" y2="268" stroke="#94a3b8" stroke-width="1.2" />
+              <line x1="662" y1="214" x2="662" y2="268" stroke="#94a3b8" stroke-width="1.2" />
+
+              <!-- Cell highlight for first row -->
+              <rect x="113" y="215" width="328" height="52" fill="#dbeafe" fill-opacity="0.45" />
+              <rect x="443" y="215" width="328" height="52" fill="#dcfce7" fill-opacity="0.45" />
+
+              <!-- Cell contents -->
+              <text x="167" y="237" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#0f172a">a₀₀ = 0</text>
+              <text x="167" y="256" text-anchor="middle" font-family="monospace" font-size="9.8" fill="#475569">offset 0 B</text>
+
+              <text x="277" y="237" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#0f172a">a₀₁ = 1</text>
+              <text x="277" y="256" text-anchor="middle" font-family="monospace" font-size="9.8" fill="#475569">offset 8 B</text>
+
+              <text x="387" y="237" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#0f172a">a₀₂ = 2</text>
+              <text x="387" y="256" text-anchor="middle" font-family="monospace" font-size="9.8" fill="#475569">offset 16 B</text>
+
+              <text x="497" y="237" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#0f172a">a₁₀ = 3</text>
+              <text x="497" y="256" text-anchor="middle" font-family="monospace" font-size="9.8" fill="#475569">offset 24 B</text>
+
+              <text x="607" y="237" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#0f172a">a₁₁ = 4</text>
+              <text x="607" y="256" text-anchor="middle" font-family="monospace" font-size="9.8" fill="#475569">offset 32 B</text>
+
+              <text x="717" y="237" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#0f172a">a₁₂ = 5</text>
+              <text x="717" y="256" text-anchor="middle" font-family="monospace" font-size="9.8" fill="#475569">offset 40 B</text>
+
+              <!-- Row brackets -->
+              <text x="277" y="290" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#1d4ed8">第 0 行（连续 24 字节）</text>
+              <text x="607" y="290" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#0f766e">第 1 行（连续 24 字节）</text>
+              <text x="42" y="246" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#334155">物理主存</text>
+            </svg>
+            <figcaption><strong>图 2-2</strong>：<code>ndarray</code> 元数据头与原始内存缓冲区的解耦示意图。原数组 <code>A</code>、转置视图 <code>A.T</code> 以及首行广播视图 <code>np.broadcast_to(A[0], (4, 3))</code> 共享同一块 48 字节的连续缓冲区，差别仅在于各自的 <code>shape</code> 与 <code>strides</code>。注意广播视图被标记为只读，以防止对虚拟重复行写入产生歧义。</figcaption>
+          </figure>
+
+          <h3 id="sec-3-2">View 与 Copy 判定规则与 <code>shares_memory</code> 防御</h3>
+          <p>既然视图和拷贝都呈现为正常的 <code>ndarray</code>，在工程代码里最危险的 bug 莫过于：你以为得到了一个副本并放心做原地修改（如 <code>sub *= 0</code>），结果上游原数组不知不觉也被清零了。下表总结了常见操作究竟返回视图还是拷贝。</p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>操作</th>
+                  <th>返回类型</th>
+                  <th>判据与注意事项</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>基础切片 <code>a[1:5, ::2]</code>、<code>a[::-1]</code></td>
+                  <td><strong>View</strong></td>
+                  <td>恒为视图；<code>a[::-1]</code> 甚至只是把对应步长取负值</td>
+                </tr>
+                <tr>
+                  <td>转置 <code>a.T</code>、<code>np.transpose</code>、<code>np.swapaxes</code></td>
+                  <td><strong>View</strong></td>
+                  <td>仅重排 <code>shape</code> 与 <code>strides</code> 元组（注意转置后通常不再是 C 连续）</td>
+                </tr>
+                <tr>
+                  <td><code>np.broadcast_to(a, shape)</code></td>
+                  <td><strong>View（只读）</strong></td>
+                  <td>新增/延伸轴的 <code>stride=0</code>；若需写入须显式 <code>.copy()</code></td>
+                </tr>
+                <tr>
+                  <td><code>a.reshape(new_shape)</code></td>
+                  <td><strong>视情况而定</strong></td>
+                  <td>仅当新形状可以用现有步长表达时返回 View（如连续数组）；若经过非连续切片或转置导致无法表达，则静默返回 <strong>Copy</strong></td>
+                </tr>
+                <tr>
+                  <td><code>a.ravel()</code> vs <code>a.flatten()</code></td>
+                  <td><strong>View* / Copy</strong></td>
+                  <td><code>ravel()</code> 尽可能返回 View（必要时 Copy）；<code>flatten()</code> <strong>总是</strong>返回独立 Copy</td>
+                </tr>
+                <tr>
+                  <td>布尔掩码、花式索引</td>
+                  <td><strong>Copy</strong></td>
+                  <td>索引结果无法用常步长线性表示，必定分配新内存</td>
+                </tr>
+                <tr>
+                  <td>算术表达式 <code>a + b</code></td>
+                  <td><strong>新数组</strong></td>
+                  <td>除非显式传入 <code>out=target</code> 复写目标缓冲区</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>在调试或编写对内存敏感的底层模块时，切勿凭肉眼猜测，直接使用 <code>np.shares_memory(a, b)</code> 精确检验两个数组是否共享底层物理地址（如果只关心是否“可能重叠”，<code>np.may_share_memory(a, b)</code> 运行更快但可能有假阳性）。此外，如果需要把转置后的数组传给要求 C 连续内存的外部 C/Cython 扩展，可以先检查 <code>a.flags['C_CONTIGUOUS']</code>，必要时调用 <code>np.ascontiguousarray(a)</code>。</p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>python — 验证转置、reshape 与 strides，以及 shares_memory 检测</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">import numpy as np
+
+A = np.arange(6, dtype=np.float64).reshape(2, 3)
+B = A.T
+C = np.broadcast_to(A[0], (4, 3))
+
+print("A  shape/strides:", A.shape, A.strides, "C-contig:", A.flags["C_CONTIGUOUS"])
+print("B  shape/strides:", B.shape, B.strides, "C-contig:", B.flags["C_CONTIGUOUS"])
+print("C  shape/strides:", C.shape, C.strides, "writeable:", C.flags["WRITEABLE"])
+
+# reshape 的两种命运：A 连续 -&gt; View；B（A.T）非 C 连续 -&gt; Copy
+r_view = A.reshape(6)
+r_copy = B.reshape(6)
+print("A.reshape 共享内存:", np.shares_memory(A, r_view))   # True
+print("B.reshape 共享内存:", np.shares_memory(B, r_copy))   # False（发生了隐式拷贝）</code></pre>
+          </div>
+
+          <h3 id="sec-3-3">64B Cache Line、空间局部性与滑动窗口</h3>
+          <p><code>strides</code> 不仅决定了是否发生内存拷贝，还直接决定了算法与 CPU 硬件缓存之间的协作效率。现代 CPU 不会每次只从主存（DRAM）读取一个 8 字节的 <code>float64</code>；由于主存延迟比 L1 缓存高出上百个时钟周期，CPU 每次未命中缓存时都会一次性把相邻的 <strong>64 字节</strong>连续内存搬进缓存，这一最小搬运单位称为<strong>缓存行（Cache Line）</strong>。也就是说，一个缓存行刚好容纳 8 个 <code>float64</code> 或 16 个 <code>float32</code>。</p>
+          <p>当我们对一个 $4096 \times 4096$ 的 C-order 双精度矩阵（约 128 MB，远大于 L3 缓存）求和时（见图 2-3）：</p>
+          <ul>
+            <li><strong>沿行连续访问（<code>axis=1</code> 或内层循环遍历列）</strong>：读取 <code>A[0, 0]</code> 时缓存未命中，CPU 顺带把 <code>A[0, 0..7]</code> 全部加载进缓存行；接下来的 7 次读取全部在 L1 缓存内直接命中，有效带宽利用率接近 <strong>100%（8/8）</strong>，且硬件预取器能够准确提前拉取后续缓存行。</li>
+            <li><strong>沿列跳跃访问（<code>axis=0</code> 或内层循环遍历行）</strong>：读取 <code>A[0, 0]</code> 后，下一步立刻跳到 <code>A[1, 0]</code>——中间隔了 $4096 \times 8 = 32768$ 字节（32 KB）！刚搬进缓存的另外 7 个元素根本没用到就被逐出缓存行，有效利用率跌至 <strong>1/8（12.5%）</strong>，性能往往出现数倍乃至一个数量级的下降。</li>
+          </ul>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 880 265" width="880" height="265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="C-order 与 F-order 在 64B Cache Line 上的命中与缺失对比">
+              <text x="440" y="24" text-anchor="middle" font-family="sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">空间局部性对比：64 字节 Cache Line（可容纳 8 个 float64）在两种遍历方向下的利用率</text>
+
+              <!-- Top Panel: C-order row traversal (HIT) -->
+              <rect x="24" y="42" width="832" height="94" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4" />
+              <text x="40" y="64" font-family="sans-serif" font-size="12" font-weight="700" fill="#0f766e">① 沿连续步长方向遍历（如 C-order 矩阵按行读取，stride = 8 B） — 缓存行命中率 8 / 8（100%）</text>
+
+              <!-- One 64B Cache Line box -->
+              <rect x="40" y="76" width="520" height="44" rx="5" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8" />
+              <line x1="105" y1="76" x2="105" y2="120" stroke="#0f766e" stroke-width="1" />
+              <line x1="170" y1="76" x2="170" y2="120" stroke="#0f766e" stroke-width="1" />
+              <line x1="235" y1="76" x2="235" y2="120" stroke="#0f766e" stroke-width="1" />
+              <line x1="300" y1="76" x2="300" y2="120" stroke="#0f766e" stroke-width="1" />
+              <line x1="365" y1="76" x2="365" y2="120" stroke="#0f766e" stroke-width="1" />
+              <line x1="430" y1="76" x2="430" y2="120" stroke="#0f766e" stroke-width="1" />
+              <line x1="495" y1="76" x2="495" y2="120" stroke="#0f766e" stroke-width="1" />
+
+              <text x="72.5" y="96" text-anchor="middle" font-family="monospace" font-size="10.2" font-weight="700" fill="#0f172a">a[0,0]</text>
+              <text x="72.5" y="112" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#b45309">Miss</text>
+              <text x="137.5" y="96" text-anchor="middle" font-family="monospace" font-size="10.2" font-weight="700" fill="#0f172a">a[0,1]</text>
+              <text x="137.5" y="112" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#0f766e">Hit</text>
+              <text x="202.5" y="96" text-anchor="middle" font-family="monospace" font-size="10.2" font-weight="700" fill="#0f172a">a[0,2]</text>
+              <text x="202.5" y="112" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#0f766e">Hit</text>
+              <text x="267.5" y="96" text-anchor="middle" font-family="monospace" font-size="10.2" font-weight="700" fill="#0f172a">a[0,3]</text>
+              <text x="267.5" y="112" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#0f766e">Hit</text>
+              <text x="332.5" y="96" text-anchor="middle" font-family="monospace" font-size="10.2" font-weight="700" fill="#0f172a">a[0,4]</text>
+              <text x="332.5" y="112" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#0f766e">Hit</text>
+              <text x="397.5" y="96" text-anchor="middle" font-family="monospace" font-size="10.2" font-weight="700" fill="#0f172a">a[0,5]</text>
+              <text x="397.5" y="112" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#0f766e">Hit</text>
+              <text x="462.5" y="96" text-anchor="middle" font-family="monospace" font-size="10.2" font-weight="700" fill="#0f172a">a[0,6]</text>
+              <text x="462.5" y="112" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#0f766e">Hit</text>
+              <text x="527.5" y="96" text-anchor="middle" font-family="monospace" font-size="10.2" font-weight="700" fill="#0f172a">a[0,7]</text>
+              <text x="527.5" y="112" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#0f766e">Hit</text>
+
+              <!-- Summary badge -->
+              <rect x="582" y="78" width="256" height="40" rx="6" fill="#ffffff" stroke="#99f6e4" stroke-width="1.2" />
+              <text x="710" y="95" text-anchor="middle" font-family="sans-serif" font-size="10.8" font-weight="700" fill="#0f766e">仅需 1 次 DRAM 加载</text>
+              <text x="710" y="111" text-anchor="middle" font-family="sans-serif" font-size="9.8" fill="#334155">硬件预取连续命中，吞吐率跑满总线</text>
+
+              <!-- Bottom Panel: Strided column traversal (MISS) -->
+              <rect x="24" y="150" width="832" height="102" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.4" />
+              <text x="40" y="172" font-family="sans-serif" font-size="12" font-weight="700" fill="#b91c1c">② 跨大步长方向遍历（如 C-order 矩阵按列读取，stride = N × 8 B） — 缓存行利用率仅 1 / 8（12.5%）</text>
+
+              <!-- Cache Line A -->
+              <rect x="40" y="186" width="240" height="42" rx="5" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5" />
+              <rect x="40" y="186" width="54" height="42" rx="4" fill="#fca5a5" stroke="#b91c1c" stroke-width="1.2" />
+              <text x="67" y="204" text-anchor="middle" font-family="monospace" font-size="9.8" font-weight="700" fill="#0f172a">a[0,0]</text>
+              <text x="67" y="220" text-anchor="middle" font-family="sans-serif" font-size="9.2" font-weight="700" fill="#b91c1c">Miss</text>
+              <text x="187" y="211" text-anchor="middle" font-family="sans-serif" font-size="9.8" fill="#64748b">其余 7 个元素被丢弃</text>
+
+              <!-- Gap arrow -->
+              <text x="303" y="203" text-anchor="middle" font-family="sans-serif" font-size="9.2" fill="#b91c1c">跳跃</text>
+              <text x="303" y="216" text-anchor="middle" font-family="monospace" font-size="9" fill="#b91c1c">32KB</text>
+
+              <!-- Cache Line B -->
+              <rect x="326" y="186" width="240" height="42" rx="5" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5" />
+              <rect x="326" y="186" width="54" height="42" rx="4" fill="#fca5a5" stroke="#b91c1c" stroke-width="1.2" />
+              <text x="353" y="204" text-anchor="middle" font-family="monospace" font-size="9.8" font-weight="700" fill="#0f172a">a[1,0]</text>
+              <text x="353" y="220" text-anchor="middle" font-family="sans-serif" font-size="9.2" font-weight="700" fill="#b91c1c">Miss</text>
+              <text x="473" y="211" text-anchor="middle" font-family="sans-serif" font-size="9.8" fill="#64748b">其余 7 个元素被丢弃</text>
+
+              <!-- Summary badge -->
+              <rect x="582" y="187" width="256" height="40" rx="6" fill="#ffffff" stroke="#fecaca" stroke-width="1.2" />
+              <text x="710" y="204" text-anchor="middle" font-family="sans-serif" font-size="10.8" font-weight="700" fill="#b91c1c">需 8 次 DRAM 加载（浪费 87.5%）</text>
+              <text x="710" y="220" text-anchor="middle" font-family="sans-serif" font-size="9.8" fill="#334155">F-order 矩阵则恰好相反（按列连续）</text>
+
+              <text x="440" y="244" text-anchor="middle" font-family="sans-serif" font-size="9.8" fill="#475569">注：NumPy 底层归约在部分情况下会自动优化循环顺序以缓解该效应，但手写切片遍历或外部扩展中该规律始终决定性能上限。</text>
+            </svg>
+            <figcaption><strong>图 2-3</strong>：64 字节 CPU Cache Line 在连续步长（C-order 按行遍历，或 F-order 按列遍历）与跨大步长跳跃遍历下的带宽利用率对比。图中以每行 4096 个 <code>float64</code>（行步长 32 KB）为例。</figcaption>
+          </figure>
+
+          <p>最后，步长视图还催生了一个非常实用的零拷贝技巧：<strong>时间序列与图像卷积中的滑动窗口</strong>。过去人们往往写循环切出 <code>x[i:i+w]</code> 再拼装成二维矩阵，这会把内存占用放大 $w$ 倍。借助步长视图，我们可以让窗口的“行步长”和“列步长”同时等于原数组步长（<code>(s, s)</code>），从而在 $\mathcal{O}(1)$ 内存下得到形状为 <code>(N - w + 1, w)</code> 的重叠窗口矩阵。</p>
+          <p>在工程上，请<strong>始终优先使用高层安全 API <code>np.lib.stride_tricks.sliding_window_view</code></strong>，而避免直接调用底层的 <code>as_strided</code>。原因在于 <code>as_strided</code> <strong>完全不做越界检查</strong>——只要步长或形状算错哪怕一个元素，它就会安静地读出进程里相邻的任意垃圾内存甚至触发段错误（Segmentation Fault）；而 <code>sliding_window_view</code> 会严格校验窗口维度并返回只读视图，从根本上杜绝越界读写与重叠窗口的静默竞争。</p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>python — 使用安全的 sliding_window_view 计算零拷贝移动平均</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">import numpy as np
+from numpy.lib.stride_tricks import sliding_window_view
+
+series = np.arange(1, 9, dtype=np.float64)   # [1, 2, 3, 4, 5, 6, 7, 8]
+windows = sliding_window_view(series, window_shape=3)
+
+print("窗口形状:", windows.shape)            # (6, 3)
+print("窗口步长:", windows.strides)          # (8, 8) —— 两个轴步长相同！
+print("共享内存:", np.shares_memory(series, windows))  # True
+print("可否写入:", windows.flags["WRITEABLE"])         # False（只读保护）
+print("3 日移动均值:", windows.mean(axis=1)) # [2., 3., 4., 5., 6., 7.]</code></pre>
+          </div>
+
+          <p>理解了连续缓冲区、<code>strides</code> 视图与缓存局部性之后，我们终于明白如何让数值计算在硬件上“跑得飞快”。但速度只解决了一半问题：计算机用有限比特近似实数，一旦输入跨越多个数量级或矩阵接近奇异，再快的算法也可能给出毫无意义的 <code>nan</code>、<code>inf</code> 甚至负数方差。接下来一节，我们将集中攻克有限精度下的数值稳定性。</p>
+        </section>
+
+        <!-- Section 2.4 -->
+        <section id="sec-4">
+          <h2>2.4 有限精度下的数值稳定实战</h2>
+          <p>在实数域 $\mathbb{R}$ 上成立的许多代数恒等式，搬到计算机上时常会悄悄失效。原因在于 IEEE 754 浮点数只用有限的比特数表示实数：符号位、指数位决定<strong>动态范围</strong>（能表示多大或多小的数），尾数位决定<strong>有效精度</strong>（相邻两个浮点数之间的相对间距，即机器精度 $\varepsilon_{\text{mach}}$）。关于机器精度、舍入误差累积与矩阵条件数 $\kappa(A)$ 的一般扰动界推导，可参阅 <a href="00-math-foundations.html#sec-3">第 0 章 · 数值分析与条件数</a>；本节不再重复底层证明，而是把焦点放在它们在 NumPy 工程代码中最常引发故障的场景与标准修复模式上。</p>
+
+          <h3 id="sec-4-1">浮点格式取舍与“大数吃小数”实测</h3>
+          <p>现代数据科学与深度学习常在 <code>float64</code>、<code>float32</code>、<code>float16</code> 和 <code>bfloat16</code> 之间权衡速度、显存与精度（注：NumPy 原生支持前三种格式，<code>bfloat16</code> 通常在 PyTorch/JAX 或 <code>ml_dtypes</code> 中使用）。下表总结了它们的工程取舍：</p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>格式</th>
+                  <th>比特划分（符/指/尾）</th>
+                  <th>机器精度 $\varepsilon_{\text{mach}}$</th>
+                  <th>约有效十进制位</th>
+                  <th>最大正有限数</th>
+                  <th>典型工程场景</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>float64</code> (FP64)</td>
+                  <td>1 / 11 / 52</td>
+                  <td>$2^{-52} \approx 2.22 \times 10^{-16}$</td>
+                  <td>15～17 位</td>
+                  <td>$1.8 \times 10^{308}$</td>
+                  <td>科学计算、矩阵分解、NumPy 默认类型</td>
+                </tr>
+                <tr>
+                  <td><code>float32</code> (FP32)</td>
+                  <td>1 / 8 / 23</td>
+                  <td>$2^{-23} \approx 1.19 \times 10^{-7}$</td>
+                  <td>6～7 位</td>
+                  <td>$3.4 \times 10^{38}$</td>
+                  <td>常规深度学习训练、图像处理与 GPU 基准</td>
+                </tr>
+                <tr>
+                  <td><code>float16</code> (FP16)</td>
+                  <td>1 / 5 / 10</td>
+                  <td>$2^{-10} \approx 9.77 \times 10^{-4}$</td>
+                  <td>3～4 位</td>
+                  <td>$65504$</td>
+                  <td>混合精度加速，极易溢出，需配合 Loss Scaling</td>
+                </tr>
+                <tr>
+                  <td><code>bfloat16</code> (BF16)</td>
+                  <td>1 / 8 / 7</td>
+                  <td>$2^{-7} \approx 7.81 \times 10^{-3}$</td>
+                  <td>2～3 位</td>
+                  <td>$3.4 \times 10^{38}$</td>
+                  <td>大模型训练主流（保 FP32 动态范围，牺牲尾数）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>有限尾数会带来两类最直接的数值现象：一是<strong>大数吃小数（Absorption）</strong>，即当 $|a| \gg |b|$ 时，对齐阶码后 $b$ 的有效位完全落在 $a$ 的最低位之外，导致 $a + b$ 在浮点意义下等于 $a$；二是<strong>灾难性抵消（Catastrophic Cancellation）</strong>，即两个非常接近的近似数相减时，高位有效数字互相抵消，剩下的结果几乎全是此前积累的舍入噪声。</p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>python — 实测大数吃小数与浮点相等性比较的正确写法</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">import numpy as np
+
+# 1) float32 大数吃小数：1e8 附近相邻浮点间距约为 8.0，加 1.0 完全丢失！
+big = np.float32(1e8)
+print("FP32: 1e8 + 1.0 == 1e8 ?", (big + np.float32(1.0)) == big)  # True
+print("FP32 1e8 附近 ulp 间距 :", np.spacing(big))                  # 8.0
+
+# 2) float64 也只是把阈值推迟得更远
+print("0.1 + 0.2 == 0.3 ?", (0.1 + 0.2) == 0.3)                    # False
+print("np.isclose 比较  :", np.isclose(0.1 + 0.2, 0.3))            # True
+print("np.finfo 查精度  :", np.finfo(np.float32).eps)              # 1.1920929e-07
+
+# 3) 警惕接近 0 时的 rtol 陷阱：当目标值为 0 时，需同时指定合理的 atol
+print("isclose(1e-12, 0) 默认:", np.isclose(1e-12, 0.0))           # False (默认 atol=1e-8 仍需注意尺度)
+print("isclose(1e-12, 0, atol=1e-9):", np.isclose(1e-12, 0.0, atol=1e-9))  # True</code></pre>
+          </div>
+
+          <h3 id="sec-4-2">三大经典数值稳定模式</h3>
+          <p>在工程代码中，遇到指数运算、方差估计或线性求解时，下面三个模式几乎是必修的基本功。</p>
+
+          <h4>模式一：Log-Sum-Exp 技巧与安全 Softmax</h4>
+          <p>分类模型经常把 logits 向量 $x \in \mathbb{R}^K$ 转化为概率分布 $\operatorname{softmax}(x)_i = e^{x_i} / \sum_j e^{x_j}$。然而在 <code>float64</code> 下，只要某一个元素 $x_i \gt 709.78$，<code>np.exp(x_i)</code> 就会上溢为 <code>inf</code>，继而算出 <code>inf / inf = nan</code>；反之若所有 $x_i \lt -745$，分子分母全下溢为 <code>0.0</code>，同样算出 <code>0 / 0 = nan</code>。</p>
+          <p>修复方法利用了 Softmax 的<strong>平移不变性</strong>：令 $m = \max_j x_j$，在分子分母同时乘以 $e^{-m}$：</p>
+          $$\operatorname{softmax}(x)_i = \frac{e^{x_i - m}}{\sum_{j=1}^K e^{x_j - m}}, \qquad \log \sum_{j=1}^K e^{x_j} = m + \log \sum_{j=1}^K e^{x_j - m}$$
+          <p>平移后，所有指数项都满足 $x_j - m \le 0$，因此 $e^{x_j - m} \in (0, 1]$——<strong>彻底杜绝上溢</strong>；并且至少有一项（取到最大值 $m$ 的那一项）恰好等于 $e^0 = 1$，保证分母 $\ge 1$——<strong>彻底杜绝除以零和整体下溢</strong>。在批处理数组上，只需沿最后一维执行 <code>m = np.max(x, axis=-1, keepdims=True)</code> 即可。</p>
+
+          <h4>模式二：Welford 单遍在线方差算法（对比朴素公式算出负数）</h4>
+          <p>概率教科书上常写出方差的展开恒等式 $\operatorname{Var}(X) = \mathbb{E}[X^2] - (\mathbb{E}[X])^2$。如果照搬它写单遍流式统计，一旦数据的均值很大而波动相对很小（例如时间戳 <code>1.7e9</code> 附近抖动几秒，或者 <code>1e8 + [1, 2, 3]</code>），$\frac{1}{n}\sum x_i^2$ 与 $(\frac{1}{n}\sum x_i)^2$ 都会落在 $10^{16}$ 量级，两者相减时发生剧烈的灾难性抵消——<strong>结果甚至可能变成负数</strong>！</p>
+          <p><strong>Welford 算法</strong>通过在单遍扫描中维护增量均值 $\mu_n$ 与中心化离差平方和 $M_{2,n}$，始终只在“小差值”量级上做乘加，从根本上消除了抵消误差：</p>
+          $$\delta = x_n - \mu_{n-1}, \qquad \mu_n = \mu_{n-1} + \frac{\delta}{n}, \qquad \delta_2 = x_n - \mu_n, \qquad M_{2,n} = M_{2,n-1} + \delta \cdot \delta_2$$
+          <p>扫描结束后，总体方差为 $M_{2,n} / n$，样本无偏方差（Bessel 校正，对应 NumPy <code>ddof=1</code>）为 $M_{2,n} / (n - 1)$。对于已经全部装入内存的数组，<code>np.var</code> 内部采用先求均值再计算离差平方和的<strong>两遍法</strong>，同样非常稳定。</p>
+
+          <h4>模式三：用 <code>solve</code> / QR / SVD / Cholesky 替代显式 <code>np.linalg.inv</code></h4>
+          <p>求解线性方程组 $Ax = b$ 或最小二乘问题 $\min_\beta \|X\beta - y\|_2^2$ 时，很多初学者习惯照抄教科书闭式解，直接写 <code>np.linalg.inv(A) @ b</code> 或 <code>np.linalg.inv(X.T @ X) @ X.T @ y</code>。这在数值分析上是大忌（条件数扰动界与分解性质详见 <a href="00-math-foundations.html#sec-3">第 0 章 · 数值分析</a> 与 <a href="00-math-foundations.html#sec-2">第 0 章 · 线性代数与 SVD</a>）：</p>
+          <ul>
+            <li>显式求逆 <code>inv(A) @ b</code> 的浮点运算量约为直接解方程 <code>solve(A, b)</code> 的 3 倍，且额外引入一层矩阵乘法的舍入误差；</li>
+            <li>对于最小二乘，显式构造正规方程矩阵 $X^\top X$ 会把条件数<strong>平方</strong>：$\kappa(X^\top X) = \kappa(X)^2$！如果设计矩阵 $X$ 的条件数已经是 $10^8$，双精度下 $X^\top X$ 的条件数飙升至 $10^{16}$，直接吃光所有 16 位有效数字。</li>
+          </ul>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>问题结构</th>
+                  <th>推荐 NumPy / SciPy 调用</th>
+                  <th>底层分解与优势</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>方阵、可逆一般线性系统 $Ax=b$</td>
+                  <td><code>np.linalg.solve(A, b)</code></td>
+                  <td>部分主元 LU 分解，比 <code>inv(A) @ b</code> 更快且误差更小</td>
+                </tr>
+                <tr>
+                  <td>对称正定系统（如带岭正则协方差）</td>
+                  <td><code>np.linalg.cholesky(A)</code>（或 <code>scipy.linalg.cho_solve</code>）</td>
+                  <td>$A = LL^\top$，计算量约为 LU 一半，且能检测正定性</td>
+                </tr>
+                <tr>
+                  <td>超定最小二乘 $\min \|X\beta - y\|_2$</td>
+                  <td><code>np.linalg.lstsq(X, y, rcond=None)</code> / <code>np.linalg.qr(X)</code></td>
+                  <td>基于 Householder QR 或 SVD，不平方条件数 $\kappa(X)$</td>
+                </tr>
+                <tr>
+                  <td>秩亏、共线性严重或需伪逆</td>
+                  <td><code>np.linalg.svd(X, full_matrices=False)</code></td>
+                  <td>截断微小奇异值，最稳定但耗时最高</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>python — 三大稳定模式实测：Log-Sum-Exp、Welford 方差与 solve/lstsq</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">import numpy as np
+
+# 1) Log-Sum-Exp 安全 Softmax
+def safe_softmax(x: np.ndarray, axis: int = -1) -&gt; np.ndarray:
+    m = np.max(x, axis=axis, keepdims=True)
+    shifted = np.exp(x - m)
+    return shifted / np.sum(shifted, axis=axis, keepdims=True)
+
+extreme_logits = np.array([1000.0, 1001.0, 1002.0])
+print("朴素 softmax:", np.exp(extreme_logits) / np.sum(np.exp(extreme_logits)))  # [nan nan nan]
+print("安全 softmax:", safe_softmax(extreme_logits))  # [0.09003057 0.24472847 0.66524096]
+
+# 2) Welford 单遍方差 vs 朴素公式算出负数
+data = 1e8 + np.array([1.0, 2.0, 3.0], dtype=np.float64)
+naive_var = np.mean(data ** 2) - np.mean(data) ** 2
+
+def welford_variance(arr: np.ndarray, ddof: int = 0) -&gt; float:
+    mean = 0.0
+    m2 = 0.0
+    for n, x in enumerate(arr, start=1):
+        delta = x - mean
+        mean += delta / n
+        m2 += delta * (x - mean)
+    return m2 / (len(arr) - ddof)
+
+print("朴素方差 (错):", naive_var)                # 可能出现 -2.0 或 0.0 ！
+print("Welford 方差 :", welford_variance(data))   # 精确等于 0.6666666666666666
+print("np.var 两遍法:", np.var(data))             # 0.6666666666666666
+
+# 3) 条件数验证：lstsq vs 显式正规方程 inv(X.T @ X)
+eps = 1e-8
+X = np.array([[1.0, 1.0], [eps, 0.0], [0.0, eps]])
+y = np.array([2.0, eps, eps])
+beta_true = np.array([1.0, 1.0])
+beta_lstsq, *_ = np.linalg.lstsq(X, y, rcond=None)
+beta_normal = np.linalg.inv(X.T @ X) @ (X.T @ y)  # X.T @ X 损失几乎全部精度！
+print("lstsq  误差:", np.linalg.norm(beta_lstsq - beta_true))
+print("正规方程误差:", np.linalg.norm(beta_normal - beta_true))</code></pre>
+          </div>
+
+          <h3 id="sec-4-3">可复现的现代随机数生成器：<code>default_rng</code></h3>
+          <p>数值模拟、蒙特卡洛估计和模型交叉验证都依赖伪随机数。在旧版 NumPy 代码中，最常见的是全局调用 <code>np.random.seed(42)</code>，再调用 <code>np.random.randn(...)</code>。这种全局状态设计有两个显著隐患：第一，它修改的是整个进程共享的单一随机流，任何第三方库只要内部碰巧也调用了 <code>np.random</code>，就会打乱你的实验复现性；第二，旧接口默认的 MT19937（梅森旋转）在并行切分多个独立子流时容易产生统计相关性。</p>
+          <p>自 NumPy 1.17 起，官方强烈推荐使用隔离的生成器对象 <strong><code>np.random.default_rng(seed)</code></strong>（默认后端为统计质量更优、速度更快的 <strong>PCG64</strong>）。每个模块或线程持有独立的 <code>rng</code> 实例，互不干扰；需要多进程并行模拟时，则用 <code>SeedSequence.spawn(k)</code> 派生出彼此统计独立的子种子。</p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>python — 使用 default_rng 与 SeedSequence 派生独立并行随机流</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">import numpy as np
+
+# 单流可复现：状态严格封装在 rng 对象内
+rng = np.random.default_rng(2026)
+samples = rng.standard_normal((1000, 3))
+perm = rng.permutation(10)
+
+# 多进程/多线程安全派生 4 个相互独立的子生成器
+ss = np.random.SeedSequence(2026)
+child_rngs = [np.random.default_rng(s) for s in ss.spawn(4)]
+means = [r.normal(size=10_000).mean() for r in child_rngs]
+print("4 条独立子流样本均值:", np.round(means, 4))</code></pre>
+          </div>
+
+          <p>至此，我们已经齐备了构建高质量数值代码的四大支柱：同质数组思维、跨维度向量化表达、步长内存与缓存局部性意识，以及有限精度下的数值稳定性。在最后一节中，我们将把它们组合起来，完整实现三个经典算法，并用 8 道思考题检验核心理解。</p>
+        </section>
+
+        <!-- Section 2.5 -->
+        <section id="sec-5">
+          <h2>2.5 纯数组语言实现经典算法与思考题</h2>
+          <p>下面三个实战案例不依赖任何高层机器学习框架，仅用纯 NumPy 编写。阅读时请特别关注每一行代码是如何同时兼顾<strong>无显式样本循环</strong>、<strong>内存占用控制</strong>与<strong>数值边界防护</strong>的。</p>
+
+          <h3 id="sec-5-1">实战一：无循环成对欧氏距离矩阵与负零截断修复</h3>
+          <p>给定两组向量集合 $X \in \mathbb{R}^{N \times d}$ 和 $Y \in \mathbb{R}^{M \times d}$，我们希望计算成对欧氏距离矩阵 $D \in \mathbb{R}^{N \times M}$，其中 $D_{ij} = \|x_i - y_j\|_2$。如果直接用广播差值 <code>X[:, None, :] - Y[None, :, :]</code>，虽然写法直观，但会构造一个形状为 <code>(N, M, d)</code> 的巨型三维中间张量；当 $N = M = 5000, d = 128$ 时，仅这个中间张量就需要约 25.6 GB 内存！</p>
+          <p>利用二次展开恒等式 $\|x_i - y_j\|_2^2 = \|x_i\|_2^2 + \|y_j\|_2^2 - 2 x_i^\top y_j$，我们可以把核心计算转化为一次高度优化的 BLAS 矩阵乘法 <code>X @ Y.T</code>，将中间内存降至 $\mathcal{O}(NM)$（仅约 200 MB）。但需要注意一个数值细节：当 $x_i = y_j$ 时，浮点舍入误差可能使展开式给出 $-1.11 \times 10^{-15}$ 这样的微小负数，直接调用 <code>np.sqrt</code> 会产生 <code>nan</code>！因此必须先用 <code>np.maximum(sq_dist, 0.0)</code> 做非负截断。</p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>python — 实战一：内存友好的成对欧氏距离矩阵（含负零截断）</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">import numpy as np
+
+def pairwise_euclidean_distances(X: np.ndarray, Y: np.ndarray) -&gt; np.ndarray:
+    """
+    计算 X (N, d) 与 Y (M, d) 之间的成对欧氏距离矩阵 (N, M)。
+    仅消耗 O(N * M) 中间内存，并防御浮点抵消引起的微小负数。
+    """
+    X = np.asarray(X, dtype=np.float64)
+    Y = np.asarray(Y, dtype=np.float64)
+    x_norm2 = np.sum(X * X, axis=1, keepdims=True)   # (N, 1)
+    y_norm2 = np.sum(Y * Y, axis=1, keepdims=True).T # (1, M)
+    sq_dist = x_norm2 + y_norm2 - 2.0 * (X @ Y.T)    # (N, M)
+    # 关键防御：截断浮点误差产生的微小负数（例如 -1e-15），避免 sqrt 得到 nan
+    np.maximum(sq_dist, 0.0, out=sq_dist)
+    return np.sqrt(sq_dist, out=sq_dist)
+
+# 自检：对角线距离应严格为 0 且不含任何 nan
+rng = np.random.default_rng(7)
+P = rng.standard_normal((500, 64))
+D = pairwise_euclidean_distances(P, P)
+print("是否含 NaN:", np.isnan(D).any(), "对角线最大值:", np.max(np.diag(D)))</code></pre>
+          </div>
+
+          <p>补充说明：当两组向量非常接近且本身模长很大（如 $10^7$ 量级）时，二次展开式本身也会遭遇大数抵消；在这种极端尺度下，更稳妥的做法是先整体减去全局均值 <code>center = np.mean(X, axis=0)</code> 做平移不变中心化，或按行分块使用差值法计算。</p>
+
+          <h3 id="sec-5-2">实战二：向量化 K-Means 聚类（含空簇安全处理）</h3>
+          <p>K-Means 的每轮迭代只包含两步：<strong>E 步（分配簇标签）</strong>将每个样本划归距其最近的质心；<strong>M 步（更新质心）</strong>用每个簇内样本的均值作为新质心。如果某轮迭代中某个质心不幸没有分配到任何样本（空簇），直接用 <code>sum / count</code> 会遭遇 <code>0 / 0 = nan</code>，并迅速污染后续所有距离计算。</p>
+          <p>下面的实现复用实战一的距离函数完成无循环分配，用 <code>np.add.at</code> 与 <code>np.bincount</code> 安全完成分组求和（避开 2.2.2 节的重复索引覆盖陷阱），并在检测到空簇时，把该簇重新放置到“当前距所属质心最远”的样本点上。</p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>python — 实战二：向量化 K-Means（无缓冲 add.at 聚合 + 空簇重初始化）</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">import numpy as np
+
+def kmeans_numpy(
+    X: np.ndarray,
+    k: int,
+    max_iter: int = 100,
+    tol: float = 1e-6,
+    seed: int = 42,
+) -&gt; tuple[np.ndarray, np.ndarray, float]:
+    """返回 (质心 centroids, 样本簇标签 labels, 簇内平方和 inertia)。"""
+    X = np.asarray(X, dtype=np.float64)
+    n, d = X.shape
+    rng = np.random.default_rng(seed)
+    centroids = X[rng.choice(n, size=k, replace=False)].copy()
+
+    labels = np.zeros(n, dtype=np.int64)
+    for _ in range(max_iter):
+        # 1) 计算 (n, k) 平方距离矩阵（直接复用展开式并截断负零）
+        x2 = np.sum(X * X, axis=1, keepdims=True)
+        c2 = np.sum(centroids * centroids, axis=1, keepdims=True).T
+        sq_dist = np.maximum(x2 + c2 - 2.0 * (X @ centroids.T), 0.0)
+
+        # 2) E 步：每个样本分配给最近质心
+        labels = np.argmin(sq_dist, axis=1)
+        min_sq_dist = sq_dist[np.arange(n), labels]
+
+        # 3) M 步：用无缓冲 add.at 按簇累加坐标，bincount 统计样本数
+        counts = np.bincount(labels, minlength=k)
+        new_centroids = np.zeros((k, d), dtype=np.float64)
+        np.add.at(new_centroids, labels, X)
+
+        non_empty = counts &gt; 0
+        new_centroids[non_empty] /= counts[non_empty, None]
+
+        # 4) 空簇防御：将空质心重置为当前误差最大的样本点
+        empty_ids = np.flatnonzero(~non_empty)
+        if empty_ids.size &gt; 0:
+            farthest_order = np.argsort(min_sq_dist)[::-1]
+            for cid, sample_idx in zip(empty_ids, farthest_order):
+                new_centroids[cid] = X[sample_idx]
+
+        # 5) 收敛判据：质心总移动距离小于阈值
+        shift = np.linalg.norm(new_centroids - centroids)
+        centroids = new_centroids
+        if shift &lt;= tol:
+            break
+
+    # 最终 SSE (inertia)
+    final_sq = np.sum((X - centroids[labels]) ** 2, axis=1)
+    return centroids, labels, float(np.sum(final_sq))
+
+# 端到端验证：3 个高斯簇
+rng = np.random.default_rng(0)
+centers_true = np.array([[0.0, 0.0], [6.0, 0.0], [3.0, 5.0]])
+X_demo = np.vstack([c + 0.6 * rng.standard_normal((150, 2)) for c in centers_true])
+centroids, labels, inertia = kmeans_numpy(X_demo, k=3, seed=7)
+print("收敛质心:\n", np.round(centroids, 3), "\ninertia:", round(inertia, 2))</code></pre>
+          </div>
+
+          <h3 id="sec-5-3">实战三：基于 $\mathcal{O}(N)$ <code>argpartition</code> 的 Top-K 与 Safe Softmax 交叉熵</h3>
+          <p>在推荐召回、词表采样和评估指标（如 Recall@K）中，常常只需要从长度 $N = 10^6$ 的打分数组里找出最大的 $K = 20$ 个元素及其下标。如果直接写 <code>np.argsort(scores)[::-1][:K]</code>，我们为其实并不关心的其余 $N - K$ 个元素的相对顺序付出了 $\mathcal{O}(N \log N)$ 的完整排序代价。</p>
+          <p>NumPy 的 <code>np.argpartition</code> 基于 Introselect 选择算法，能在<strong>期望 $\mathcal{O}(N)$ 时间</strong>内把第 $K$ 大元素放到正确分界位置，同时保证分界右侧全是前 $K$ 大元素（只是这 $K$ 个元素内部尚未排序）。随后只需对这区区 $K$ 个下标做一次 $\mathcal{O}(K \log K)$ 的局部排序，总复杂度即降为 $\mathcal{O}(N + K \log K)$。下面同时给出批处理数值稳定的 Softmax 交叉熵损失函数，它直接融合了 2.4 节的 Log-Sum-Exp 恒等式：</p>
+          $$\mathcal{L} = -\frac{1}{B} \sum_{b=1}^{B} \log \operatorname{softmax}(z_b)_{y_b} = \frac{1}{B} \sum_{b=1}^{B} \left[ \left( m_b + \log \sum_{c=1}^{C} e^{z_{b,c} - m_b} \right) - z_{b, y_b} \right]$$
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>python — 实战三：O(N + K log K) Top-K 选择与稳定批处理交叉熵</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">import numpy as np
+
+def topk_indices_sorted(scores: np.ndarray, k: int) -&gt; np.ndarray:
+    """
+    从一维打分数组 scores 中返回前 k 大元素的下标，按分值严格降序排列。
+    复杂度：O(N + k log k)，优于完整 argsort 的 O(N log N)。
+    """
+    if k &lt;= 0:
+        return np.empty(0, dtype=np.int64)
+    n = scores.shape[0]
+    if k &gt;= n:
+        return np.argsort(scores)[::-1]
+
+    # argpartition(-scores, k - 1) 保证前 k 个位置是全局最大的 k 个（内部无序）
+    cand = np.argpartition(scores, n - k)[-k:]
+    # 仅对 k 个候选下标做局部降序排列
+    order = np.argsort(scores[cand])[::-1]
+    return cand[order]
+
+def softmax_cross_entropy(logits: np.ndarray, targets: np.ndarray) -&gt; float:
+    """
+    计算批处理 (B, C) logits 与整型类别标签 targets (B,) 的平均交叉熵损失。
+    内部使用 Log-Sum-Exp 消除 exp 上溢与 log(0) 下溢。
+    """
+    logits = np.asarray(logits, dtype=np.float64)
+    targets = np.asarray(targets, dtype=np.int64)
+    batch_size = logits.shape[0]
+
+    row_max = np.max(logits, axis=1, keepdims=True)
+    log_sum_exp = row_max.squeeze(axis=1) + np.log(
+        np.sum(np.exp(logits - row_max), axis=1)
+    )
+    target_logits = logits[np.arange(batch_size), targets]
+    return float(np.mean(log_sum_exp - target_logits))
+
+# 验证
+rng = np.random.default_rng(123)
+scores = rng.standard_normal(200_000)
+top5 = topk_indices_sorted(scores, k=5)
+print("Top-5 下标:", top5, "对应分值:", np.round(scores[top5], 4))
+assert np.array_equal(top5, np.argsort(scores)[::-1][:5])
+
+# 即使 logits 含有 +1000 / -1000 极值，交叉熵依然精确有限
+extreme = np.array([[1000.0, 1001.0, 999.0], [-1000.0, -999.0, -1001.0]])
+labels = np.array([1, 1])
+print("稳定交叉熵损失:", round(softmax_cross_entropy(extreme, labels), 6))</code></pre>
+          </div>
+
+          <h3 id="sec-5-4">思考题（Q1～Q8）</h3>
+          <p>请先尝试独立作答，再点击展开核对参考解析。</p>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q1</span> 既然 Python 循环与 NumPy 底层做的都是浮点加法和乘法，为什么即使不考虑多线程，NumPy 仍然能快一至两个数量级？</summary>
+            <div class="qa-body">
+              <p>核心原因有三点：（1）<strong>内存紧凑与缓存友好</strong>：<code>list</code> 存放指向堆上 <code>PyObject</code> 对象的指针，每次读元素都要解引用且地址分散；<code>ndarray</code> 存放同质连续原始字节，硬件预取器与缓存行利用率极高。（2）<strong>类型检查外移</strong>：Python 循环在每次迭代都要动态检查操作数类型、查找方法并装箱结果对象；<code>ndarray</code> 在进入 C 循环前仅做一次 <code>dtype</code> 检查。（3）<strong>消除解释器派发并启用 SIMD</strong>：底层循环无字节码调度开销，编译器可直接生成 AVX2/AVX-512 或 NEON 向量指令，单周期并行处理多个浮点数。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q2</span> 对一个形状为 <code>(d, d)</code> 的方阵 <code>X</code> 执行 <code>X - X.mean(axis=1)</code> 为什么不会报错，却会悄悄算出错误结果？</summary>
+            <div class="qa-body">
+              <p><code>X.mean(axis=1)</code> 消掉了第 1 轴，得到形状为 <code>(d,)</code> 的一维向量。按广播三规则（右对齐、左侧补 1），它被对齐为 <code>(1, d)</code> 而非 <code>(d, 1)</code>。非方阵时末维不等会立刻抛出 <code>ValueError</code>，但方阵的两个维度恰好都等于 <code>d</code>，因此 NumPy 静默地从第 <code>j</code> <strong>列</strong>中减去了第 <code>j</code> <strong>行</strong>的均值。修复方法是始终显式传入 <code>keepdims=True</code>，即 <code>X - X.mean(axis=1, keepdims=True)</code>。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q3</span> 为什么执行 <code>a = np.zeros(3); a[[0, 0, 1]] += 1</code> 得到 <code>[1., 1., 0.]</code> 而不是 <code>[2., 1., 0.]</code>？请给出两种修复方案。</summary>
+            <div class="qa-body">
+              <p>花式索引 <code>a[[0, 0, 1]]</code> 返回的是独立拷贝而非视图。<code>+=</code> 语法糖会先读出临时拷贝 <code>[0, 0, 0]</code>，在拷贝上加 1 得到 <code>[1, 1, 1]</code>，再按顺序写回 <code>a[0] = 1</code>、<code>a[0] = 1</code>、<code>a[1] = 1</code>，后一次写入覆盖了前一次，导致重复索引的累加丢失。修复方案一：使用无缓冲原地 ufunc <code>np.add.at(a, [0, 0, 1], 1)</code>；修复方案二：若索引为非负整数且仅做计数/加权求和，使用更高效的 <code>np.bincount(idx, weights=w, minlength=len(a))</code>。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q4</span> <code>A.reshape(...)</code> 一定返回视图吗？在什么情况下它会静默返回拷贝，如何用代码验证？</summary>
+            <div class="qa-body">
+              <p>不一定。只有当新形状能够直接用原数组现有的 <code>strides</code>（或合并相邻连续轴后的等效步长）表示时，<code>reshape</code> 才返回视图。例如 C 连续数组 <code>A</code> 执行 <code>A.reshape(-1)</code> 返回视图；但如果先执行转置 <code>B = A.T</code>（变为非 C 连续），再执行 <code>B.reshape(-1)</code>，因为无法用单一常步长遍历 C 顺序下的转置元素，NumPy 会静默分配新内存返回拷贝。可用 <code>np.shares_memory(A, R)</code> 在代码中精确验证二者是否共享底层缓冲区；若只需确保视图而非拷贝，可配合检查 <code>A.flags['C_CONTIGUOUS']</code>。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q5</span> 广播在底层如何借助 <code>strides</code> 实现零内存复制？为什么 <code>np.broadcast_to</code> 返回的视图默认是只读的？</summary>
+            <div class="qa-body">
+              <p>对于从长度 1 虚拟延伸到长度 $M$ 的轴，NumPy 将该轴的步长设为 <code>stride = 0</code>。根据偏移公式 $\sum i_r s_r$，无论沿该轴的索引 $i_r$ 如何变化，$i_r \cdot 0 = 0$，因此所有逻辑副本都指向缓冲区中的同一份物理元素，无需复制数据。广播视图默认被标记为只读（<code>flags.writeable == False</code>），是因为如果允许向虚拟行写入（例如 <code>B[0, 0] = 5</code> 或 <code>B[:, 0] += 1</code>），会引发同一物理地址被多次写入或意外连带修改其他“看似独立”的行，造成难以追踪的语义冲突。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q6</span> 对于一个大型 C-order <code>float64</code> 二维矩阵，为什么按行连续访问往往比按列访问快得多？这一规律在 F-order 下会反转吗？</summary>
+            <div class="qa-body">
+              <p>CPU 按 64 字节 Cache Line 从主存搬运数据（每次可装载 8 个连续的 <code>float64</code>）。C-order 矩阵的同一行元素相邻（列步长 8B），按行读取时一次缓存未命中拉入的 8 个值会全部被随后读取命中，带宽利用率接近 100%；而按列读取时每次跳跃 <code>N * 8</code> 字节，缓存行中其余 7 个元素尚未用到就被淘汰，利用率跌至 1/8。在 F-order（列优先）矩阵中，同一列元素紧密相连（行步长 8B），因此结论恰好<strong>完全反转</strong>：按列访问连续命中缓存，按行访问发生跨步缺失。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q7</span> 求解超定最小二乘问题 $\min_\beta \|X\beta - y\|_2^2$ 时，既然正规方程 $\beta = (X^\top X)^{-1} X^\top y$ 在数学上完全等价，为什么实际工程中应优先使用 QR / SVD（即 <code>np.linalg.lstsq</code>）？</summary>
+            <div class="qa-body">
+              <p>因为显式构造 $X^\top X$ 会使矩阵条件数变为平方：$\kappa(X^\top X) = \kappa(X)^2$（奇异值从 $\sigma_i$ 变成 $\sigma_i^2$，微小奇异值被进一步压向零）。依据 <a href="00-math-foundations.html#sec-3">第 0 章 · 数值分析</a> 的扰动界，双精度浮点大约只有 15～16 位十进制有效精度；只要原始特征矩阵的条件数 $\kappa(X) \approx 10^8$，形成 $X^\top X$ 后条件数就升至 $10^{16}$，有效精度几乎完全丧失。而直接对 $X$ 做 Householder QR 或 SVD 分解始终只承受 $\kappa(X)$ 本身，数值稳定性远优于正规方程。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q8</span> 在并行蒙特卡洛模拟或分布式实验中，直接给第 <code>i</code> 个进程传 <code>np.random.seed(i)</code> 有什么风险？现代 NumPy 推荐如何正确初始化？</summary>
+            <div class="qa-body">
+              <p>旧版 <code>np.random.seed(i)</code> 操作的是进程级全局可变状态（MT19937），任何子模块调用随机数都会相互污染，破坏复现性；且用相邻整数作为种子并不从理论上保证各独立工作流生成的长序列完全正交不重叠。现代 NumPy 推荐使用隔离的 <code>Generator</code> 对象 <code>np.random.default_rng</code>（默认 PCG64），并在并行场景下用 <code>np.random.SeedSequence(master_seed).spawn(k)</code> 为 <code>k</code> 个工作进程派生彼此统计独立、可严格复现的子种子序列。</p>
+            </div>
+          </details>
+        </section>
+
+        <!-- Module Footer Navigation -->
+        <nav class="module-footer" aria-label="模块翻页">
+          <a href="01-sql.html" class="footer-nav-link prev">
+            <span class="footer-nav-label">← 前一模块</span>
+            <span class="footer-nav-title">01 分析型 SQL</span>
+          </a>
+          <a href="index.html" class="footer-nav-link home">返回总览</a>
+          <a href="03-pandas.html" class="footer-nav-link next">
+            <span class="footer-nav-label">下一模块 →</span>
+            <span class="footer-nav-title">03 Pandas 数据工程</span>
+          </a>
+        </nav>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

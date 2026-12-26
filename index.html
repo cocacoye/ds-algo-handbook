@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="./assets/manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <title>数据科学与算法岗模块化讲义 — 总览</title>
+  <link rel="stylesheet" href="./assets/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="./assets/app.js"></script>
+</head>
+<body>
+  <div class="reading-progress"></div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="index.html" class="brand-link"><span class="brand-dot"></span>DS &amp; Algo 讲义</a>
+      <nav class="nav-links" aria-label="模块导航">
+        <a href="index.html" class="active">总览</a>
+        <a href="00-math-foundations.html">00 数学基础</a>
+        <a href="01-sql.html">01 SQL</a>
+        <a href="02-numpy.html">02 NumPy</a>
+        <a href="03-pandas.html">03 Pandas</a>
+        <a href="04-metrics-anomaly.html">04 指标与异动</a>
+        <a href="05-abtest.html">05 A/B 测试</a>
+        <a href="06-machine-learning.html">06 机器学习</a>
+        <a href="07-deep-learning.html">07 深度学习</a>
+        <a href="08-llm.html">08 大语言模型</a>
+        <a href="09-ai-work.html">09 AI 工程</a>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <div class="search-wrap">
+        <input id="page-search" type="search" placeholder="筛选本页主题…" aria-label="搜索" />
+      </div>
+      <button id="theme-toggle" class="icon-btn" type="button">🌙 暗色</button>
+    </div>
+  </header>
+
+  <main class="portal-layout">
+    <div class="portal-inner">
+      <section class="portal-hero" id="sec-hero">
+        <span class="module-badge">MODULAR COURSE HANDBOOK · DS &amp; ALGO</span>
+        <h1>数据科学与算法岗模块化讲义</h1>
+        <p>
+          这套讲义由<strong>1 册按需查阅的数学基础工具手册（00 数学基础）</strong>与<strong>9 门彼此独立的专题课程（01～09）</strong>组成。
+          每个模块都遵循自身学科最自然的教科书讲授逻辑——从具体问题与最简基线出发，逐步建立直觉、优化求解、诊断方法、严格数学推导与工程边界。
+          模块之间不作强行串联，你可以按自己的复习重点从<strong>任意模块</strong>直接开始。
+        </p>
+        <div class="portal-stats">
+          <div class="stat-chip"><strong>1 + 9 册</strong><span>数学手册 + 9 门独立课程</span></div>
+          <div class="stat-chip"><strong>独立成篇</strong><span>无强行跨模块衔接，随选随读</span></div>
+          <div class="stat-chip"><strong>教材逻辑</strong><span>问题 → 模型 → 优化 → 诊断 → 进阶</span></div>
+          <div class="stat-chip"><strong>数学减负</strong><span>通用证明统一收归 00 数学基础</span></div>
+          <div class="stat-chip"><strong>完整保留</strong><span>个人笔记与易错清单全量收录</span></div>
+        </div>
+      </section>
+
+      <section id="sec-overview">
+        <h2>模块化课程架构：每门课独立成篇，数学证明按需备查</h2>
+        <p>
+          下面按主题域陈列全部十个模块，方便快速定位目标内容。各个模块之间相互独立；只有在推导涉及微积分、线性代数、数值分析、凸优化或概率统计通用定理时，才会提供指向 <code>00 数学基础</code> 的按需参考链接。
+        </p>
+
+        <figure class="figure-box">
+          <svg viewBox="0 0 980 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="模块化课程目录总览图">
+            <rect x="14" y="14" width="952" height="312" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+            <text x="490" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">模块目录总览：三大主题域的 9 门独立课程 + 1 册按需查阅数学手册</text>
+
+            <!-- Shelf 1: Data & Engineering -->
+            <rect x="36" y="64" width="286" height="162" rx="12" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.6"/>
+            <text x="179" y="88" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">数据查询与数值工程</text>
+            <text x="179" y="105" text-anchor="middle" font-size="10.2" fill="#475569">独立工具课程 · 按需选学</text>
+
+            <rect x="56" y="118" width="246" height="28" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+            <text x="179" y="137" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">01 分析型 SQL（粒度·窗口·易错清单）</text>
+            <rect x="56" y="152" width="246" height="28" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+            <text x="179" y="171" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">02 NumPy（数组·广播·步长·数值稳定）</text>
+            <rect x="56" y="186" width="246" height="28" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+            <text x="179" y="205" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">03 Pandas（标签对齐·清洗·防穿越特征）</text>
+
+            <!-- Shelf 2: Metrics & Experiments -->
+            <rect x="347" y="64" width="286" height="162" rx="12" fill="#fffbeb" stroke="#fde68a" stroke-width="1.6"/>
+            <text x="490" y="88" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">商业度量与因果实验</text>
+            <text x="490" y="105" text-anchor="middle" font-size="10.2" fill="#475569">分析与实验方法论 · 各自完整</text>
+
+            <rect x="367" y="128" width="246" height="36" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="1.2"/>
+            <text x="490" y="144" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">04 指标体系与异动归因</text>
+            <text x="490" y="159" text-anchor="middle" font-size="9.6" fill="#64748b">OSM · MAD 监控 · LMDI/Kitagawa · 准实验</text>
+
+            <rect x="367" y="174" width="246" height="36" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="1.2"/>
+            <text x="490" y="190" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">05 A/B 测试与因果推断</text>
+            <text x="490" y="205" text-anchor="middle" font-size="9.6" fill="#64748b">潜在结果 · 样本量 · Delta · CUPED · 序贯</text>
+
+            <!-- Shelf 3: ML, DL, LLM, AI -->
+            <rect x="658" y="64" width="286" height="162" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.6"/>
+            <text x="801" y="88" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">机器学习、深度学习与 AI 系统</text>
+            <text x="801" y="105" text-anchor="middle" font-size="10.2" fill="#475569">按经典课程节奏编排 · 独立可读</text>
+
+            <rect x="678" y="116" width="246" height="23" rx="5" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
+            <text x="801" y="132" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">06 机器学习（回归/GD→分类→诊断→树→EM）</text>
+            <rect x="678" y="143" width="246" height="23" rx="5" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
+            <text x="801" y="159" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">07 深度学习（神经元/反传→稳定→优化→架构）</text>
+            <rect x="678" y="170" width="246" height="23" rx="5" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
+            <text x="801" y="186" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">08 大语言模型（基座→预训练→对齐→推理）</text>
+            <rect x="678" y="197" width="246" height="23" rx="5" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
+            <text x="801" y="213" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">09 AI 工程（RAG→Workflow/Agent→评测→生产）</text>
+
+            <!-- Reference Toolbox at Bottom -->
+            <rect x="36" y="248" width="908" height="58" rx="10" fill="#eef2ff" stroke="#4338ca" stroke-width="1.8" stroke-dasharray="6,3"/>
+            <text x="490" y="272" text-anchor="middle" font-size="13" font-weight="700" fill="#312e81">按需查阅参考手册 · 00 数学基础工具箱（无需从头通读，遇到陌生定理再点击查阅）</text>
+            <text x="490" y="293" text-anchor="middle" font-size="11.2" fill="#4338ca">微积分与矩阵求导 · 线性代数与 SVD · 数值分析与条件数 · 凸优化与 KKT · 概率统计与信息论</text>
+          </svg>
+          <figcaption><strong>图 0-1：</strong>模块化课程目录总览。九门专题课程各自自成体系、内部逻辑自洽；<code>00 数学基础</code> 作为独立工具书存放在底层，需要追溯通用数学证明时按需查阅即可。</figcaption>
+        </figure>
+      </section>
+
+      <section id="sec-chapters">
+        <h2>参考手册：统一数学工具箱</h2>
+        <div class="module-grid">
+          <a class="module-card" href="00-math-foundations.html" style="border-top:3px solid var(--indigo);grid-column:1 / -1;">
+            <span class="module-badge" style="width:fit-content;margin-bottom:10px;color:var(--indigo);background:var(--indigo-soft);border-color:var(--indigo-border);">MODULE 00 · REFERENCE MANUAL</span>
+            <h3>00 数学基础工具箱（微积分 · 线代 · 数值分析 · 最优化 · 概率与信息论）</h3>
+            <p>集中存放通用数学定理与几何直觉：方向导数与矩阵迹求导、基变换与 SVD、有限差分与条件数、L-光滑梯度下降收敛率与 KKT 对偶、全方差公式、指数族、Cramér-Rao 下界与 KL 散度几何。熟悉的概念无需重复看，需要查阅严格证明时直接定位对应小节。</p>
+            <div class="module-card-tags">
+              <span>矩阵微积分</span><span>基变换 / SVD</span><span>条件数</span><span>凸优化 / KKT</span><span>CRLB / KL</span>
+            </div>
+          </a>
+        </div>
+
+        <h2>数据查询与数值工程</h2>
+        <div class="module-grid">
+          <a class="module-card" href="01-sql.html">
+            <span class="module-badge" style="width:fit-content;margin-bottom:10px;">MODULE 01</span>
+            <h3>分析型 SQL</h3>
+            <p>聚焦数据科学与算法岗高频查询思维：表的粒度、SELECT 逻辑执行顺序、NULL 三值逻辑与时间边界、防膨胀关联、窗口帧（ROWS vs RANGE）、7 类典型业务分析模式、数仓倾斜处理，并完整收录 26 条个人实战易错清单与关系模型/索引/事务基础速记。</p>
+            <div class="module-card-tags">
+              <span>执行顺序</span><span>三值逻辑</span><span>窗口帧</span><span>行为分析</span><span>26 条易错</span>
+            </div>
+          </a>
+
+          <a class="module-card" href="02-numpy.html">
+            <span class="module-badge" style="width:fit-content;margin-bottom:10px;">MODULE 02</span>
+            <h3>NumPy 数值计算</h3>
+            <p>从原生列表循环为何缓慢出发，建立多维数组、轴归约、广播与 einsum 的向量化表达直觉，剖析连续内存、步长视图（View/Copy）与缓存局部性，并落实到浮点误差规避、纯数组算法实现与个人高频踩坑提醒。</p>
+            <div class="module-card-tags">
+              <span>向量化</span><span>广播机制</span><span>einsum</span><span>Strides 视图</span><span>数值稳定</span>
+            </div>
+          </a>
+
+          <a class="module-card" href="03-pandas.html">
+            <span class="module-badge" style="width:fit-content;margin-bottom:10px;">MODULE 03</span>
+            <h3>Pandas 数据工程</h3>
+            <p>围绕真实脏表格的清洗与建模准备展开：标签自动对齐与 Copy-on-Write、缺失值与 PyArrow 后端、分组聚合与安全连接、异步时间序列对齐（merge_asof）与防未来泄露特征构建，以及 Pandas/Polars/DuckDB 选型边界。</p>
+            <div class="module-card-tags">
+              <span>标签对齐</span><span>PyArrow/CoW</span><span>merge_asof</span><span>防穿越特征</span><span>引擎选型</span>
+            </div>
+          </a>
+        </div>
+
+        <h2>商业度量与因果实验</h2>
+        <div class="module-grid">
+          <a class="module-card" href="04-metrics-anomaly.html">
+            <span class="module-badge" style="width:fit-content;margin-bottom:10px;">MODULE 04</span>
+            <h3>指标体系与异动归因</h3>
+            <p>从商业目标出发搭建北极星与护栏指标体系，使用鲁棒统计边界（MAD/STL/EWMA）筛除噪声警报，用 LMDI / Shapley / Kitagawa 精确拆解结构与组内效应（辛普森悖论），并以动力学伪相关反例与准实验（PSM/DID）界定观测性归因的边界。完整保留个人业务笔记与历史约束粒子滤波实验表。</p>
+            <div class="module-card-tags">
+              <span>OSM / 北极星</span><span>MAD 监控</span><span>LMDI / Kitagawa</span><span>伪相关反例</span><span>PSM / DID</span>
+            </div>
+          </a>
+
+          <a class="module-card" href="05-abtest.html">
+            <span class="module-badge" style="width:fit-content;margin-bottom:10px;">MODULE 05</span>
+            <h3>A/B 测试与因果推断</h3>
+            <p>按一场在线受控实验的完整流程展开：潜在结果框架与随机化消除选择偏差 → 样本量、MDE 与正交分层分流 → 比率指标与 Delta Method 线性化 → CUPED/CUPAC 方差缩减 → 多重检验与序贯偷窥修正（GST/mSPRT）→ SRM 诊断、网络溢出（Switchback）与工具变量。</p>
+            <div class="module-card-tags">
+              <span>潜在结果</span><span>样本量 / MDE</span><span>Delta Method</span><span>CUPED</span><span>mSPRT / SRM</span>
+            </div>
+          </a>
+        </div>
+
+        <h2>机器学习、深度学习与 AI 系统</h2>
+        <div class="module-grid">
+          <a class="module-card" href="06-machine-learning.html">
+            <span class="module-badge" style="width:fit-content;margin-bottom:10px;">MODULE 06</span>
+            <h3>机器学习</h3>
+            <p>遵循经典课程（CS229 / Coursera ML）的清晰递进逻辑：线性回归假设、代价函数碗形直觉、梯度下降与特征缩放（对比正规方程）→ 逻辑回归、决策边界与凸交叉熵（及生成式 GDA/NB 对比）→ 偏差-方差、学习曲线诊断与 L1/L2 正则化 → SVM 大间隔与核方法 → 决策树/随机森林/XGBoost/LightGBM/CatBoost → 不平衡评估与概率校准 → K-Means/PCA/GMM-EM。</p>
+            <div class="module-card-tags">
+              <span>线性回归与 GD</span><span>逻辑回归</span><span>学习曲线/正则</span><span>SVM / GBDT</span><span>PCA / EM</span>
+            </div>
+          </a>
+
+          <a class="module-card" href="07-deep-learning.html">
+            <span class="module-badge" style="width:fit-content;margin-bottom:10px;">MODULE 07</span>
+            <h3>深度学习</h3>
+            <p>遵循经典深度学习课程的循序渐进结构：单个神经元与计算图链式求导 → XOR 空间折叠与向量化小批量反向传播 → 深层训练稳定化（初始化、BN/LN/RMSNorm、残差与 Pre-LN）→ 优化器演化（SGD → Momentum → RMSProp → Adam → AdamW）与正则化 → CNN、LSTM 与 Transformer 架构 → 混合精度与大规模显存/并行核算。</p>
+            <div class="module-card-tags">
+              <span>神经元 / 反传</span><span>初始化 / 残差</span><span>AdamW</span><span>CNN / Transformer</span><span>显存核算</span>
+            </div>
+          </a>
+
+          <a class="module-card" href="08-llm.html">
+            <span class="module-badge" style="width:fit-content;margin-bottom:10px;">MODULE 08</span>
+            <h3>大语言模型（LLM）</h3>
+            <p>围绕现代大模型的完整生命周期展开：自回归建模与子词分词 → 基座架构三大进化（RoPE/YaRN、GQA/MLA、SwiGLU/MoE）→ 预训练算力分配（Chinchilla → 过训练经济学）→ 后训练三部曲（SFT/LoRA、RLHF/DPO、GRPO/RLVR）→ 高并发推理优化（Roofline、FlashAttention、PagedAttention、投机采样与量化）。</p>
+            <div class="module-card-tags">
+              <span>RoPE / MLA</span><span>Scaling Laws</span><span>DPO / GRPO</span><span>Roofline</span><span>FlashAttention</span>
+            </div>
+          </a>
+
+          <a class="module-card" href="09-ai-work.html">
+            <span class="module-badge" style="width:fit-content;margin-bottom:10px;">MODULE 09</span>
+            <h3>AI 工程与应用系统</h3>
+            <p>围绕把冻结大模型落地为可靠业务系统的四道工程关卡展开：混合 RAG 与精排突破知识边界 → 乘性错误率视角下的 Workflow vs Agent、受约束解码与上下文工程 → 分层评测指标与 LLM 裁判统计校准（Rogan-Gladen）→ 缓存路由、安全护栏、线上灰度验证与数据飞轮。</p>
+            <div class="module-card-tags">
+              <span>Hybrid RAG</span><span>Workflow/Agent</span><span>上下文工程</span><span>Eval 校准</span><span>数据飞轮</span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <section id="sec-tracks">
+        <h2>不同岗位的参考选读清单</h2>
+        <div class="track-grid">
+          <div class="track-card">
+            <h3>数据科学家 / 商业分析</h3>
+            <p>聚焦取数、指标异动、实验推断与经典建模，可按以下优先级逐个击破：</p>
+            <div class="track-path">01 SQL · 03 Pandas · 04 指标与异动 · 05 A/B 测试 · 06 机器学习</div>
+          </div>
+          <div class="track-card">
+            <h3>搜广推 / 传统机器学习算法</h3>
+            <p>聚焦数值计算、特征工程、树模型、排序评估与概率校准：</p>
+            <div class="track-path">02 NumPy · 03 Pandas · 06 机器学习 · 07 深度学习 · 05 A/B 测试</div>
+          </div>
+          <div class="track-card">
+            <h3>大模型 / AI 应用算法</h3>
+            <p>聚焦深度学习训练原理、大模型架构对齐推理与生产级 AI 系统：</p>
+            <div class="track-path">07 深度学习 · 08 大语言模型 · 09 AI 工程</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-guide">
+        <h2>阅读建议</h2>
+        <div class="intuition-box">
+          <div class="box-title">💡 如何高效使用本套模块化讲义</div>
+          <ul>
+            <li><strong>按需独立阅读</strong>：每个模块都是完整的专题讲义，不需要从第 0 章按顺序硬啃到第 9 章。想复习梯度下降和树模型，直接打开 <code>06 机器学习</code>；想查 SQL 易错点，直接打开 <code>01 SQL</code>。</li>
+            <li><strong>数学证明按需跳转</strong>：推导中遇到微积分、线性代数、条件数、KKT 或概率统计基础结论时，熟悉的可直接跳过，想看严格证明再点击指向 <code>00 数学基础</code> 的链接。</li>
+            <li><strong>自测与打印归档</strong>：每个模块末尾均附有折叠思考题；按 <code>Ctrl+P</code> 可将任意模块直接打印或导出为排版整洁的 PDF。</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

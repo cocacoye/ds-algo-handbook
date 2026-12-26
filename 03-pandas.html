@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="./assets/manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <title>第 3 章：Pandas 数据工程 — DS &amp; Algo 教科书讲义</title>
+  <link rel="stylesheet" href="./assets/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="./assets/app.js"></script>
+</head>
+<body>
+  <div class="reading-progress"></div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="sidebar-toggle" class="icon-btn sidebar-toggle" type="button" aria-label="展开或收起目录">目录</button>
+      <a href="index.html" class="brand-link"><span class="brand-dot"></span>DS &amp; Algo 讲义</a>
+      <nav class="nav-links" aria-label="章节导航">
+        <a href="index.html">总览</a>
+        <a href="00-math-foundations.html">00 数学基础</a>
+        <a href="01-sql.html">01 SQL</a>
+        <a href="02-numpy.html">02 NumPy</a>
+        <a href="03-pandas.html" class="active">03 Pandas</a>
+        <a href="04-metrics-anomaly.html">04 指标与异动</a>
+        <a href="05-abtest.html">05 A/B 测试</a>
+        <a href="06-machine-learning.html">06 机器学习</a>
+        <a href="07-deep-learning.html">07 深度学习</a>
+        <a href="08-llm.html">08 大语言模型</a>
+        <a href="09-ai-work.html">09 AI 工程</a>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <div class="search-wrap">
+        <input id="page-search" type="search" placeholder="筛选本页主题…" aria-label="搜索" />
+      </div>
+      <button id="toggle-qa" class="icon-btn" type="button">展开问答</button>
+      <button id="theme-toggle" class="icon-btn" type="button">🌙 暗色</button>
+    </div>
+  </header>
+
+  <div class="page-layout">
+    <aside class="sidebar" aria-label="本章目录">
+      <div class="toc-title">第 3 章 · 目录</div>
+      <ul class="toc">
+        <li><a href="#sec-intro">本章导言与演进路线</a></li>
+        <li><a href="#sec-1">3.1 带标签表格与读写语义</a></li>
+        <li class="toc-sub"><a href="#sec-1-align">Index 自动对齐的由来</a></li>
+        <li class="toc-sub"><a href="#sec-1-loc">.loc 与 .iloc 边界</a></li>
+        <li class="toc-sub"><a href="#sec-1-cow">链式索引与 Copy-on-Write</a></li>
+        <li><a href="#sec-2">3.2 脏数据治理与底层类型</a></li>
+        <li class="toc-sub"><a href="#sec-2-na">整型退化与三值缺失逻辑</a></li>
+        <li class="toc-sub"><a href="#sec-2-arrow">BlockManager 与 Arrow 后端</a></li>
+        <li class="toc-sub"><a href="#sec-2-mem">category 盈亏与降精度</a></li>
+        <li><a href="#sec-3">3.3 内存中的关系变换</a></li>
+        <li class="toc-sub"><a href="#sec-3-groupby">groupby 四大算子契约</a></li>
+        <li class="toc-sub"><a href="#sec-3-merge">安全连接与基数校验</a></li>
+        <li class="toc-sub"><a href="#sec-3-reshape">宽长表重塑与嵌套展开</a></li>
+        <li><a href="#sec-4">3.4 时间序列与防穿越特征</a></li>
+        <li class="toc-sub"><a href="#sec-4-rolling">滚动窗口与 ewm 递推</a></li>
+        <li class="toc-sub"><a href="#sec-4-asof">异步对齐 merge_asof</a></li>
+        <li class="toc-sub"><a href="#sec-4-leak">防未来泄露三大准则</a></li>
+        <li><a href="#sec-5">3.5 性能阶梯与引擎分工</a></li>
+        <li class="toc-sub"><a href="#sec-5-perf">碎片化与向量化阶梯</a></li>
+        <li class="toc-sub"><a href="#sec-5-engine">Parquet 与三引擎选型</a></li>
+        <li class="toc-sub"><a href="#sec-5-scripts">两套完整实战脚本</a></li>
+        <li><a href="#sec-qa">思考题与核心辨析（8 题）</a></li>
+      </ul>
+      <div class="sidebar-meta">
+        <div><strong>定位：</strong>独立专题讲义 · 表格数据工程</div>
+        <div><strong>常用基础：</strong>Python 与基本数组/表操作</div>
+        <div><strong>核心工具：</strong>pandas · pyarrow · numpy</div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="content-inner">
+
+        <header class="module-hero">
+          <span class="module-badge">MODULE 03 · TABULAR DATA ENGINEERING</span>
+          <h1>第 3 章：Pandas 数据工程</h1>
+          <p class="module-subtitle">从带标签表格、关系清洗到防未来泄露特征构建</p>
+          <div class="meta-pills">
+            <span>Index 对齐与 CoW</span>
+            <span>缺失逻辑与 PyArrow</span>
+            <span>groupby / merge 契约</span>
+            <span>merge_asof 与时间窗口</span>
+            <span>防穿越 Target Encoding</span>
+            <span>Pandas / Polars / DuckDB</span>
+          </div>
+          <div class="prerequisites">
+            <strong>阅读基础：</strong>本模块可独立阅读，假定读者已掌握基础 Python、数组切片及基本的表格连接/聚合概念。涉及浮点精度与单遍合并统计量的底层证明，可按需查阅 <a href="00-math-foundations.html#sec-3">00 数学基础 · 数值分析与条件数</a>。
+          </div>
+        </header>
+
+        <section id="sec-intro">
+          <h2>本章导言：当同质矩阵遇上真实的业务表格</h2>
+          <p>
+            纯数值多维数组（如 NumPy <code>ndarray</code>）擅长对同质矩阵做高速线性代数与向量化运算。然而，一旦数据回到真实的生产日志与业务导出表，纯位置数组很快就会露出三处结构性短板：其一，真实表格是<strong>异构列</strong>的集合——同一张订单表里同时有大整数 <code>order_id</code>、字符串 <code>city</code>、时间戳 <code>paid_at</code> 与浮点金额 <code>gmv</code>，硬塞进单一 <code>dtype</code> 只会退化成缓慢的 <code>object</code> 数组；其二，真实观测存在<strong>缺失值、停牌日与乱序键</strong>，按行下标直接相加或拼接会让不同实体的数据静默错位；其三，在统计分析与建模准备阶段，我们不仅要做聚合与连接，还必须严格按照时间因果关系把日志压缩成特征表，稍有不慎便会把未来信息渗入训练样本。
+          </p>
+          <p>
+            Pandas 正是为了弥合“关系型表格语义”与“内存向量化数值计算”之间的鸿沟而诞生的。但若仅把它当作一套零散的 API 速查表来记忆，读者往往会在链式赋值失效、整型静默变浮点、连接行数膨胀以及离线指标虚高却上线衰退等问题上反复受挫。本章将沿着一条连贯的工程演进主线展开：首先从位置对齐失效出发理解 <code>Index</code> 标签与 Copy-on-Write 读写契约（3.1）；接着直面脏数据带来的类型退化与内存膨胀，剖析缺失值三值逻辑、PyArrow 列式后端与字典编码判据（3.2）；随后把关系型表的粒度思维引入内存中的分组、安全连接与重塑（3.3）；进一步聚焦时间序列窗口与异步对齐，确立防止未来信息泄露的三条特征工程准则（3.4）；最后建立从行迭代到向量化的性能阶梯，讨论列存 I/O 与 Pandas、Polars、DuckDB 的合理分工，并给出两套可直接复用的实战脚本（3.5）。
+          </p>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 920 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="第 3 章演进路线图">
+              <defs>
+                <marker id="ch3ArrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+                </marker>
+                <marker id="ch3ArrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+                </marker>
+              </defs>
+
+              <rect x="8" y="8" width="904" height="214" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+              <text x="460" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">第 3 章叙事演进：每一节解决上一节留下的真实工程痛点</text>
+
+              <!-- Node 0: Positional Array -->
+              <rect x="24" y="68" width="122" height="106" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/>
+              <text x="85" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">起点 · 痛点</text>
+              <text x="85" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">纯位置数组</text>
+              <text x="85" y="132" text-anchor="middle" font-size="10" fill="#475569">同质 · 无标签</text>
+              <text x="85" y="148" text-anchor="middle" font-size="10" fill="#475569">纯位置下标</text>
+              <text x="85" y="164" text-anchor="middle" font-size="9.5" fill="#b91c1c">缺日期易错位</text>
+
+              <!-- Node 1: 3.1 -->
+              <rect x="172" y="68" width="128" height="106" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+              <text x="236" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">3.1 带标签表格</text>
+              <text x="236" y="112" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">Index 自动对齐</text>
+              <text x="236" y="132" text-anchor="middle" font-size="10" fill="#334155">.loc / .iloc 边界</text>
+              <text x="236" y="148" text-anchor="middle" font-size="10" fill="#334155">CoW 确定性写入</text>
+              <text x="236" y="164" text-anchor="middle" font-size="9.5" fill="#64748b">解决位置错位</text>
+
+              <!-- Node 2: 3.2 -->
+              <rect x="326" y="68" width="128" height="106" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+              <text x="390" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#4338ca">3.2 类型与脏数据</text>
+              <text x="390" y="112" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">NA 三值逻辑</text>
+              <text x="390" y="132" text-anchor="middle" font-size="10" fill="#334155">PyArrow 位图后端</text>
+              <text x="390" y="148" text-anchor="middle" font-size="10" fill="#334155">category 与降精度</text>
+              <text x="390" y="164" text-anchor="middle" font-size="9.5" fill="#64748b">解决退化与膨胀</text>
+
+              <!-- Node 3: 3.3 -->
+              <rect x="480" y="68" width="128" height="106" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+              <text x="544" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">3.3 关系变换</text>
+              <text x="544" y="112" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">groupby 四算子</text>
+              <text x="544" y="132" text-anchor="middle" font-size="10" fill="#334155">merge validate</text>
+              <text x="544" y="148" text-anchor="middle" font-size="10" fill="#334155">宽长重塑 explode</text>
+              <text x="544" y="164" text-anchor="middle" font-size="9.5" fill="#64748b">解决多表与粒度</text>
+
+              <!-- Node 4: 3.4 -->
+              <rect x="634" y="68" width="128" height="106" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
+              <text x="698" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">3.4 时序与特征</text>
+              <text x="698" y="112" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">rolling('7D')/ewm</text>
+              <text x="698" y="132" text-anchor="middle" font-size="10" fill="#334155">merge_asof 对齐</text>
+              <text x="698" y="148" text-anchor="middle" font-size="10" fill="#334155">shift(1) 与平滑 TE</text>
+              <text x="698" y="164" text-anchor="middle" font-size="9.5" fill="#64748b">杜绝未来泄露</text>
+
+              <!-- Node 5: 3.5 -->
+              <rect x="788" y="68" width="108" height="106" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.6"/>
+              <text x="842" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">3.5 性能与引擎</text>
+              <text x="842" y="112" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">向量化阶梯</text>
+              <text x="842" y="132" text-anchor="middle" font-size="10" fill="#334155">Parquet 下推</text>
+              <text x="842" y="148" text-anchor="middle" font-size="10" fill="#334155">Polars / DuckDB</text>
+              <text x="842" y="164" text-anchor="middle" font-size="9.5" fill="#0f766e">产出干净特征表</text>
+
+              <!-- Connectors -->
+              <line x1="146" y1="121" x2="167" y2="121" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#ch3ArrBlue)"/>
+              <line x1="300" y1="121" x2="321" y2="121" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#ch3ArrBlue)"/>
+              <line x1="454" y1="121" x2="475" y2="121" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#ch3ArrBlue)"/>
+              <line x1="608" y1="121" x2="629" y2="121" stroke="#0f766e" stroke-width="1.8" marker-end="url(#ch3ArrTeal)"/>
+              <line x1="762" y1="121" x2="783" y2="121" stroke="#0f766e" stroke-width="1.8" marker-end="url(#ch3ArrTeal)"/>
+
+              <text x="460" y="201" text-anchor="middle" font-size="10.5" fill="#475569">核心目标：把散落的原始明细表，可靠、高效、无时间泄露地转换为可用于业务分析与模型训练的特征宽表</text>
+            </svg>
+            <figcaption><strong>图 3-0：</strong>本章五节的逻辑递进关系。每一节都由前一节尚未解决的具体限制推动展开。</figcaption>
+          </figure>
+        </section>
+
+        <!-- ==================== 3.1 ==================== -->
+        <section id="sec-1">
+          <h2>3.1 为什么需要带标签表格：Index 自动对齐与读写语义</h2>
+          <p>
+            初学者刚从 NumPy 切换到 Pandas 时，常常觉得 <code>Index</code>（行索引）是个多余的装饰：既然数组本来就有第 0 行、第 1 行、第 2 行，为何还要额外维护一套行标签？为了看清它的不可替代性，我们先看一个在金融与零售业务中反复出现的真实计算。
+          </p>
+
+          <h3 id="sec-1-align">3.1.1 一个静默错位的例子与 Index 自动对齐</h3>
+          <p>
+            假设我们要计算两只股票 A 与 B 在三个交易日（周一、周二、周三）的等权组合总市值。股票 A 在周二因公告临时停牌，因此其数据源只记录了周一与周三两行；股票 B 则正常交易了周一、周二两天，周三数据尚未入库。若直接用无标签的 NumPy 一维数组按位置相加，程序不会抛出任何异常，却会把<strong>周三的股票 A 与周二的股票 B 强行加在一起</strong>。
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>Python — 位置相加的静默错位 vs Series 标签自动对齐</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">import numpy as np
+import pandas as pd
+
+# 股票 A 缺周二；股票 B 缺周三
+a_vals = np.array([100.0, 104.0])          # 实际日期: 周一, 周三
+b_vals = np.array([200.0, 206.0])          # 实际日期: 周一, 周二
+
+# 1. NumPy 按位置相加：长度恰好同为 2，静默错位且毫无报错！
+wrong_sum = a_vals + b_vals                # [300.0, 310.0] -&gt; 第 2 项混合了周三的 A 与周二的 B
+
+# 2. Pandas Series 按 Index 标签对齐
+s_a = pd.Series([100.0, 104.0], index=["Mon", "Wed"], name="stock_a")
+s_b = pd.Series([200.0, 206.0], index=["Mon", "Tue"], name="stock_b")
+
+aligned_sum = s_a + s_b
+# Mon    300.0
+# Tue      NaN   &lt;-- A 在周二缺失，显式暴露缺口
+# Wed      NaN   &lt;-- B 在周三缺失，显式暴露缺口
+
+# 若业务确知“缺失代表当日沿用零值/无成交”，应显式指定 fill_value
+filled_sum = s_a.add(s_b, fill_value=0.0)
+# Mon    300.0,  Tue    206.0,  Wed    104.0</code></pre>
+          </div>
+
+          <div class="intuition-box">
+            <div class="box-title">直觉理解：Index 的本质是“计算前的隐式外连接”</div>
+            <p>
+              在 Pandas 中，任意两个 <code>Series</code> 或 <code>DataFrame</code> 参与二元算术运算（<code>+</code>、<code>-</code>、<code>*</code>、<code>/</code>）或比较运算时，底层并不是简单地把第 $i$ 个位置与第 $i$ 个位置配对，而是先对双方的行标签（以及列标签）取<strong>并集（Outer Join）</strong>，按标签匹配元素，未匹配到的位置填入缺失值 <code>NaN</code>。这样就把“静默算错”转化成了“显式缺口”。
+            </p>
+          </div>
+
+          <p>
+            不过，这种自动对齐也带来两处需要保持警惕的副作用。第一，当参与运算的两个索引存在<strong>重复标签</strong>时，对齐会退化为笛卡尔匹配（两个长度为 $n$ 的全重复索引相加，结果长度会变成 $n^2$），瞬间耗尽内存；第二，当两个表本意是“同位置逐行赋值”，却因为上游做过筛选而保留了旧行号（例如 <code>df_sub</code> 的索引是 <code>[3, 7, 11]</code>），直接写 <code>df["new_col"] = s_other</code> 时，凡是标签对不上的行都会变成 <code>NaN</code>。因此，在确认两侧已严格满足同一顺序与粒度后，可以通过 <code>reset_index(drop=True)</code> 或直接赋值为 <code>s_other.to_numpy()</code> 显式声明“此处按位置对齐”。
+          </p>
+
+          <h3 id="sec-1-loc">3.1.2 消除读写歧义：.loc（标签）与 .iloc（位置）边界</h3>
+          <p>
+            既然每张 <code>DataFrame</code> 同时拥有一套“外部标签坐标系（<code>Index</code> / <code>columns</code>）”与一套“内部整数位置坐标系（<code>0, 1, ..., n-1</code>）”，最容易引发混乱的便是二者混用。特别是当行索引本身就是整数（如经过筛选后剩余 <code>[10, 20, 30]</code>，或业务表把 <code>user_id</code> 设为索引）时，直接写 <code>df[0]</code> 或 <code>s[0:3]</code> 究竟按标签还是按位置切片，极易出错。Pandas 的设计准则非常明确：<strong>日常业务代码应显式使用 <code>.loc</code> 或 <code>.iloc</code>，放弃模糊的隐式方括号下标</strong>。
+          </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>索引器</th>
+                  <th>坐标体系</th>
+                  <th>切片 <code>a:b</code> 端点规则</th>
+                  <th>典型用法</th>
+                  <th>常见陷阱</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>.loc[row, col]</code></td>
+                  <td>标签（Label-based）</td>
+                  <td><strong>闭区间</strong> $[a, b]$，包含右端点 <code>b</code></td>
+                  <td><code>df.loc["2026-01-01":"2026-01-07", ["uid", "gmv"]]</code></td>
+                  <td>习惯 Python 左闭右开切片，多算了一天；或索引无序时标签切片报错</td>
+                </tr>
+                <tr>
+                  <td><code>.iloc[row, col]</code></td>
+                  <td>整数位置（Position-based）</td>
+                  <td><strong>半开区间</strong> $[a, b)$，不包含 <code>b</code></td>
+                  <td><code>df.iloc[:100, :-1]</code></td>
+                  <td>直接传入 <code>pd.Series</code> 布尔掩码会报错（须传 <code>mask.to_numpy()</code> 或改用 <code>.loc</code>）</td>
+                </tr>
+                <tr>
+                  <td><code>.at</code> / <code>.iat</code></td>
+                  <td>单标量标签 / 位置</td>
+                  <td>不支持切片，仅单单元格</td>
+                  <td><code>df.at[idx, "price"]</code></td>
+                  <td>仅适合单点读取/写入，多元素请用向量化操作</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            为何 <code>.loc</code> 切片刻意违反 Python 的左闭右开习惯，采用<strong>包含右端点</strong>的闭区间？设想索引是按字母排序的股票代码或时间戳字符串 <code>"2026-01-01"</code> 至 <code>"2026-01-31"</code>：在标签空间里，“下一个标签”未必存在或无法凭空猜出，读者写 <code>df.loc["2026-01-01":"2026-01-31"]</code> 的自然意图正是完整取到 1 月 31 日当天。而在整数位置空间 <code>.iloc[0:10]</code> 中，“第 0 到第 9 个位置共 10 个元素”与 Python 列表和 NumPy 保持完全一致。对于多级索引（<code>MultiIndex</code>），配合 <code>idx = pd.IndexSlice</code> 与 <code>df.sort_index()</code> 后，即可写出可读性极强的切片 <code>df.loc[idx[:, "2026-01"], "revenue"]</code>。
+          </p>
+
+          <h3 id="sec-1-cow">3.1.3 链式索引隐患与现代 Copy-on-Write（CoW）确定性语义</h3>
+          <p>
+            围绕 Pandas 读写语义，最经典的困惑莫过于这行看似无害的代码：
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>Python — 经典链式赋值失败与单步 .loc 修正</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">df = pd.DataFrame({"a": [-1, 2, 5, -3], "b": [10, 20, 30, 40]})
+
+# 反例：链式索引（Chained Assignment）
+df[df["a"] &gt; 0]["b"] = 999
+# 在传统 Pandas 1.x 中可能触发 SettingWithCopyWarning，原表是否被改取决于内部是视图还是副本；
+# 在开启 Copy-on-Write（Pandas 2.x 可选 / Pandas 3.0 默认）后，此操作必定无法修改原表 df！
+
+# 正例 1：合并为单次 __setitem__ 调用
+df.loc[df["a"] &gt; 0, "b"] = 999
+
+# 正例 2：函数式/不可变风格，生成新表并避免原地副作用
+df = df.assign(b=lambda d: np.where(d["a"] &gt; 0, 999, d["b"]))</code></pre>
+          </div>
+
+          <p>
+            为什么 <code>df[df["a"] &gt; 0]["b"] = 999</code> 会陷入模棱两可的境地？从 Python 解释器视角看，这行语句根本不是一次赋值，而是连续的<strong>两次方法调用</strong>：
+          </p>
+          <ol>
+            <li>第一步调用 <code>tmp = df.__getitem__(df["a"] &gt; 0)</code>。在传统 Pandas（未启用 CoW）的 <code>BlockManager</code> 中，依据底层内存块是否连续、列类型是否单一，返回的 <code>tmp</code> 有时是指向原缓冲区的<strong>视图（View）</strong>，有时是独立分配的<strong>副本（Copy）</strong>；</li>
+            <li>第二步调用 <code>tmp.__setitem__("b", 999)</code>。若 <code>tmp</code> 恰好是副本，修改便写入了一个即将被垃圾回收的临时对象，原表 <code>df</code> 纹丝不动。</li>
+          </ol>
+          <p>
+            这种依赖内部内存布局而摇摆不定的行为，违背了“代码语义应当由接口契约决定，而非底层巧合决定”的软件工程原则。为此，Pandas 在 2.x 引入并在 3.0 正式默认启用了 <strong>Copy-on-Write（CoW，写时复制）</strong> 语义，确立了一条极度干净的铁律：
+          </p>
+
+          <div class="insight-box">
+            <div class="box-title">Copy-on-Write（CoW）的两条核心承诺</div>
+            <p>
+              <strong>1. 行为确定性：</strong>任何通过切片、列选取或筛选得到的新对象（例如 <code>sub = df[["a", "b"]]</code> 或 <code>tmp = df[cond]</code>），在逻辑语义上永远表现得像一份独立副本——修改 <code>sub</code> <strong>绝对不会</strong>意外污染原表 <code>df</code>，反之亦然。因此 <code>SettingWithCopyWarning</code> 彻底成为历史，链式赋值 <code>df[cond]["b"] = val</code> 必然失效（抛出 <code>ChainedAssignmentError</code> 警示）。<br />
+              <strong>2. 零额外读开销（惰性复制）：</strong>既然逻辑上是副本，是否意味着每次取列都要昂贵地复制整列内存？并非如此。CoW 内部维护引用计数（<code>BlockValuesRefs</code>）：只要只读不写，<code>sub</code> 与 <code>df</code> 共享同一块底层数组缓冲区（零拷贝）；只有当用户真正对 <code>sub</code> 或 <code>df</code> 发起原地写入，且发现目标数据块的引用计数大于 1 时，Pandas 才会在写入前那一刻触发真正的数据块复制。
+            </p>
+          </div>
+
+          <p>
+            启用 CoW 后（在 Pandas 2.x 中可通过 <code>pd.options.mode.copy_on_write = True</code> 提前开启），大量防卫性的 <code>df.copy()</code> 可以安全省去，反而既降低了内存峰值，又消除了隐蔽的副作用。不过，解决了标签对齐与读写语义，一旦我们把真实业务数据加载进 <code>DataFrame</code>，下一个棘手的瓶颈立刻显现：<strong>缺失值与混合类型带来的数值精度退化与内存膨胀</strong>。这正是下一节的主题。
+          </p>
+        </section>
+
+        <!-- ==================== 3.2 ==================== -->
+        <section id="sec-2">
+          <h2>3.2 脏数据治理与底层类型演进：缺失值语义与内存优化</h2>
+          <p>
+            在理想化的教科书数据集中，每列都有洁净的类型与完整的观测。而在真实业务导出表里，缺失值是常态。Pandas 早年建立在 NumPy 之上，而 NumPy 在设计之初并没有为整数、布尔或字符串类型预留通用的“空值（NULL）”编码——这直接诱发了一系列隐蔽的类型退化与内存膨胀问题。
+          </p>
+
+          <h3 id="sec-2-na">3.2.1 整型退化危机与缺失值的三值逻辑</h3>
+          <p>
+            请观察以下极易在数仓导出与日志关联后发生的静默截断：一张订单表里的 <code>user_id</code> 是 64 位整数（例如雪花算法生成的 18 位订单号 <code>9007199254740993</code>）。当它与另一张表做左连接，哪怕仅仅出现<strong>一个</strong>未匹配行（引入缺失值），在传统 NumPy 后端下，整列 <code>int64</code> 都会因为只有浮点类型拥有 <code>np.nan</code> 而被强制升级为 <code>float64</code>。
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>Python — int64 混入缺失值升级为 float64 导致大整数静默碰撞</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">import numpy as np
+import pandas as pd
+
+# 两个相差 1 的 16 位雪花 ID（已超过 2**53 = 9007199254740992）
+s_int = pd.Series([9007199254740992, 9007199254740993], dtype="int64")
+print(s_int.nunique())                    # 2（正确）
+
+# 仅混入一个缺失值（例如 LEFT JOIN 未匹配）
+s_float = pd.Series([9007199254740992, 9007199254740993, np.nan])
+print(s_float.dtype)                      # float64！
+print(s_float.iloc[0] == s_float.iloc[1]) # True！！两个不同订单 ID 被静默舍入成同一个数
+print(s_float.nunique())                  # 1（去重计数与后续 JOIN 全线失真）
+
+# 使用 Pandas 可空整型 Int64（或 PyArrow int64[pyarrow]）彻底避免退化
+s_nullable = pd.Series([9007199254740992, 9007199254740993, pd.NA], dtype="Int64")
+print(s_nullable.dtype)                   # Int64
+print(s_nullable.nunique())               # 2（精确无损）</code></pre>
+          </div>
+
+          <p>
+            这个现象的根源在于 IEEE 754 双精度浮点数的结构限制（见 <a href="00-math-foundations.html#sec-3">第 0 章：数值分析中的浮点表示</a>）：<code>float64</code> 共 64 位，但仅以 52 位显式尾数加上 1 位隐含前导位构成 53 位有效二进制精度，因此能够连续、无损表示的最大整数为 $2^{53} = 9{,}007{,}199{,}254{,}740{,}992$。一旦雪花 ID 超过该阈值，相邻整数在 <code>float64</code> 中就会塌缩为同一个比特串，导致去重、分组与连接产生难以察觉的错配。类似的，布尔列混入缺失值也会退化为效率低下的 <code>object</code> 列。
+          </p>
+          <p>
+            为了系统梳理 Pandas 中的缺失值行为，我们必须厘清三种常见缺失哨兵（Sentinel）——<code>np.nan</code>、<code>None</code> 与 <code>pd.NA</code>——在存储类型与比较逻辑上的本质差异：
+          </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>缺失哨兵</th>
+                  <th>所属类型与典型列</th>
+                  <th><code>x == x</code></th>
+                  <th><code>True &amp; x</code> / <code>False &amp; x</code></th>
+                  <th>核心行为特点</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>np.nan</code></td>
+                  <td><code>float64</code>（IEEE 754 浮点特殊值）</td>
+                  <td><code>False</code></td>
+                  <td>不适用于原生布尔掩码（会转浮点或报错）</td>
+                  <td>迫使整型升级浮点；聚合函数默认 <code>skipna=True</code>；用 <code>==</code> 判空永远失败</td>
+                </tr>
+                <tr>
+                  <td><code>None</code></td>
+                  <td>Python 单例 <code>NoneType</code>（<code>object</code> 列）</td>
+                  <td><code>True</code>（<code>None is None</code>）</td>
+                  <td>视情况触发 <code>TypeError</code> 或在 <code>bool()</code> 中判为 <code>False</code></td>
+                  <td>在浮点列中被自动转为 <code>np.nan</code>；在 <code>datetime64</code> 列转为 <code>pd.NaT</code></td>
+                </tr>
+                <tr>
+                  <td><code>pd.NA</code></td>
+                  <td>可空扩展类型（<code>Int64</code>、<code>boolean</code>、<code>string</code>）</td>
+                  <td><code>pd.NA</code>（未知）</td>
+                  <td><code>True &amp; pd.NA → pd.NA</code><br /><code>False &amp; pd.NA → False</code></td>
+                  <td>严格遵循 <strong>Kleene 三值逻辑</strong>，与 <a href="01-sql.html">第 1 章 SQL</a> 中的 <code>NULL</code> 语义完全对齐</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            请特别体会 Kleene 三值逻辑的严谨性：假设表达式为 <code>(df["age"] &gt; 18) &amp; (df["is_vip"] == True)</code>，当某行 <code>age</code> 缺失（结果为“未知 <code>pd.NA</code>”）而 <code>is_vip</code> 为 <code>False</code> 时，无论未知年龄究竟是多少，合取结果都<strong>必然为 <code>False</code></strong>；而当 <code>is_vip</code> 为 <code>True</code> 时，结果取决于未知年龄，因此返回 <code>pd.NA</code>。这一机制彻底消除了 SQL 与 Python 数据分析管道之间的逻辑裂痕。不过使用可空布尔掩码切片 <code>df[mask]</code> 时，需要显式调用 <code>mask.fillna(False)</code> 或 <code>df.query(...)</code>，因为索引器要求二值确定性。
+          </p>
+
+          <h3 id="sec-2-arrow">3.2.2 底层架构演进：BlockManager 与 Apache Arrow 列式后端</h3>
+          <p>
+            传统的 Pandas 可空扩展类型（如 <code>Int64</code>）虽然解决了缺失语义问题，但它是用“一个 NumPy 数值数组 + 一个 1 字节/元素的 <code>bool</code> 掩码数组”拼装而成的；而对于字符串列，传统 Pandas 只能退回 <code>object</code> dtype——底层数组保存的是一连串 8 字节的 Python 对象指针，每个字符串本身在堆内存中还要额外承担约 49～60+ 字节的 <code>PyUnicodeObject</code> 结构体头开销，不仅体积膨胀 4～8 倍，而且遍历时 CPU 缓存几乎完全失效（指针跳跃追逐）。
+          </p>
+          <p>
+            这正是现代 Pandas（2.x 起引入 <code>dtype_backend="pyarrow"</code>，3.x 进一步深化）拥抱 <strong>Apache Arrow 列式内存规范</strong>的根本动因。图 3-1 对比了传统 <code>BlockManager</code>（基于 NumPy 与 Python 对象）与 Apache Arrow 在存储同一组“带缺失值的整型 + 字符串列”时的底层内存布局差异：
+          </p>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 920 356" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BlockManager 与 Apache Arrow 列式后端内存布局对比图">
+              <defs>
+                <marker id="arrPtr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+                </marker>
+              </defs>
+
+              <rect x="8" y="8" width="904" height="340" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+              <text x="460" y="34" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">图 3-1：传统 BlockManager 与 Apache Arrow 列式后端内存布局对比</text>
+              <text x="460" y="53" text-anchor="middle" font-size="10.5" fill="#475569">示例数据（4 行）：id = [10, NULL, 25, 42]，city = ["BJ", NULL, "SH", "GZ"]</text>
+
+              <!-- Left Panel: BlockManager -->
+              <rect x="24" y="68" width="422" height="264" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+              <rect x="24" y="68" width="422" height="34" rx="10" fill="#fef2f2"/>
+              <rect x="24" y="88" width="422" height="14" fill="#fef2f2"/>
+              <text x="235" y="90" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">传统 Pandas BlockManager（NumPy + object）</text>
+
+              <!-- id float block -->
+              <text x="40" y="124" font-size="11" font-weight="700" fill="#0f172a">id 列：被迫退化为 float64（8B × 4 = 32B，大整数损毁）</text>
+              <g font-family="monospace" font-size="11" text-anchor="middle">
+                <rect x="40" y="133" width="96" height="30" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2"/>
+                <text x="88" y="152" fill="#7f1d1d">10.0</text>
+                <rect x="136" y="133" width="96" height="30" fill="#fecaca" stroke="#dc2626" stroke-width="1.2"/>
+                <text x="184" y="152" fill="#991b1b" font-weight="700">NaN</text>
+                <rect x="232" y="133" width="96" height="30" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2"/>
+                <text x="280" y="152" fill="#7f1d1d">25.0</text>
+                <rect x="328" y="133" width="96" height="30" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2"/>
+                <text x="376" y="152" fill="#7f1d1d">42.0</text>
+              </g>
+              <text x="40" y="180" font-size="9.5" fill="#b91c1c">按 dtype 合并为 2D 连续块；单列增删易触发块碎片化与整体拷贝</text>
+
+              <!-- city object block -->
+              <text x="40" y="208" font-size="11" font-weight="700" fill="#0f172a">city 列：object 指针数组（堆上分散对象，缓存不友好）</text>
+              <g font-family="monospace" font-size="10.5" text-anchor="middle">
+                <rect x="40" y="218" width="84" height="28" fill="#fffbeb" stroke="#b45309" stroke-width="1.2"/>
+                <text x="82" y="236" fill="#92400e">ptr #1</text>
+                <rect x="130" y="218" width="84" height="28" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+                <text x="172" y="236" fill="#475569">None</text>
+                <rect x="220" y="218" width="84" height="28" fill="#fffbeb" stroke="#b45309" stroke-width="1.2"/>
+                <text x="262" y="236" fill="#92400e">ptr #2</text>
+                <rect x="310" y="218" width="84" height="28" fill="#fffbeb" stroke="#b45309" stroke-width="1.2"/>
+                <text x="352" y="236" fill="#92400e">ptr #3</text>
+              </g>
+
+              <!-- Scattered heap objects -->
+              <line x1="82" y1="246" x2="72" y2="274" stroke="#b45309" stroke-width="1.2" marker-end="url(#arrPtr)"/>
+              <line x1="262" y1="246" x2="210" y2="274" stroke="#b45309" stroke-width="1.2" marker-end="url(#arrPtr)"/>
+              <line x1="352" y1="246" x2="352" y2="274" stroke="#b45309" stroke-width="1.2" marker-end="url(#arrPtr)"/>
+
+              <rect x="34" y="278" width="110" height="36" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.1"/>
+              <text x="89" y="294" text-anchor="middle" font-size="9.5" font-weight="700" fill="#78350f">PyObject "BJ"</text>
+              <text x="89" y="307" text-anchor="middle" font-size="8.5" fill="#92400e">头开销 ~49B + 2B</text>
+
+              <rect x="160" y="278" width="110" height="36" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.1"/>
+              <text x="215" y="294" text-anchor="middle" font-size="9.5" font-weight="700" fill="#78350f">PyObject "SH"</text>
+              <text x="215" y="307" text-anchor="middle" font-size="8.5" fill="#92400e">堆内存随机分散</text>
+
+              <rect x="296" y="278" width="110" height="36" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.1"/>
+              <text x="351" y="294" text-anchor="middle" font-size="9.5" font-weight="700" fill="#78350f">PyObject "GZ"</text>
+              <text x="351" y="307" text-anchor="middle" font-size="8.5" fill="#92400e">逐行指针解引用</text>
+
+              <!-- Right Panel: Apache Arrow -->
+              <rect x="474" y="68" width="422" height="264" rx="10" fill="#ffffff" stroke="#99f6e4" stroke-width="1.8"/>
+              <rect x="474" y="68" width="422" height="34" rx="10" fill="#f0fdfa"/>
+              <rect x="474" y="88" width="422" height="14" fill="#f0fdfa"/>
+              <text x="685" y="90" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">Apache Arrow 列式后端（无损 · 紧凑 · 零拷贝）</text>
+
+              <!-- Arrow id column -->
+              <text x="490" y="124" font-size="11" font-weight="700" fill="#0f172a">id 列（int64[pyarrow]）：1-bit Validity Bitmap + 原生 Data</text>
+              <text x="490" y="142" font-size="9.5" fill="#0f766e">Validity Bitmap（仅 1 bit / 元素，1=有效，0=NULL）：</text>
+              <g font-family="monospace" font-size="10.5" text-anchor="middle">
+                <rect x="490" y="148" width="46" height="22" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.1"/>
+                <text x="513" y="163" fill="#115e59" font-weight="700">1</text>
+                <rect x="536" y="148" width="46" height="22" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.1"/>
+                <text x="559" y="163" fill="#991b1b" font-weight="700">0</text>
+                <rect x="582" y="148" width="46" height="22" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.1"/>
+                <text x="605" y="163" fill="#115e59" font-weight="700">1</text>
+                <rect x="628" y="148" width="46" height="22" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.1"/>
+                <text x="651" y="163" fill="#115e59" font-weight="700">1</text>
+              </g>
+              <text x="688" y="163" font-size="9.5" fill="#475569">← NULL 槽位仅占 1 bit 标记</text>
+
+              <g font-family="monospace" font-size="11" text-anchor="middle">
+                <rect x="490" y="176" width="96" height="28" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.2"/>
+                <text x="538" y="194" fill="#1e3a8a">10 (int64)</text>
+                <rect x="586" y="176" width="96" height="28" fill="#e2e8f0" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3,2"/>
+                <text x="634" y="194" fill="#475569">任意占位</text>
+                <rect x="682" y="176" width="96" height="28" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.2"/>
+                <text x="730" y="194" fill="#1e3a8a">25 (int64)</text>
+                <rect x="778" y="176" width="96" height="28" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.2"/>
+                <text x="826" y="194" fill="#1e3a8a">42 (int64)</text>
+              </g>
+
+              <!-- Arrow string column -->
+              <text x="490" y="226" font-size="11" font-weight="700" fill="#0f172a">city 列（string[pyarrow]）：3 块严格连续缓冲区</text>
+              <g font-family="monospace" font-size="9.5">
+                <text x="490" y="246" fill="#0f766e" font-weight="700">1. Bitmap:</text>
+                <rect x="562" y="234" width="32" height="18" fill="#ccfbf1" stroke="#0f766e" stroke-width="1"/>
+                <text x="578" y="247" text-anchor="middle" fill="#115e59">1</text>
+                <rect x="594" y="234" width="32" height="18" fill="#fee2e2" stroke="#b91c1c" stroke-width="1"/>
+                <text x="610" y="247" text-anchor="middle" fill="#991b1b">0</text>
+                <rect x="626" y="234" width="32" height="18" fill="#ccfbf1" stroke="#0f766e" stroke-width="1"/>
+                <text x="642" y="247" text-anchor="middle" fill="#115e59">1</text>
+                <rect x="658" y="234" width="32" height="18" fill="#ccfbf1" stroke="#0f766e" stroke-width="1"/>
+                <text x="674" y="247" text-anchor="middle" fill="#115e59">1</text>
+
+                <text x="490" y="272" fill="#4338ca" font-weight="700">2. Offset:</text>
+                <rect x="562" y="260" width="44" height="18" fill="#eef2ff" stroke="#4338ca" stroke-width="1"/>
+                <text x="584" y="273" text-anchor="middle" fill="#312e81">0</text>
+                <rect x="606" y="260" width="44" height="18" fill="#eef2ff" stroke="#4338ca" stroke-width="1"/>
+                <text x="628" y="273" text-anchor="middle" fill="#312e81">2</text>
+                <rect x="650" y="260" width="44" height="18" fill="#eef2ff" stroke="#4338ca" stroke-width="1"/>
+                <text x="672" y="273" text-anchor="middle" fill="#312e81">2</text>
+                <rect x="694" y="260" width="44" height="18" fill="#eef2ff" stroke="#4338ca" stroke-width="1"/>
+                <text x="716" y="273" text-anchor="middle" fill="#312e81">4</text>
+                <rect x="738" y="260" width="44" height="18" fill="#eef2ff" stroke="#4338ca" stroke-width="1"/>
+                <text x="760" y="273" text-anchor="middle" fill="#312e81">6</text>
+
+                <text x="490" y="298" fill="#1d4ed8" font-weight="700">3. Data:</text>
+                <rect x="562" y="286" width="84" height="20" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.1"/>
+                <text x="604" y="300" text-anchor="middle" fill="#1e3a8a" font-weight="700">"BJ" (0..2)</text>
+                <rect x="646" y="286" width="84" height="20" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.1"/>
+                <text x="688" y="300" text-anchor="middle" fill="#1e3a8a" font-weight="700">"SH" (2..4)</text>
+                <rect x="730" y="286" width="84" height="20" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.1"/>
+                <text x="772" y="300" text-anchor="middle" fill="#1e3a8a" font-weight="700">"GZ" (4..6)</text>
+              </g>
+              <text x="490" y="321" font-size="9.5" fill="#0f766e">CPU 顺序预取高命中；经 C Data Interface 与 DuckDB / Polars 零拷贝直传</text>
+            </svg>
+            <figcaption><strong>图 3-1：</strong>Arrow 用独立的 1-bit Validity Bitmap 标记空值，并用紧凑连续的 Offset + UTF-8 Data 缓冲区替代离散的 Python 字符串指针，一举消除整型精度退化、字符串对象头膨胀与跨引擎序列化成本。注意：第 $i$ 个字符串的起止字节切片为 <code>[offset[i], offset[i+1])</code>，NULL 行起止相同（长度 0）。</figcaption>
+          </figure>
+
+          <p>
+            在实践中，只需在读取时指定 <code>pd.read_parquet(..., dtype_backend="pyarrow")</code> 或 <code>pd.read_csv(..., engine="pyarrow", dtype_backend="pyarrow")</code>，便能直接享受到 Arrow 后端的完整收益。但需要注意的是，在 Pandas 与传统 Scikit-learn 等老式 NumPy 接口交界处，部分函数尚未原生识别 Arrow 数组，在模型训练入口通常需要通过 <code>to_numpy(dtype=np.float32, na_value=np.nan)</code> 或 <code>dtype="float64"</code> 完成显式边界转换。
+          </p>
+
+          <h3 id="sec-2-mem">3.2.3 内存优化的数学判据：category 盈亏临界点与安全降精度</h3>
+          <p>
+            在单机内存有限的情况下，把低基数字符串列（如城市、渠道、设备类型）转为 <code>category</code> 字典编码是最常见的压缩手段。但它并非“见字符串就转”——如果某列几乎全是唯一值（如 <code>order_id</code> 或用户备注），转成 <code>category</code> 反而会让内存变大。我们可以给出一个精确的盈亏临界推导。
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">推导：category 字典编码的内存盈亏临界点</div>
+            <p>
+              设一列包含 $N$ 行字符串，去重后的唯一取值数为 $k$（即基数 Cardinality），每个字符串在当前后端的平均占用字节数为 $S$（例如传统 Python <code>object</code> 列包含指针与结构体头，$S$ 常在 60～80 字节以上；Arrow 字符串列约为平均 UTF-8 字节数加 4 字节偏移）。字典编码为每个取值分配一个占 $b$ 字节的整型编码（$k \le 127$ 时 $b=1$ 字节 <code>int8</code>，$k \le 32{,}767$ 时 $b=2$ 字节 <code>int16</code>，$k \le 2^{31}-1$ 时 $b=4$ 字节 <code>int32</code>）。
+            </p>
+            <p>
+              原始存储开销约为 $M_{\text{raw}} = N \cdot S$。字典编码后的存储开销由<strong>唯一值字典表</strong>与<strong>全量整型编码数组</strong>两部分组成：$M_{\text{cat}} \approx k \cdot S + N \cdot b$。当压缩真正带来收益时，需满足 $M_{\text{cat}} \lt M_{\text{raw}}$：
+            </p>
+            $$k \cdot S + N \cdot b \lt N \cdot S \iff \frac{k}{N} \lt 1 - \frac{b}{S}$$
+            <p class="derivation-takeaway">
+              <strong>工程判据：</strong>定义唯一率 $r = k/N$。对于常见 <code>object</code> 短字符串（$S \approx 64\,\text{B}$）与 <code>int8/int16</code> 编码（$b = 1\sim 2\,\text{B}$），理论临界值约为 $r \lt 97\%$；但考虑到索引哈希表与连接时的类别字典合并开销，工程上通常设定更保守的阈值 <strong>$k/N \lt 0.3 \sim 0.5$</strong>（或结合 Arrow 实际字节数动态核验 <code>cat.nbytes &lt; raw.nbytes</code>）。反之，对于近乎唯一的 UUID 列（$k \approx N$），强转 <code>category</code> 会同时保留整张字典表和整列整型编码，额外浪费 $N \cdot b$ 字节。
+            </p>
+          </div>
+
+          <p>
+            对于数值列，安全降精度同样需要遵循<strong>无损边界检查</strong>原则：
+          </p>
+          <ul>
+            <li><strong>整型（<code>int64 → int8 / int16 / int32</code> 或无符号 <code>uint*</code>）：</strong>只有在确认该列全量取值（以及未来新增数据的业务上下界）严格落在目标类型表示范围内（如 <code>int8</code> 为 $[-128, 127]$，<code>int32</code> 为 $[-2^{31}, 2^{31}-1]$）时才可降级。特别要防范后续加法运算导致整型<strong>静默回绕溢出</strong>（例如 <code>uint8(250) + uint8(10) == 4</code>）。</li>
+            <li><strong>浮点（<code>float64 → float32</code>）：</strong>内存减半，但有效十进制精度从约 15～17 位降至约 6～7 位（机器精度 $\epsilon \approx 1.19 \times 10^{-7}$）。对于神经网络输入特征与树模型切分通常足够；但若该列用于<strong>累计求和（GMV 总账）、高阶方差或矩阵求逆</strong>（参见 <a href="00-math-foundations.html#sec-3">第 0 章条件数与舍入误差</a>），务必保留 <code>float64</code>，避免“大数吃小数”造成灾难性消去。</li>
+          </ul>
+          <p>
+            至此，我们已经能够干净、省内存且无损精度地把多张原始表装入内存。接下来面临的自然问题是：<strong>如何在内存中对这些表执行分组聚合、多表关联与形态重塑，同时守住第 1 章强调的“粒度一致性”底线？</strong>
+          </p>
+        </section>
+
+        <!-- ==================== 3.3 ==================== -->
+        <section id="sec-3">
+          <h2>3.3 内存中的关系变换：分组、安全连接与重塑</h2>
+          <p>
+            在 <a href="01-sql.html">第 1 章分析型 SQL</a> 中，我们确立了一个贯穿全书的数据工程原则：<strong>每一次聚合与连接操作，本质上都在改变或保持表的粒度（Grain）</strong>。Pandas 的 <code>groupby</code>、<code>merge</code> 以及重塑算子正是这套关系代数在内存中的直接投影。
+          </p>
+
+          <h3 id="sec-3-groupby">3.3.1 Split-Apply-Combine 与 groupby 四大算子契约</h3>
+          <p>
+            Hadley Wickham 提出的 <strong>Split-Apply-Combine</strong> 范式把任何分组计算拆解为三步：按分组键把表切分为若干子表（Split）→ 在每个子表上独立施加函数（Apply）→ 将各组输出拼合为结果（Combine）。在 Pandas 中，Apply 与 Combine 的形状契约直接对应四个语义截然不同的算子：<code>agg</code>、<code>transform</code>、<code>filter</code> 与 <code>apply</code>。如图 3-2 所示：
+          </p>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 920 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="groupby 四大算子维度映射示意图">
+              <defs>
+                <marker id="gbArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+                </marker>
+              </defs>
+
+              <rect x="8" y="8" width="904" height="314" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+              <text x="460" y="34" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">图 3-2：groupby 四大算子的输入-输出维度契约（Split → Apply → Combine）</text>
+
+              <!-- Input Table (Left) -->
+              <rect x="26" y="102" width="136" height="148" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+              <text x="94" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">原表 (N=5 行)</text>
+              <rect x="34" y="110" width="120" height="22" fill="#e2e8f0"/>
+              <text x="94" y="125" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#0f172a">key | val</text>
+              <rect x="34" y="136" width="120" height="20" fill="#dbeafe"/>
+              <text x="94" y="150" text-anchor="middle" font-family="monospace" font-size="10" fill="#1e3a8a">A   | 10</text>
+              <rect x="34" y="158" width="120" height="20" fill="#fef3c7"/>
+              <text x="94" y="172" text-anchor="middle" font-family="monospace" font-size="10" fill="#78350f">B   | 20</text>
+              <rect x="34" y="180" width="120" height="20" fill="#dbeafe"/>
+              <text x="94" y="194" text-anchor="middle" font-family="monospace" font-size="10" fill="#1e3a8a">A   | 30</text>
+              <rect x="34" y="202" width="120" height="20" fill="#ccfbf1"/>
+              <text x="94" y="216" text-anchor="middle" font-family="monospace" font-size="10" fill="#115e59">C   | 5</text>
+              <rect x="34" y="224" width="120" height="20" fill="#fef3c7"/>
+              <text x="94" y="238" text-anchor="middle" font-family="monospace" font-size="10" fill="#78350f">B   | 40</text>
+
+              <!-- Split Column -->
+              <rect x="206" y="88" width="108" height="52" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.3"/>
+              <text x="260" y="109" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">组 A (2 行)</text>
+              <text x="260" y="128" text-anchor="middle" font-family="monospace" font-size="10" fill="#1e3a8a">[10, 30]</text>
+
+              <rect x="206" y="150" width="108" height="52" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/>
+              <text x="260" y="171" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">组 B (2 行)</text>
+              <text x="260" y="190" text-anchor="middle" font-family="monospace" font-size="10" fill="#78350f">[20, 40]</text>
+
+              <rect x="206" y="212" width="108" height="52" rx="6" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.3"/>
+              <text x="260" y="233" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">组 C (1 行)</text>
+              <text x="260" y="252" text-anchor="middle" font-family="monospace" font-size="10" fill="#115e59">[5]</text>
+
+              <line x1="162" y1="150" x2="201" y2="114" stroke="#475569" stroke-width="1.3" marker-end="url(#gbArr)"/>
+              <line x1="162" y1="176" x2="201" y2="176" stroke="#475569" stroke-width="1.3" marker-end="url(#gbArr)"/>
+              <line x1="162" y1="202" x2="201" y2="238" stroke="#475569" stroke-width="1.3" marker-end="url(#gbArr)"/>
+
+              <!-- 4 Operator Cards (Right) -->
+              <!-- 1. agg -->
+              <rect x="372" y="58" width="522" height="56" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+              <text x="390" y="81" font-size="12" font-weight="700" fill="#1d4ed8">1. agg() · 多对一汇总</text>
+              <text x="390" y="100" font-size="10" fill="#334155">契约：每组压缩为 1 行 → 输出 K=3 行（等效 SQL GROUP BY）</text>
+              <rect x="748" y="66" width="132" height="40" rx="5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.1"/>
+              <text x="814" y="82" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#1e3a8a">A:20 | B:30 | C:5</text>
+              <text x="814" y="98" text-anchor="middle" font-size="9" fill="#64748b">索引变为分组键</text>
+
+              <!-- 2. transform -->
+              <rect x="372" y="122" width="522" height="56" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+              <text x="390" y="145" font-size="12" font-weight="700" fill="#0f766e">2. transform() · 等长广播回原表</text>
+              <text x="390" y="164" font-size="10" fill="#334155">契约：严格保持 N=5 行与原索引顺序（等效 SQL 窗口函数 OVER）</text>
+              <rect x="748" y="130" width="132" height="40" rx="5" fill="#ffffff" stroke="#0f766e" stroke-width="1.1"/>
+              <text x="814" y="146" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#115e59">[20, 30, 20, 5, 30]</text>
+              <text x="814" y="162" text-anchor="middle" font-size="9" fill="#64748b">可直接赋值为新列</text>
+
+              <!-- 3. filter -->
+              <rect x="372" y="186" width="522" height="56" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+              <text x="390" y="209" font-size="12" font-weight="700" fill="#b45309">3. filter() · 整组布尔筛选</text>
+              <text x="390" y="228" font-size="10" fill="#334155">契约：组级返回 True/False，保留满足组的所有原始行（等效 SQL HAVING）</text>
+              <rect x="748" y="194" width="132" height="40" rx="5" fill="#ffffff" stroke="#b45309" stroke-width="1.1"/>
+              <text x="814" y="210" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#78350f">len(g)&gt;=2 → 4 行</text>
+              <text x="814" y="226" text-anchor="middle" font-size="9" fill="#64748b">整组剔除 C</text>
+
+              <!-- 4. apply -->
+              <rect x="372" y="250" width="522" height="56" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.5"/>
+              <text x="390" y="273" font-size="12" font-weight="700" fill="#b91c1c">4. apply() · 通用任意形状兜底</text>
+              <text x="390" y="292" font-size="10" fill="#334155">契约：最灵活但逐组回调 Python，无 C 级快路径（仅无法向量化时使用）</text>
+              <rect x="748" y="258" width="132" height="40" rx="5" fill="#ffffff" stroke="#b91c1c" stroke-width="1.1"/>
+              <text x="814" y="274" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#991b1b">标量 / 行 / 任意子表</text>
+              <text x="814" y="290" text-anchor="middle" font-size="9" fill="#64748b">易退化为 Python 循环</text>
+
+              <!-- Arrows from Split to Ops -->
+              <path d="M 314 114 L 344 114 L 344 86 L 367 86" fill="none" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#gbArr)"/>
+              <path d="M 314 176 L 344 176 L 344 150 L 367 150" fill="none" stroke="#0f766e" stroke-width="1.4" marker-end="url(#gbArr)"/>
+              <path d="M 314 176 L 344 176 L 344 214 L 367 214" fill="none" stroke="#b45309" stroke-width="1.4" marker-end="url(#gbArr)"/>
+              <path d="M 314 238 L 344 238 L 344 278 L 367 278" fill="none" stroke="#b91c1c" stroke-width="1.4" marker-end="url(#gbArr)"/>
+
+              <text x="260" y="295" text-anchor="middle" font-size="9.5" fill="#64748b">提示：按 category 分组务必设</text>
+              <text x="260" y="309" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#b91c1c">observed=True</text>
+            </svg>
+            <figcaption><strong>图 3-2：</strong>将 <code>groupby</code> 需求优先映射到前三种契约明确的内置算子（<code>agg</code> / <code>transform</code> / <code>filter</code>），能直接走 Cython 向量化快路径并避免 <code>apply</code> 带来的形状惊喜与性能悬崖。</figcaption>
+          </figure>
+
+          <p>
+            使用 <code>groupby</code> 时有三处高频工程细节值得养成习惯：
+          </p>
+          <ol>
+            <li><strong>命名聚合（Named Aggregation）消除多级列名：</strong>使用 <code>df.groupby("user_id", as_index=False).agg(order_cnt=("order_id", "nunique"), gmv_sum=("gmv", "sum"))</code> 直接生成扁平、语义清晰的列名，省去手工拍平 <code>MultiIndex</code> 列名的麻烦。</li>
+            <li><strong>小心分组键中的缺失值与未观测类别：</strong>默认 <code>dropna=True</code> 会静默丢弃分组键为 <code>NaN/pd.NA</code> 的整组记录——在做财务对账时务必设 <code>dropna=False</code> 核查无主订单。更隐蔽的爆炸点在于<strong>对多个 <code>category</code> 列同时分组</strong>：旧版本默认 <code>observed=False</code> 会强行生成所有类别的<strong>笛卡尔积组合</strong>（例如 100 城市 × 500 品牌 × 100 渠道 = 500 万个几乎全空的组），瞬间撑爆内存；务必显式传递 <code>observed=True</code>。</li>
+            <li><strong>慎用 <code>transform</code> 配合匿名 lambda：</strong><code>df.groupby("g")["x"].transform("mean")</code> 会走 C 级分组均值快路径；若写成 <code>transform(lambda s: s - s.mean())</code> 则仍逐组执行 Python 回调。正确的向量化写法是 <code>df["x"] - df.groupby("g")["x"].transform("mean")</code>，速度往往相差数十倍。</li>
+          </ol>
+
+          <h3 id="sec-3-merge">3.3.2 安全连接 merge：基数校验与未匹配诊断</h3>
+          <p>
+            在底层实现上，<code>pd.merge</code> 面对等值键连接主要采用 <strong>Hash Join</strong>（构建连接键哈希表并探测匹配行，时间复杂度平均 $O(n + m)$）；而当连接键已知有序或执行非等值区间对齐（如后文 <code>merge_asof</code>）时，则切换为 <strong>Sort-Merge Join</strong>。无论底层算法如何，业务代码中最具破坏性的错误都来自同一个源头：<strong>以为是“多对一（<code>many_to_one</code>）”维度关联，结果维表里存在重复主键，静默退化为多对多扇出（Fan-out）</strong>，导致下游订单量与总金额被凭空放大数倍且程序不报任何错误。
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>Python — 防御性 merge 契约：validate + indicator + 同键空值核查</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python"># 假设 orders 每行一笔订单，user_dim 理应每个 user_id 唯一
+enriched = pd.merge(
+    orders,
+    user_dim[["user_id", "city", "tier"]],
+    on="user_id",
+    how="left",
+    validate="many_to_one",   # 若 user_dim 出现重复 user_id，立刻抛出 MergeError！
+    indicator="_merge_flag",  # 生成 'left_only' / 'both' / 'right_only' 诊断列
+)
+
+# 核查未匹配比例（数据质量监控指标）
+unmatched_rate = (enriched["_merge_flag"] == "left_only").mean()
+assert len(enriched) == len(orders), "LEFT JOIN 行数发生变化！"
+enriched = enriched.drop(columns=["_merge_flag"])</code></pre>
+          </div>
+
+          <div class="pitfall-box">
+            <div class="box-title">常见陷阱：Pandas merge 与 SQL JOIN 对 NULL 键的处理差异</div>
+            <p>
+              在 <a href="01-sql.html">第 1 章 SQL</a> 中，<code>NULL = NULL</code> 求值为 <code>UNKNOWN</code>，因此两张表的空连接键<strong>不会</strong>相互匹配。然而在 Pandas 的 <code>pd.merge</code>（以及 <code>groupby</code> 与 <code>index</code> 对齐）中，<strong>缺失值 <code>NaN / pd.NA</code> 默认会被视为彼此相等而互相匹配</strong>！如果左右表各有 1,000 条 <code>user_id</code> 为空值的脏记录，直接 <code>merge(on="user_id")</code> 会瞬间制造出 $1{,}000 \times 1{,}000 = 100\text{ 万}$ 行幽灵笛卡尔积。连接前务必显式检查或隔离空连接键。
+            </p>
+          </div>
+
+          <h3 id="sec-3-reshape">3.3.3 宽长表重塑与嵌套展开</h3>
+          <p>
+            关系数据在“方便人类查看报表（宽表）”与“方便聚合、绘图及模型消费（长表 / 整洁数据 Tidy Data）”之间需要频繁切换。下表总结了五个核心重塑算子的几何语义与常见误区：
+          </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>算子</th>
+                  <th>方向与作用</th>
+                  <th>重复键行为</th>
+                  <th>典型业务场景与注意事项</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>pd.melt()</code></td>
+                  <td>宽表 → 长表（将多列数值折叠为 <code>variable/value</code> 两列）</td>
+                  <td>不做聚合，行数乘以待折叠列数</td>
+                  <td>把 <code>jan_gmv, feb_gmv, mar_gmv</code> 折叠为 <code>month, gmv</code> 以做时序分组</td>
+                </tr>
+                <tr>
+                  <td><code>df.pivot()</code></td>
+                  <td>长表 → 宽表（纯轴重排）</td>
+                  <td><strong>直接报错</strong>（<code>ValueError</code>）</td>
+                  <td>适合断言 <code>(index, columns)</code> 组合严格唯一时的无损透视</td>
+                </tr>
+                <tr>
+                  <td><code>df.pivot_table()</code></td>
+                  <td>长表 → 宽表（分组聚合 + 透视）</td>
+                  <td>按 <code>aggfunc</code> 聚合（默认 <code>mean</code>）</td>
+                  <td>制作“城市 × 品类”交叉留存/GMV 矩阵；同样记得传 <code>observed=True</code></td>
+                </tr>
+                <tr>
+                  <td><code>stack()</code> / <code>unstack()</code></td>
+                  <td>在列索引（<code>columns</code>）与行索引（<code>index</code>）间旋转最内层级别</td>
+                  <td><code>unstack()</code> 遇重复索引报错</td>
+                  <td>与 <code>MultiIndex</code> 分组结果无缝衔接；空交叉格默认填 <code>NaN</code>（可用 <code>fill_value=0</code>）</td>
+                </tr>
+                <tr>
+                  <td><code>df.explode(col)</code></td>
+                  <td>把单元格内的列表/元组按行炸开</td>
+                  <td>拉长表的粒度（变为“订单 × 标签”）</td>
+                  <td>解析商品多标签或 JSON 数组；<strong>展开后若再求订单金额 <code>sum()</code> 会重复计数</strong>，务必先留存粒度标识或 <code>reset_index(drop=True)</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            到此为止，我们已经掌握了如何在静态截面上清洗、聚合与关联多张表格。但真实世界的建模任务很少发生在静止的横截面上：<strong>用户行为是一条随时间不断延伸的事件流。如何在构造“滚动统计、历史偏好与跨流特征”时，确保第 $t$ 时刻的样本绝不偷看任何 $t$ 之后的信息？</strong>这就是下一节的核心课题。
+          </p>
+        </section>
+
+        <!-- ==================== 3.4 ==================== -->
+        <section id="sec-4">
+          <h2>3.4 时间序列与防未来泄露特征工程</h2>
+          <p>
+            要把按时间戳记录的业务事件表转化成可以安全输入 <a href="06-machine-learning.html">第 6 章机器学习模型</a> 的训练样本 $(x_t, y_t)$，我们必须面对一条绝对不容妥协的因果约束：<strong>预测时刻 $t$ 的目标 $y_t$ 时，特征向量 $x_t$ 只能由严格早于（或在实时推断中确实已经落库于）时刻 $t$ 的信息构造而成</strong>。离线实验中看似微不足道的一行代码越界，往往会让交叉验证指标虚高，却在真实线上推断时彻底失灵。
+          </p>
+
+          <h3 id="sec-4-rolling">3.4.1 滚动窗口（rolling）与指数加权递推（ewm）</h3>
+          <p>
+            描述“某用户或商品近期表现”最朴素的工具是滚动窗口聚合。但在实际数据里，事件并非均匀发生：例如某商品周二、周三零成交没有写入日志行，那么<strong>按观测行数滚动 <code>rolling(7)</code></strong> 与 <strong>按日历时间滚动 <code>rolling("7D")</code></strong> 计算出的均值在语义上完全不同。
+          </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>窗口定义</th>
+                  <th>窗口物理边界</th>
+                  <th>缺失日期 / 不等间隔采样下的表现</th>
+                  <th>前提与关键参数</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>rolling(window=7)</code></td>
+                  <td>当前行及此前共 7 条<strong>记录</strong></td>
+                  <td>若缺失 5 天日志，窗口实际拉长至 12 个自然日，混入陈旧行为</td>
+                  <td>适合严格等间隔网格（先补齐日期并用 0/前向填充）；或“最近 7 次点击”这类次数窗口</td>
+                </tr>
+                <tr>
+                  <td><code>rolling(window="7D")</code></td>
+                  <td>时间区间 $(t - 7\text{天},\; t]$</td>
+                  <td>严格锁定真实 7 天物理时长，窗口内有几条记录就聚合几条</td>
+                  <td>索引须为单调递增 <code>DatetimeIndex</code>（或指定 <code>on="ts"</code>）；常用 <code>closed="left"</code> 排除当前时刻 $t$ 自身</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            等权滚动窗口还存在一个结构性弱点：第 7 天前的一笔大额交易在今天仍与昨天的交易权重完全相同，而到了明天会瞬间权重归零，造成特征曲线的阶梯状跳变。为了赋予近期观测更高的灵敏度并平滑衰减历史噪声，我们自然引入<strong>指数加权移动平均（EWM，<code>s.ewm(...)</code>）</strong>。
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">推导：ewm 中 adjust=True 与 adjust=False 的递推权重及半衰期换算</div>
+            <p>
+              给定平滑系数 $\alpha \in (0, 1]$，记 $r = 1 - \alpha$，时间序列为 $x_0, x_1, \dots, x_t$。Pandas 的 <code>ewm</code> 提供两种归一化口径：
+            </p>
+            <ul>
+              <li><strong><code>adjust=True</code>（默认，有限历史精确归一化）：</strong>直接按指数衰减权重对已观测样本做加权平均，避免序列起步时的初始化偏差：
+                $$\hat{y}_t = \frac{\sum_{i=0}^{t} (1 - \alpha)^{t - i} x_i}{\sum_{i=0}^{t} (1 - \alpha)^{t - i}} = \frac{x_t + r x_{t-1} + r^2 x_{t-2} + \cdots + r^t x_0}{1 + r + r^2 + \cdots + r^t}$$
+                当 $t \to \infty$ 时，分母趋近 $\frac{1}{1-r} = \frac{1}{\alpha}$，权重之和收敛于 $1$。</li>
+              <li><strong><code>adjust=False</code>（一阶 IIR 在线递推）：</strong>假定 $t=0$ 时 $\hat{y}_0 = x_0$，后续按标准指数平滑递推更新（工程流式系统最常用）：
+                $$\hat{y}_t = (1 - \alpha)\,\hat{y}_{t-1} + \alpha\,x_t = r^t x_0 + \alpha \sum_{i=1}^{t} r^{t - i} x_i$$
+                注意两者在序列前段差异显著（<code>adjust=False</code> 给首项 $x_0$ 赋予了远高于后续递推项的权重），但在 $t \gg 1/\alpha$ 后迅速趋同。</li>
+            </ul>
+            <p>
+              业务上我们往往更喜欢用“<strong>半衰期 $h$（<code>halflife</code>）</strong>”来设定衰减速度，即经过 $h$ 个步长后旧观测权重恰好衰减为原来的一半：
+              $$(1 - \alpha)^h = \frac{1}{2} \implies \alpha = 1 - \exp\!\left(-\frac{\ln 2}{h}\right)$$
+              此外，<code>ewm</code> 还支持通过中心质量 <code>com</code> 或跨度 <code>span</code> 参数化，换算关系为 $\alpha = \frac{1}{1 + \text{com}} = \frac{2}{\text{span} + 1}$。若时间点间隔不等，Pandas 2.x 还可直接传入 <code>times=df["ts"]</code> 与 <code>halflife="3D"</code> 实现按真实物理时间差的连续指数衰减。
+            </p>
+            <p class="derivation-takeaway">
+              <strong>直觉小结：</strong>在短序列或冷启动用户特征中优先使用 <code>adjust=True</code> 以消除初值 $x_0$ 的过度主导；在超长序列在线维护状态时，<code>adjust=False</code> 只需保存单个标量 $\hat{y}_{t-1}$ 即可 $O(1)$ 内存递推。
+            </p>
+          </div>
+
+          <h3 id="sec-4-asof">3.4.2 异步时间序列点对点因果对齐：merge_asof</h3>
+          <p>
+            许多现实业务表无法通过精确时间戳等值 <code>merge</code> 关联：例如“曝光点击日志”发生在 <code>10:03:17.420</code>，而“用户会员等级快照表”按变更触发，最近一次变更是 <code>09:58:02.000</code>；或者高频订单成交需要挂接最近一笔已发生的盘口报价。此时必须采用<strong>非精确时间近邻对齐——<code>pd.merge_asof</code></strong>：
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>Python — 严格因果的异步时间对齐 merge_asof</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python"># 铁律：两侧必须先按时间键全局升序排列（若含 by 实体键，时间键仍须整体单调）
+events = events.sort_values("event_ts")
+snapshots = snapshots.sort_values("snap_ts")
+
+# 对每笔事件，向过去寻找同一用户最近一次（且不超过 7 天前）已生效的画像快照
+aligned = pd.merge_asof(
+    events,
+    snapshots[["user_id", "snap_ts", "credit_score", "tier"]],
+    left_on="event_ts",
+    right_on="snap_ts",
+    by="user_id",                 # 按实体精确匹配后再做时间向后近邻
+    direction="backward",         # 绝对禁止在特征构造中使用 'forward' 或 'nearest'！
+    allow_exact_matches=False,    # 严格 snap_ts &lt; event_ts，防范同毫秒日志自引用泄露
+    tolerance=pd.Timedelta("7D"), # 超过 7 天的过期快照视为缺失，防止挂接僵尸状态
+)</code></pre>
+          </div>
+
+          <p>
+            这四个参数共同构成了点对点时间对齐（Point-in-Time Join）的防线：<code>direction="backward"</code> 保证只检索历史；<code>allow_exact_matches=False</code> 消除同时间戳并行事件写入竞争导致的自引用；<code>tolerance</code> 截断过时快照（例如半年前的旧信用分已丧失参考价值，宁可置空并由模型学出缺失语义）；底层实现采用双指针 <strong>Sort-Merge</strong> 扫描，时间复杂度仅 $O(n + m)$（排序主导为 $O(n \log n + m \log m)$）。
+          </p>
+
+          <h3 id="sec-4-leak">3.4.3 防未来泄露三大准则与经验贝叶斯 Target Encoding</h3>
+          <p>
+            回顾离线建模中最容易悄然发生的“时间穿越（Data Leakage）”，它们几乎都可以归结为同一根源：<strong>在构建第 $t$ 时刻的特征时，不经意地跨过了时刻 $t$ 这条因果红线</strong>。图 3-3 将正确的因果窗口与典型的错误跨越并列对比：
+          </p>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 920 326" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="时间序列特征工程防穿越时间轴图">
+              <defs>
+                <marker id="tlArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+                </marker>
+                <marker id="tlRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+                </marker>
+                <marker id="tlTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+                </marker>
+              </defs>
+
+              <rect x="8" y="8" width="904" height="310" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+              <text x="460" y="34" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">图 3-3：时间序列特征工程防穿越时间轴（决策时刻 t 的因果红线）</text>
+
+              <!-- Time axis -->
+              <line x1="54" y1="74" x2="866" y2="74" stroke="#334155" stroke-width="2" marker-end="url(#tlArr)"/>
+              <text x="874" y="78" font-size="11" font-weight="700" fill="#334155">时间</text>
+
+              <!-- Ticks -->
+              <g font-family="monospace" font-size="10.5" text-anchor="middle" fill="#334155">
+                <line x1="120" y1="68" x2="120" y2="80" stroke="#334155" stroke-width="1.5"/>
+                <text x="120" y="61">t-4</text>
+                <line x1="230" y1="68" x2="230" y2="80" stroke="#334155" stroke-width="1.5"/>
+                <text x="230" y="61">t-3</text>
+                <line x1="340" y1="68" x2="340" y2="80" stroke="#334155" stroke-width="1.5"/>
+                <text x="340" y="61">t-2</text>
+                <line x1="450" y1="68" x2="450" y2="80" stroke="#334155" stroke-width="1.5"/>
+                <text x="450" y="61">t-1</text>
+                <line x1="560" y1="66" x2="560" y2="82" stroke="#b91c1c" stroke-width="2.5"/>
+                <text x="560" y="59" font-weight="700" fill="#b91c1c">当前时刻 t</text>
+                <line x1="670" y1="68" x2="670" y2="80" stroke="#64748b" stroke-width="1.5"/>
+                <text x="670" y="61" fill="#64748b">t+1</text>
+                <line x1="780" y1="68" x2="780" y2="80" stroke="#64748b" stroke-width="1.5"/>
+                <text x="780" y="61" fill="#64748b">t+2</text>
+              </g>
+
+              <!-- Vertical Causal Line at t -->
+              <line x1="560" y1="84" x2="560" y2="294" stroke="#b91c1c" stroke-width="2" stroke-dasharray="6,4"/>
+              <rect x="572" y="88" width="290" height="22" rx="4" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+              <text x="717" y="103" text-anchor="middle" font-size="10" font-weight="700" fill="#991b1b">禁区：t 时刻目标 y_t 及全部未来事件</text>
+
+              <!-- Row 1: Correct shift(1) + rolling -->
+              <rect x="108" y="118" width="356" height="36" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.6"/>
+              <text x="286" y="140" text-anchor="middle" font-size="11" font-weight="700" fill="#115e59">正确 ①：先 groupby.shift(1) 再 rolling('7D')</text>
+              <line x1="464" y1="136" x2="552" y2="136" stroke="#0f766e" stroke-width="1.8" marker-end="url(#tlTeal)"/>
+              <text x="510" y="128" text-anchor="middle" font-size="9.5" fill="#0f766e">不含 t</text>
+
+              <!-- Row 2: Correct merge_asof backward -->
+              <circle cx="388" cy="184" r="7" fill="#0f766e"/>
+              <text x="260" y="188" text-anchor="middle" font-size="11" font-weight="700" fill="#115e59">正确 ②：merge_asof(backward, allow_exact=False)</text>
+              <line x1="395" y1="184" x2="552" y2="184" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="4,2" marker-end="url(#tlTeal)"/>
+              <text x="472" y="176" text-anchor="middle" font-size="9.5" fill="#0f766e">距 t ≤ tolerance</text>
+
+              <!-- Row 3: Wrong rolling includes t / center=True -->
+              <rect x="218" y="218" width="468" height="36" rx="6" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.6"/>
+              <text x="452" y="240" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">错误 A：未 shift(1) 包含 y_t 或设 center=True 跨越未来</text>
+              <text x="772" y="240" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">✗ 目标泄露</text>
+
+              <!-- Row 4: Wrong global stat / nearest / forward -->
+              <rect x="108" y="264" width="690" height="36" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="1.6"/>
+              <text x="453" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="#78350f">错误 B：全表 fit 均值/分位数、全表 Target Encoding 或 merge_asof(nearest/forward)</text>
+              <line x1="560" y1="264" x2="664" y2="264" stroke="#b91c1c" stroke-width="2" marker-end="url(#tlRed)"/>
+              <text x="842" y="286" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">✗ 未来泄露</text>
+            </svg>
+            <figcaption><strong>图 3-3：</strong>时刻 $t$ 是一条不可逾越的因果红线。凡是在生成特征 $x_t$ 时接触了 $y_t$ 本身、$t$ 之后的快照或全数据集统计量，都会导致离线评估失真。</figcaption>
+          </figure>
+
+          <p>
+            据此，我们将防未来泄露收束为三条可逐项代码审查的工程准则：
+          </p>
+          <ol>
+            <li><strong>准则一：因果移位 <code>shift(1)</code> 严格先于滚动与差分。</strong>针对按“用户/商品”分组的序列，必须先按 <code>(entity_id, ts)</code> 排序，再在<strong>组内</strong>先执行 <code>shift(1)</code> 后做 <code>rolling</code> / <code>ewm</code> / <code>expanding</code>（或者对时间窗使用 <code>closed="left"</code>）。切记绝不能脱离 <code>groupby</code> 直接对整张长表调用 <code>shift(1)</code>，否则上一位用户的末笔交易会串行污染下一位用户的首笔记录。</li>
+            <li><strong>准则二：一切统计变换仅在训练折（Train Fold）拟合。</strong>包括缺失值填充均值/中位数、标准化缩放、异常值截断分位数以及高基数词表映射，都必须在时间切分的训练集上 <code>fit</code>，验证集与测试集严格只调用 <code>transform</code>。对于时间序列验证，应采用 Expanding / Sliding Window 时序切分而非随机 <code>KFold</code>。</li>
+            <li><strong>准则三：高基数类别使用经验贝叶斯平滑的 Expanding / Out-of-Fold Target Encoding。</strong>直接按类别计算全表目标均值 $\bar{y}_c = \frac{1}{n_c}\sum_{i \in c} y_i$ 存在两重致命缺陷：其一，当某类别是长尾稀有值（例如 $n_c = 1$ 且恰好成交一次）时，估计值 $\bar{y}_c = 1.0$ 会严重过拟合；其二，样本 $i$ 自身的标签 $y_i$ 直接参与了自身特征的计算，造成隐蔽的目标泄露。</li>
+          </ol>
+
+          <div class="derivation-box">
+            <div class="box-title">经验贝叶斯平滑（Empirical Bayes / m-Estimate）Target Encoding</div>
+            <p>
+              在二分类或回归任务中，将全局均值 $\bar{y}$ 视为各类别期望的先验中心，将观测到的类别均值 $\bar{y}_c$ 视为样本似然证据。在共轭先验（如 Beta-Binomial 或正态-正态）下，后验期望呈现为先验与样本均值的精度加权收缩：
+            </p>
+            $$\hat{\mu}_c = \frac{n_c\,\bar{y}_c + m\,\bar{y}}{n_c + m} = \underbrace{\frac{n_c}{n_c + m}}_{\lambda(n_c)}\,\bar{y}_c + \underbrace{\frac{m}{n_c + m}}_{1 - \lambda(n_c)}\,\bar{y}$$
+            <p>
+              其中平滑强度 $m \gt 0$ 可理解为“赋予先验均值 $\bar{y}$ 的等效伪样本量”。当某新类别刚出现（$n_c = 0$）时，$\hat{\mu}_c = \bar{y}$；当样本量极小（$n_c \ll m$）时，估计值被稳健地拉向全局均值，抑制方差爆发；当样本足够多（$n_c \gg m$）时，$\lambda(n_c) \to 1$，完全信任该类别自身的真实表现。
+            </p>
+            <p class="derivation-takeaway">
+              <strong>防穿越实现形态：</strong><br />
+              （a）<strong>时序 Expanding 形式</strong>（强时序任务）：先按时间升序排列，对每个类别仅使用严格早于当前行的累计标签和与累计计数（即组内 <code>cumsum() - y</code> 与 <code>cumcount()</code>）：
+              $$\hat{\mu}_{c, t} = \frac{\left(\sum_{s \lt t,\, c_s = c} y_s\right) + m\,\bar{y}_{t^-}}{n_{c, t^-} + m}$$
+              其中 $\bar{y}_{t^-}$ 亦为严格早于 $t$ 的全局累计均值（首行无历史时取训练期先验或 <code>NaN</code>）。<br />
+              （b）<strong>Out-of-Fold（OOF）形式</strong>（非强时序横截面任务）：将训练集分为 $K$ 折，第 $k$ 折样本的编码仅由其余 $K-1$ 折计算得出，测试集则使用全部训练集统计量。
+            </p>
+          </div>
+          <p>
+            至此，我们完整走通了“正确性优先”的数据工程链条。然而，在真实工作流中，一份逻辑完全正确、毫无穿越漏洞的 Pandas 流水线，却可能因为写法不当而在千万行数据上跑出数十分钟乃至触发 OOM。下一节将补齐最后一块拼图：<strong>性能阶梯、列存 I/O 与现代单机引擎的合理分工</strong>。
+          </p>
+        </section>
+
+        <!-- ==================== 3.5 ==================== -->
+        <section id="sec-5">
+          <h2>3.5 大表性能阶梯与现代单机引擎分工</h2>
+          <p>
+            编写高性能表格代码的第一原则并不是盲目追求微小的语法技巧，而是<strong>看清数据在内存中的搬运成本与 Python 解释器循环开销</strong>。
+          </p>
+
+          <h3 id="sec-5-perf">3.5.1 块碎片化与从行迭代到向量化的性能阶梯</h3>
+          <p>
+            在传统的 <code>BlockManager</code> 中，同一 <code>dtype</code> 的多列会被打包存放在一块连续的二维 NumPy 矩阵里。然而，如果你在循环里反复执行 <code>df[f"feat_{i}"] = ...</code> 逐列追加上百个新特征，Pandas 会不断分配独立的小块，导致内部内存布局严重碎片化——触发经典的 <code>PerformanceWarning: DataFrame is highly fragmented</code>，后续每一次操作都会退化为大量碎块遍历与拷贝。正确做法是<strong>先把新列放进 Python 字典，最后用 <code>pd.concat([df, pd.DataFrame(new_cols, index=df.index)], axis=1)</code> 一次性横向拼接</strong>。
+          </p>
+          <p>
+            在行级运算层面，从最慢到最快的演进阶梯如表所示（以百万行数值条件运算为典型参照，具体倍数随硬件与算子复杂度而异）：
+          </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>性能阶梯</th>
+                  <th>典型写法</th>
+                  <th>相对耗时量级</th>
+                  <th>底层瓶颈 / 加速机理</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1. 最慢</td>
+                  <td><code>df.iterrows()</code></td>
+                  <td>~1000×</td>
+                  <td>每一行都重新装箱生成一个带索引的新 <code>pd.Series</code>，并可能发生整行类型上转</td>
+                </tr>
+                <tr>
+                  <td>2. 慢</td>
+                  <td><code>df.itertuples(index=False)</code></td>
+                  <td>~50～100×</td>
+                  <td>免去 <code>Series</code> 装箱，返回轻量 <code>namedtuple</code>，但仍停留在 Python 字节码循环</td>
+                </tr>
+                <tr>
+                  <td>3. 较慢</td>
+                  <td><code>df.apply(fn, axis=1)</code></td>
+                  <td>~100～500×</td>
+                  <td>本质仍是逐行打包为 <code>Series</code> 后回调 Python 函数，并无并行或向量化奇迹</td>
+                </tr>
+                <tr>
+                  <td>4. 快</td>
+                  <td>Pandas 向量化 / <code>np.where</code> / <code>.str</code></td>
+                  <td>~2～5×</td>
+                  <td>循环下沉至 C / Cython / Arrow 内核，但仍含索引对齐校验与中间临时列分配</td>
+                </tr>
+                <tr>
+                  <td>5. 最快</td>
+                  <td><code>df[col].to_numpy()</code> + NumPy 原生</td>
+                  <td><strong>1×（基准）</strong></td>
+                  <td>剥离标签检查直接操作连续缓冲区（见 <a href="02-numpy.html">第 2 章</a>），多条件用 <code>np.select</code>；大表达式可配合 <code>df.eval()</code> 降中间内存</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="sec-5-engine">3.5.2 Parquet 列存下推、流式分块与三引擎选型</h3>
+          <p>
+            当数据规模突破单机可用内存的 1/3 时（经验上 Pandas 执行连接与排序往往需要原始表体积 3～5 倍的峰值内存），优化必须前移到 <strong>I/O 与计算引擎选择</strong>两个层面：
+          </p>
+          <ul>
+            <li><strong>Parquet 列投影与谓词下推：</strong>相比纯文本 CSV，Parquet 按列压缩存储并在每个 Row Group 头部记录最小/最大值统计信息。读取时传入 <code>columns=["user_id", "ts", "gmv"]</code>（列投影）与 <code>filters=[("dt", "&gt;=", "2026-01-01")]</code>（谓词下推），磁盘 I/O 与反序列化可以直接跳过无关列与不满足条件的行组，往往将耗时和内存削减一个数量级。</li>
+            <li><strong>分块流式聚合与在线合并：</strong>若必须用 Pandas 扫描超内存文件（如 <code>pd.read_csv(..., chunksize=200_000)</code> 或 <code>pyarrow.dataset</code> 逐批读取），切忌把所有分块攒在列表里再 <code>concat</code>。正确思路是<strong>只维护紧凑的中间充分统计量</strong>：求和与计数直接累加；而均值与方差则借用 <a href="00-math-foundations.html#sec-3">第 0 章数值分析</a> 中的稳定单遍合并思想（Chan 并行合并公式）：设有两个批次 $(n_A, \bar{x}_A, M_{2,A})$ 与 $(n_B, \bar{x}_B, M_{2,B})$（其中 $M_2 = \sum (x_i - \bar{x})^2$），令 $n = n_A + n_B$、$\delta = \bar{x}_B - \bar{x}_A$，则合并后的总均值与离差平方和为：
+              $$\bar{x} = \bar{x}_A + \delta \cdot \frac{n_B}{n}, \qquad M_2 = M_{2,A} + M_{2,B} + \delta^2 \cdot \frac{n_A n_B}{n}$$
+              既只需 $O(1)$ 内存，又规避了传统 $\sum x_i^2 - n\bar{x}^2$ 导致的灾难性消去误差。</li>
+          </ul>
+          <p>
+            最后，成熟的算法与数据工程师并不会执着于用单一工具解决所有体量的问题。下表客观对比了当前单机数据生态三大主力引擎的边界与协作模式：
+          </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>维度</th>
+                  <th>Pandas（PyArrow 后端）</th>
+                  <th>Polars</th>
+                  <th>DuckDB</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>核心接口</td>
+                  <td>命令式 Python DataFrame / Series API</td>
+                  <td>表达式 API + Eager / Lazy DataFrame</td>
+                  <td>标准分析型 SQL（OLAP）</td>
+                </tr>
+                <tr>
+                  <td>执行引擎与并行</td>
+                  <td>单线程为主（Arrow 部分内核多线程）；无全局查询优化器</td>
+                  <td>Rust 原生引擎，全链路多线程 SIMD，Lazy 模式自带逻辑/物理优化器</td>
+                  <td>C++ 向量化火山/批处理引擎，多线程，内置成熟 CBO 查询优化器</td>
+                </tr>
+                <tr>
+                  <td>内存与超内存能力</td>
+                  <td>严格内存驻留（常需 3～5× 峰值）；手动分块</td>
+                  <td>内存效率极高；Streaming 引擎支持部分算子流式溢写</td>
+                  <td>原生支持<strong>磁盘溢写（Out-of-core Spilling）</strong>，可稳健处理远超 RAM 的表</td>
+                </tr>
+                <tr>
+                  <td>生态兼容与特长</td>
+                  <td>与 sklearn / LightGBM / statsmodels / 可视化生态无缝贴合；<code>merge_asof</code> 与复杂时序工具成熟</td>
+                  <td>高速 ETL、复杂列式表达式管道、严格类型系统（无模糊 Index 概念）</td>
+                  <td>直接对多文件 Parquet / CSV / Pandas / Arrow 零拷贝跑 SQL 多表 Join 与聚合</td>
+                </tr>
+                <tr>
+                  <td>典型推荐量级与分工</td>
+                  <td><strong>&lt; 2～5 GB</strong>：探索分析、模型特征最终封装与生态对接</td>
+                  <td><strong>1 GB～50 GB</strong>：高频生产级特征管道与重型 ETL 重构</td>
+                  <td><strong>1 GB～100+ GB</strong>：复杂多表关联、窗口聚合与本地数仓预筛</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="insight-box">
+            <div class="box-title">推荐的现代单机协作流水线</div>
+            <p>
+              借助 Apache Arrow 零拷贝协议，这三个工具并不是非此即彼的替代关系，而是极佳的组合：<strong>先用 DuckDB 直接对着本地或对象存储上的 Parquet 分区完成重型过滤、去重与多表关联 → 通过 <code>.to_arrow_table()</code> 零拷贝交给 Polars 或 Pandas → 在特征宽度已收敛至数百兆级别后，接入 Pandas / NumPy 进行最终建模接口对接与可视化诊断。</strong>
+            </p>
+          </div>
+
+          <h3 id="sec-5-scripts">3.5.3 两套完整干净的 Python 实战脚本</h3>
+          <p>
+            下面提供两套可直接投入工程复用的脚本：脚本 A 实现了结合大整数精度保护与 <code>category</code> 临界值核验的自动内存优化器；脚本 B 演示了一套端到端的防穿越特征工程流水线。
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>Python — 实战脚本 A：带精度保护与盈亏核验的自动内存优化器</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+
+def optimize_dataframe_memory(
+    df: pd.DataFrame,
+    *,
+    allow_float32: bool = False,
+    cat_unique_ratio: float = 0.3,
+    protect_cols: set[str] | None = None,
+    verbose: bool = True,
+) -&gt; pd.DataFrame:
+    """安全压缩 DataFrame 内存：保护大整数 ID、核验 category 实际收益、可选 float32 降级。"""
+    protect_cols = protect_cols or set()
+    out = df.copy()
+    n_rows = len(out)
+    before_mb = out.memory_usage(deep=True).sum() / (1024 ** 2)
+
+    if n_rows == 0:
+        return out
+
+    for col in out.columns:
+        if col in protect_cols:
+            continue
+
+        s = out[col]
+        dtype = s.dtype
+
+        # 1. 整型安全降级（包含 Pandas 可空整型 Int64 / UInt64）
+        if pd.api.types.is_integer_dtype(dtype):
+            c_min, c_max = s.min(), s.max()
+            if pd.isna(c_min) or pd.isna(c_max):
+                continue
+
+            is_nullable = isinstance(dtype, pd.core.dtypes.dtypes.BaseMaskedDtype) or s.isna().any()
+            if c_min &gt;= 0:
+                candidates = [
+                    ("UInt8" if is_nullable else "uint8", 0, np.iinfo(np.uint8).max),
+                    ("UInt16" if is_nullable else "uint16", 0, np.iinfo(np.uint16).max),
+                    ("UInt32" if is_nullable else "uint32", 0, np.iinfo(np.uint32).max),
+                ]
+            else:
+                candidates = [
+                    ("Int8" if is_nullable else "int8", np.iinfo(np.int8).min, np.iinfo(np.int8).max),
+                    ("Int16" if is_nullable else "int16", np.iinfo(np.int16).min, np.iinfo(np.int16).max),
+                    ("Int32" if is_nullable else "int32", np.iinfo(np.int32).min, np.iinfo(np.int32).max),
+                ]
+
+            for target_dtype, lo, hi in candidates:
+                if c_min &gt;= lo and c_max &lt;= hi:
+                    out[col] = s.astype(target_dtype)
+                    break
+
+        # 2. 浮点降级（默认保守保留 float64；显式开启时核验无溢出）
+        elif allow_float32 and pd.api.types.is_float_dtype(dtype):
+            if str(dtype) == "float64":
+                f32_max = np.finfo(np.float32).max
+                c_min, c_max = s.min(), s.max()
+                if pd.notna(c_min) and c_min &gt;= -f32_max and c_max &lt;= f32_max:
+                    out[col] = s.astype("float32")
+
+        # 3. 低基数字符串转 category：同时检查唯一率阈值与真实 deep 字节数盈亏
+        elif pd.api.types.is_object_dtype(dtype) or pd.api.types.is_string_dtype(dtype):
+            # 抽样确认列中元素为字符串或空值（避免混杂 list/dict 等不可哈希对象）
+            sample = s.dropna().head(50)
+            if len(sample) &gt; 0 and sample.map(lambda v: isinstance(v, str)).all():
+                n_unique = s.nunique(dropna=True)
+                if n_unique / n_rows &lt; cat_unique_ratio:
+                    raw_bytes = s.memory_usage(index=False, deep=True)
+                    cat_s = s.astype("category")
+                    cat_bytes = cat_s.memory_usage(index=False, deep=True)
+                    if cat_bytes &lt; raw_bytes:
+                        out[col] = cat_s
+
+    after_mb = out.memory_usage(deep=True).sum() / (1024 ** 2)
+    if verbose:
+        saved = (1.0 - after_mb / before_mb) * 100.0 if before_mb &gt; 0 else 0.0
+        print(f"Memory optimized: {before_mb:.2f} MB -&gt; {after_mb:.2f} MB (saved {saved:.1f}%)")
+    return out
+
+
+if __name__ == "__main__":
+    rng = np.random.default_rng(42)
+    n = 100_000
+    demo = pd.DataFrame({
+        # 超过 2**53 的雪花 ID，通过 protect_cols 确保绝不意外降精度或转浮点
+        "order_id": np.arange(9_007_199_254_740_992, 9_007_199_254_740_992 + n, dtype="int64"),
+        "qty": rng.integers(1, 20, size=n, dtype="int64"),
+        "city": rng.choice(["Beijing", "Shanghai", "Shenzhen", "Hangzhou"], size=n),
+        "memo": [f"note_{i}" for i in range(n)],  # 高基数唯一字符串：不应转 category
+        "gmv": rng.uniform(10.0, 500.0, size=n),
+    })
+    optimized = optimize_dataframe_memory(
+        demo,
+        allow_float32=True,
+        cat_unique_ratio=0.3,
+        protect_cols={"order_id"},
+    )
+    print(optimized.dtypes)</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>Python — 实战脚本 B：严格防穿越的时序特征工程流水线</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+
+def build_leak_free_features(
+    events: pd.DataFrame,
+    snapshots: pd.DataFrame,
+    *,
+    smoothing_m: float = 10.0,
+) -&gt; pd.DataFrame:
+    """
+    输入：
+      events:    [event_id, user_id, category, event_ts, amount, label]
+      snapshots: [user_id, snap_ts, credit_score]
+    输出：
+      严格满足因果约束（特征只依赖严格早于 event_ts 的历史信息）的特征宽表。
+    """
+    # 1. 全局按时间升序（同时确保后续 merge_asof 与 expanding 满足时间顺序）
+    ev = events.sort_values(["event_ts", "event_id"]).reset_index(drop=True).copy()
+    sn = snapshots.sort_values("snap_ts").reset_index(drop=True).copy()
+
+    # 2. 异步点对点因果对齐：只取严格早于当前事件且 7 天内有效的画像快照
+    df = pd.merge_asof(
+        ev,
+        sn[["user_id", "snap_ts", "credit_score"]],
+        left_on="event_ts",
+        right_on="snap_ts",
+        by="user_id",
+        direction="backward",
+        allow_exact_matches=False,
+        tolerance=pd.Timedelta("7D"),
+    )
+
+    # 3. 组内先 shift(1) 再按物理日历滚动 '7D'（绝不包含当前事件自身）
+    df["prev_amount"] = df.groupby("user_id")["amount"].shift(1)
+    df["user_amt_7d_sum"] = (
+        df.groupby("user_id")
+        .rolling("7D", on="event_ts")["prev_amount"]
+        .sum()
+        .reset_index(level=0, drop=True)
+    )
+    df["user_evt_7d_cnt"] = (
+        df.groupby("user_id")
+        .rolling("7D", on="event_ts")["prev_amount"]
+        .count()
+        .reset_index(level=0, drop=True)
+    )
+
+    # 4. 组内指数加权平滑历史金额（基于 shift(1) 后的 prev_amount）
+    df["user_amt_ewm_hl3"] = (
+        df.groupby("user_id")["prev_amount"]
+        .transform(lambda s: s.ewm(halflife=3, adjust=True, ignore_na=True).mean())
+    )
+
+    # 5. 经验贝叶斯平滑的 Expanding Target Encoding（严格只使用此前行标签）
+    #    prior_t 为截至上一行的全局累计均值；首行无历史留空
+    global_cum_sum = df["label"].cumsum() - df["label"]
+    global_cum_cnt = np.arange(len(df), dtype="float64")
+    prior_mean = np.where(global_cum_cnt &gt; 0, global_cum_sum / np.maximum(global_cum_cnt, 1.0), np.nan)
+
+    cat_cum_sum = df.groupby("category", observed=True)["label"].cumsum() - df["label"]
+    cat_cum_cnt = df.groupby("category", observed=True).cumcount().astype("float64")
+
+    df["cat_te_eb"] = (cat_cum_sum + smoothing_m * prior_mean) / (cat_cum_cnt + smoothing_m)
+
+    # 6. 删除辅助中间列并输出
+    return df.drop(columns=["prev_amount", "snap_ts"])
+
+
+if __name__ == "__main__":
+    base = pd.Timestamp("2026-01-01")
+    mock_events = pd.DataFrame({
+        "event_id": [1, 2, 3, 4, 5, 6],
+        "user_id": [101, 102, 101, 101, 102, 101],
+        "category": ["books", "elec", "books", "elec", "books", "books"],
+        "event_ts": [
+            base + pd.Timedelta("1D"),
+            base + pd.Timedelta("2D"),
+            base + pd.Timedelta("4D"),
+            base + pd.Timedelta("15D"),  # 与前一次间隔 11 天，验证 rolling('7D') 正确衰减
+            base + pd.Timedelta("16D"),
+            base + pd.Timedelta("17D"),
+        ],
+        "amount": [50.0, 200.0, 80.0, 120.0, 60.0, 90.0],
+        "label": [1, 0, 1, 0, 1, 1],
+    })
+    mock_snaps = pd.DataFrame({
+        "user_id": [101, 101, 102],
+        "snap_ts": [
+            base + pd.Timedelta("0D"),
+            base + pd.Timedelta("10D"),
+            base + pd.Timedelta("1D"),
+        ],
+        "credit_score": [720, 745, 680],
+    })
+    feats = build_leak_free_features(mock_events, mock_snaps, smoothing_m=5.0)
+    print(feats[["event_id", "user_id", "event_ts", "credit_score", "user_amt_7d_sum", "user_evt_7d_cnt", "cat_te_eb"]])</code></pre>
+          </div>
+          <p>
+            需要特别说明脚本 B 中一个微妙的边界情形：若同一毫秒或同一天内同时涌入多笔订单（<code>event_ts</code> 存在平局），在严格生产回放中，<code>cat_cum_sum</code> 应先按“日期批次”聚合后再 <code>shift(1)</code>，以免同一时刻彼此尚未出结果的订单互相泄露标签。此外，对于第 4 步中 <code>groupby.transform(lambda ...)</code> 的性能，在百万用户级大表上也可先按 <code>user_id</code> 和 <code>event_ts</code> 排列，使用 NumPy 或 Polars 向量化扫描进一步提速。
+          </p>
+        </section>
+
+        <!-- ==================== Q&A ==================== -->
+        <section id="sec-qa">
+          <h2>思考题与核心辨析（8 题）</h2>
+          <p>以下八道思考题覆盖本章最核心的设计取舍与易混淆细节，建议先独立思考推理，再点击展开核对要点。</p>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q1</span>既然 NumPy 数组按位置相加很快，Pandas 为什么还要强行维护 Index 自动对齐？这会带来哪些副作用？</summary>
+            <div class="qa-body">
+              <p><strong>核心原因：</strong>真实表格存在停牌、漏报与键乱序，纯位置运算会在两表长度恰好相等时产生“静默错位”（把周三的 A 与周二的 B 相加而不报错）。Pandas 的 <code>Index</code> 将二元运算转化为基于标签的外并集对齐，把隐蔽的错位错误转化为显式的 <code>NaN</code> 缺口。</p>
+              <p><strong>副作用与对策：</strong>① 重复标签会导致匹配时发生局部笛卡尔积膨胀；② 从筛选子表生成的新列若保留旧行号，赋回重排后的原表会产生大面积 <code>NaN</code>。确认粒度与顺序一致后，应使用 <code>reset_index(drop=True)</code> 或 <code>.to_numpy()</code> 显式声明按位置对齐，或者对可能缺失的键改用 <code>.add(..., fill_value=0)</code>。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q2</span>为什么 <code>df[df["a"] &gt; 0]["b"] = 1</code> 有时改不动原表？Copy-on-Write（CoW）是如何彻底解决这个问题的？</summary>
+            <div class="qa-body">
+              <p><strong>失败机理：</strong>链式赋值会被 Python 拆成两步调用：<code>tmp = df.__getitem__(mask)</code> 与 <code>tmp.__setitem__("b", 1)</code>。在传统 <code>BlockManager</code> 下，第一步返回的是底层共享内存的视图（View）还是独立分配的副本（Copy），取决于内部块是否连续与类型分布，导致赋值结果不可预测。</p>
+              <p><strong>CoW 解决之道：</strong>Copy-on-Write 规定任何索引衍生对象在语义上<strong>永远表现为独立副本</strong>——因此链式赋值必然无法回写原表（应统一改写为单次调用 <code>df.loc[mask, "b"] = 1</code>）。同时在底层通过块级引用计数实现<strong>惰性复制</strong>：只读场景下依然共享内存零拷贝，仅当真正发生写入且引用计数大于 1 时才触发实际拷贝。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q3</span>为什么一列 <code>int64</code> 订单 ID 只要混入一个缺失值就会破坏数据完整性？Apache Arrow 后端如何从布局上根治这一问题？</summary>
+            <div class="qa-body">
+              <p><strong>破坏机理：</strong>传统 NumPy 整型数组没有空值编码，Pandas 被迫将整列升级为唯一拥有 <code>np.nan</code> 的 <code>float64</code>。由于 IEEE 754 双精度只有 53 位有效尾数，大于 $2^{53} \approx 9.007 \times 10^{15}$ 的相邻雪花 ID 会被静默舍入成同一个浮点数，导致去重计数与连接键全面失真。</p>
+              <p><strong>Arrow 布局根治：</strong>Arrow 为每一列单独配发一块极紧凑的 <strong>1-bit Validity Bitmap</strong>（1 表示有效，0 表示 NULL），因此原生整型数值缓冲区无需任何哨兵值即可保持精确的 64 位整数；字符串也以连续的 <code>Offset + Data</code> 缓冲区替代分散的 Python 对象指针，兼具内存紧凑、缓存友好与零拷贝跨引擎传输优势。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q4</span>字符串列转 <code>category</code> 的内存盈亏临界点是什么？为什么多个 <code>category</code> 列做 <code>groupby</code> 必须注意 <code>observed=True</code>？</summary>
+            <div class="qa-body">
+              <p><strong>盈亏临界点：</strong>设总行数 $N$、唯一取值数 $k$、原单元素均耗 $S$ 字节、编码整数占 $b$ 字节。仅当 $kS + Nb \lt NS \iff k/N \lt 1 - b/S$ 时才有净压缩收益。对高基数唯一键（$k \approx N$），强转 <code>category</code> 反而额外多占字典编码数组 $Nb$ 字节；工程上常辅以阈值 $k/N \lt 0.3$ 与真实字节数复核。</p>
+              <p><strong><code>observed=True</code> 隐患：</strong>若对多个 <code>category</code> 列联合分组且沿用旧版默认 <code>observed=False</code>，Pandas 会强行构造所有类别取值的<strong>全笛卡尔积组合</strong>，即使某组合在数据中出现 0 次也会生成空组记录，极易引发内存与耗时雪崩。显式传入 <code>observed=True</code> 可保证仅聚合实际观测到的组合。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q5</span>在做多表 <code>merge</code> 时，怎样系统防范“静默 Fan-out 行数膨胀”与“NULL 键幽灵匹配”？</summary>
+            <div class="qa-body">
+              <p><strong>防范 Fan-out：</strong>在连接前明确表粒度契约，向 <code>pd.merge</code> 显式传入 <code>validate="many_to_one"</code>（或 <code>"one_to_one"</code>），一旦维表存在重复主键立即抛出 <code>MergeError</code> 而非静默乘倍放大指标；同时配合 <code>indicator=True</code> 监控 <code>left_only</code> 未匹配率，并在左连接后断言 <code>len(out) == len(left)</code>。</p>
+              <p><strong>NULL 键差异：</strong>与 SQL 中 <code>NULL = NULL</code> 求值为 <code>UNKNOWN</code>（不匹配）不同，Pandas <code>merge</code> 默认会把两边缺失键视为相等而相互连接！若两侧各有大量空主键，将触发恐怖的笛卡尔膨胀。因此连接前务必先统计连接键空值数并隔离或显式处理。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q6</span><code>rolling(7)</code> 与 <code>rolling("7D")</code> 的本质差异是什么？<code>ewm</code> 中 <code>adjust=True</code> 与 <code>adjust=False</code> 有何不同？</summary>
+            <div class="qa-body">
+              <p><strong>滚动窗口差异：</strong><code>rolling(7)</code> 按<strong>行数</strong>滑窗，若中间缺失若干天记录，窗口实际跨越的物理时间将被拉长并混入陈旧观测；<code>rolling("7D")</code> 严格按<strong>日历时间偏移</strong> $(t - 7\text{d}, t]$ 划界，要求时间键单调递增，能准确刻画真实时间尺度。</p>
+              <p><strong><code>ewm</code> 两种口径：</strong><code>adjust=True</code> 用有限几何级数分母 $\sum_{i=0}^{t}(1-\alpha)^{t-i}$ 精确归一化，无初始化偏差；<code>adjust=False</code> 执行在线一阶递推 $\hat{y}_t = (1-\alpha)\hat{y}_{t-1} + \alpha x_t$（$\hat{y}_0 = x_0$），前段会赋予首项较高权重，适合超长流式序列 $O(1)$ 状态维护。两者在 $t \gg 1/\alpha$ 后迅速收敛一致。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q7</span>用 <code>merge_asof</code> 拼接异步时间序列特征时，为什么常需同时指定 <code>direction="backward"</code>、<code>allow_exact_matches=False</code> 与 <code>tolerance</code>？</summary>
+            <div class="qa-body">
+              <p>这三项参数各自封堵了一类典型风险：① <code>direction="backward"</code> 保证只向过去检索已生效记录，杜绝 <code>"forward"</code> 或 <code>"nearest"</code> 直接读取未来信息；② <code>allow_exact_matches=False</code> 强制严格不等式 <code>right_ts &lt; left_ts</code>，避免同一时间戳下事件与快照同时落库导致的自引用或因果先后不明；③ <code>tolerance</code> 给历史回溯设保鲜期，防止为新事件误挂接早已失效的陈旧快照。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q8</span>为什么原始 Target Encoding 容易过拟合且泄露目标？此外，在单机数 GB～数十 GB 场景下应如何分工 Pandas、Polars 与 DuckDB？</summary>
+            <div class="qa-body">
+              <p><strong>Target Encoding 改进：</strong>直接使用类别全表均值会在小样本类别上产生极端方差（如 $n_c = 1$ 时编码为 $0$ 或 $1$），并且自身标签 $y_i$ 直接进入特征造成目标泄露。标准做法是引入<strong>经验贝叶斯平滑</strong> $\hat{\mu}_c = (n_c \bar{y}_c + m \bar{y}) / (n_c + m)$ 将低频类别收缩向全局先验均值，并配合<strong>时序 Expanding 历史前缀</strong>（强时序任务）或 <strong>Out-of-Fold</strong>（横截面任务）严格隔离自身与未来标签。</p>
+              <p><strong>三引擎分工：</strong>DuckDB 擅长用 SQL 与磁盘溢写能力直接对大体积 Parquet 文件做重型过滤、去重与多表关联；Polars 擅长用 Rust 多线程表达式与 Lazy 优化器构建生产级高速特征 ETL；Pandas（推荐启用 PyArrow 与 CoW）则专注于数 GB 以内的探索分析、时序特性开发及与 Scikit-learn / PyTorch / 可视化生态的最终衔接。三者通过 Arrow 协议零拷贝串联，各司其职。</p>
+            </div>
+          </details>
+        </section>
+
+        <footer class="module-footer">
+          <a class="footer-nav-link prev" href="02-numpy.html">
+            <span class="footer-nav-label">← 前一模块</span>
+            <span class="footer-nav-title">02 NumPy 数值计算</span>
+          </a>
+          <a class="footer-nav-link home" href="index.html">返回总览</a>
+          <a class="footer-nav-link next" href="04-metrics-anomaly.html">
+            <span class="footer-nav-label">下一模块 →</span>
+            <span class="footer-nav-title">04 指标体系与异动归因</span>
+          </a>
+        </footer>
+
+      </div>
+    </main>
+  </div>
+</body>
+</html>

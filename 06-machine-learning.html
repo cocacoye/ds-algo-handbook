@@ -1,0 +1,2440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="./assets/manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <title>模块 06：机器学习 — DS &amp; Algo 教科书讲义</title>
+  <link rel="stylesheet" href="./assets/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="./assets/app.js"></script>
+</head>
+<body>
+  <div class="reading-progress"></div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="sidebar-toggle" class="icon-btn sidebar-toggle" type="button" aria-label="展开目录">目录</button>
+      <a href="index.html" class="brand-link"><span class="brand-dot"></span>DS &amp; Algo 讲义</a>
+      <nav class="nav-links" aria-label="模块导航">
+        <a href="index.html">总览</a>
+        <a href="00-math-foundations.html">00 数学基础</a>
+        <a href="01-sql.html">01 SQL</a>
+        <a href="02-numpy.html">02 NumPy</a>
+        <a href="03-pandas.html">03 Pandas</a>
+        <a href="04-metrics-anomaly.html">04 指标与异动</a>
+        <a href="05-abtest.html">05 A/B 测试</a>
+        <a href="06-machine-learning.html" class="active">06 机器学习</a>
+        <a href="07-deep-learning.html">07 深度学习</a>
+        <a href="08-llm.html">08 大语言模型</a>
+        <a href="09-ai-work.html">09 AI 工程</a>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <div class="search-wrap">
+        <input id="page-search" type="search" placeholder="筛选本页主题…" aria-label="搜索" />
+      </div>
+      <button id="toggle-qa" class="icon-btn" type="button">展开问答</button>
+      <button id="theme-toggle" class="icon-btn" type="button">🌙 暗色</button>
+    </div>
+  </header>
+
+  <div class="page-layout">
+    <aside class="sidebar" aria-label="本模块目录">
+      <div class="toc-title">本模块目录</div>
+      <ul class="toc">
+        <li><a href="#sec-intro">导言：什么是机器学习</a></li>
+        <li><a href="#sec-1">6.1 线性回归与梯度下降</a></li>
+        <li class="toc-sub"><a href="#sec-1-1">1.1 模型表示与平方误差代价</a></li>
+        <li class="toc-sub"><a href="#sec-1-2">1.2 梯度下降与特征缩放</a></li>
+        <li class="toc-sub"><a href="#sec-1-3">1.3 正规方程与最大似然回望</a></li>
+        <li><a href="#sec-2">6.2 逻辑回归与分类决策边界</a></li>
+        <li class="toc-sub"><a href="#sec-2-1">2.1 Sigmoid 假设与决策边界</a></li>
+        <li class="toc-sub"><a href="#sec-2-2">2.2 对数似然与凸交叉熵代价</a></li>
+        <li class="toc-sub"><a href="#sec-2-3">2.3 Softmax 与判别/生成对比</a></li>
+        <li><a href="#sec-3">6.3 模型诊断、权衡与正则化</a></li>
+        <li class="toc-sub"><a href="#sec-3-1">3.1 欠拟合、过拟合与偏差-方差</a></li>
+        <li class="toc-sub"><a href="#sec-3-2">3.2 诊断方法论与学习曲线</a></li>
+        <li class="toc-sub"><a href="#sec-3-3">3.3 Ridge、Lasso 与 MAP 视角</a></li>
+        <li><a href="#sec-4">6.4 大间隔分类器与核技巧</a></li>
+        <li class="toc-sub"><a href="#sec-4-1">4.1 Hinge Loss 与大间隔直觉</a></li>
+        <li class="toc-sub"><a href="#sec-4-2">4.2 对偶形式、支持向量与核</a></li>
+        <li><a href="#sec-5">6.5 决策树与集成学习</a></li>
+        <li class="toc-sub"><a href="#sec-5-1">5.1 单棵决策树（CART）</a></li>
+        <li class="toc-sub"><a href="#sec-5-2">5.2 Bagging 与随机森林</a></li>
+        <li class="toc-sub"><a href="#sec-5-3">5.3 Boosting 演进与工业框架</a></li>
+        <li><a href="#sec-6">6.6 不平衡评估与概率校准</a></li>
+        <li class="toc-sub"><a href="#sec-6-1">6.1 混淆矩阵、AUC 与 GAUC</a></li>
+        <li class="toc-sub"><a href="#sec-6-2">6.2 负采样修正与概率校准</a></li>
+        <li><a href="#sec-7">6.7 无监督学习与 EM 算法</a></li>
+        <li class="toc-sub"><a href="#sec-7-1">7.1 K-Means 聚类</a></li>
+        <li class="toc-sub"><a href="#sec-7-2">7.2 主成分分析（PCA）</a></li>
+        <li class="toc-sub"><a href="#sec-7-3">7.3 GMM 与通用 EM 算法</a></li>
+        <li><a href="#sec-8">6.8 从零实现与思考题</a></li>
+      </ul>
+      <div class="sidebar-meta">
+        <strong>参考工具：</strong>文中涉及的微积分、SVD、条件数、拉格朗日对偶与信息论定理可按需查阅 <a href="00-math-foundations.html">00 数学基础</a>。<br />
+        <strong>学习路径：</strong>建议按“问题 → 表示 → 代价 → 优化 → 诊断 → 进阶”的顺序阅读，先建立梯度下降与学习曲线直觉，再进入核方法与集成学习。
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="content-inner">
+
+        <header class="module-hero">
+          <span class="module-badge">MODULE 06 · MACHINE LEARNING</span>
+          <h1>机器学习：从梯度下降到统计建模与工业实战</h1>
+          <p class="module-subtitle">
+            从预测一套房屋的成交价开始，本模块完整构建监督学习、模型诊断与正则化、大间隔核方法、树集成学习、不平衡概率校准以及无监督潜变量估计七个阶梯。每一个新机制都源于上一个基线在具体数据形态或工程目标下的明确瓶颈。
+          </p>
+          <div class="meta-pills">
+            <span class="meta-pill">线性回归与梯度下降</span>
+            <span class="meta-pill">逻辑回归与决策边界</span>
+            <span class="meta-pill">学习曲线与正则化</span>
+            <span class="meta-pill">SVM 与核技巧</span>
+            <span class="meta-pill">随机森林 / GBDT / XGBoost</span>
+            <span class="meta-pill">ROC-AUC 与概率校准</span>
+            <span class="meta-pill">K-Means / PCA / EM</span>
+          </div>
+          <div class="prerequisites">
+            <strong>阅读约定：</strong>本模块可完全独立学习，所有核心公式均给出完整步骤推导。若希望复习某项通用数学工具（矩阵投影、奇异值分解、条件数、凸优化与 KKT、最大似然与 KL 散度），可通过文内锚点直接跳转至 <a href="00-math-foundations.html">00 数学基础</a> 对应小节。
+          </div>
+        </header>
+
+        <!-- ================================================================ -->
+        <!-- SECTION INTRO -->
+        <!-- ================================================================ -->
+        <section id="sec-intro">
+          <h2>导言：什么是机器学习？</h2>
+          <p>
+            假设你正在为一座城市构建房价估算系统。使用传统程序设计，工程师需要手工编写大量“如果面积大于 100 平方米且学区评级为 A，则单价上浮 15%”的规则。然而，影响真实交易价格的因素有几十甚至上百维——地段、楼龄、朝向、通勤时间、周边成交均价以及季节周期——它们之间的交互关系根本无法靠人工穷举。<strong>机器学习（Machine Learning）</strong>提供了一套截然不同的范式：不直接编写映射规则，而是让计算机从历史样本中自动学习一个函数 $f(x) \approx y$，并用可量化的目标函数评估预测好坏。
+          </p>
+          <p>
+            Tom Mitchell 在 1997 年给出了一个精确且经久不衰的操作性定义：对于某类<strong>任务 $T$</strong>（例如预测房价、识别垃圾邮件、划分用户群体）和<strong>性能度量 $P$</strong>（例如均方误差、分类准确率或对数似然），如果一个计算机程序在任务 $T$ 上由 $P$ 衡量的表现，随着<strong>经验 $E$</strong>（历史训练数据集）的积累而不断改善，那么就说该程序在从经验 $E$ 中学习。这个看似简短的三元组 $(T, P, E)$，实际上精准对应了构建任何机器学习系统的三个基本要素：<strong>模型表示（假设空间）</strong>、<strong>代价/损失函数（性能度量）</strong>以及<strong>优化算法（从数据更新参数的过程）</strong>。
+          </p>
+
+          <h3>机器学习的两大核心范式</h3>
+          <p>
+            按照训练数据中是否包含人工标注或历史观测到的“正确答案”（标签 $y$），经典统计机器学习通常划分为<strong>监督学习（Supervised Learning）</strong>与<strong>无监督学习（Unsupervised Learning）</strong>两大类：
+          </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>学习范式</th>
+                  <th>数据形式</th>
+                  <th>核心任务与子类别</th>
+                  <th>典型问题与本模块对应方法</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>监督学习 — 回归</strong></td>
+                  <td>$\{(x^{(i)}, y^{(i)})\}_{i=1}^n$，$y \in \mathbb{R}$ 连续实数</td>
+                  <td>拟合输入特征到连续数值的映射，输出可取无穷多个值</td>
+                  <td>房价预测、需求量预测、LTV 估测 → 线性回归、Ridge/Lasso、CART 回归树、GBDT</td>
+                </tr>
+                <tr>
+                  <td><strong>监督学习 — 分类</strong></td>
+                  <td>$\{(x^{(i)}, y^{(i)})\}_{i=1}^n$，$y \in \{0,1\}$ 或 $\{1,\dots,K\}$</td>
+                  <td>预测离散类别或类别后验概率 $P(y=k\mid x)$</td>
+                  <td>垃圾邮件识别、点击率预估、风控反欺诈 → 逻辑回归、Softmax、GDA、SVM、随机森林、XGBoost</td>
+                </tr>
+                <tr>
+                  <td><strong>无监督学习 — 聚类</strong></td>
+                  <td>$\{x^{(i)}\}_{i=1}^n$，无标签 $y$</td>
+                  <td>依据相似性自动将样本划分为若干内部紧密的群组</td>
+                  <td>用户分群、异常簇发现、图像色彩量化 → K-Means、GMM 软聚类</td>
+                </tr>
+                <tr>
+                  <td><strong>无监督学习 — 降维</strong></td>
+                  <td>$\{x^{(i)}\}_{i=1}^n$，无标签 $y$</td>
+                  <td>在高维特征中寻找低维主子空间或流形表示，压缩冗余</td>
+                  <td>数据压缩、可视化、去噪 → PCA（对比 t-SNE / UMAP）</td>
+                </tr>
+                <tr>
+                  <td><strong>无监督学习 — 密度/潜变量估计</strong></td>
+                  <td>$\{x^{(i)}\}_{i=1}^n$，无标签 $y$</td>
+                  <td>建模数据生成分布 $P(x)$，推断未观测到的隐变量结构</td>
+                  <td>软归属建模、分布拟合、异常概率评分 → 高斯混合模型（GMM）与通用 EM 算法</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>本模块的符号约定</h3>
+          <p>
+            为了保持全篇推导清晰一致，统一采用如下矩阵与向量记号：
+          </p>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>符号</th>
+                  <th>维度与含义</th>
+                  <th>示例说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>$n$（学习曲线中用 $m$）</td>
+                  <td>训练样本总数</td>
+                  <td>例如 $n = 1000$ 套历史成交房屋</td>
+                </tr>
+                <tr>
+                  <td>$d$</td>
+                  <td>单个样本的输入特征维数</td>
+                  <td>面积、房间数、房龄等 $d$ 个字段</td>
+                </tr>
+                <tr>
+                  <td>$x^{(i)} \in \mathbb{R}^d$</td>
+                  <td>第 $i$ 个训练样本的特征列向量，第 $j$ 个分量为 $x_j^{(i)}$</td>
+                  <td>上标表示样本索引，下标表示特征索引</td>
+                </tr>
+                <tr>
+                  <td>$y^{(i)}$</td>
+                  <td>第 $i$ 个训练样本的真实标签或目标值</td>
+                  <td>回归中 $y^{(i)} \in \mathbb{R}$；二分类中 $y^{(i)} \in \{0,1\}$ 或 $\{-1,+1\}$</td>
+                </tr>
+                <tr>
+                  <td>$X \in \mathbb{R}^{n \times d}$</td>
+                  <td>设计矩阵，第 $i$ 行为 $(x^{(i)})^\top$</td>
+                  <td>必要时前置全 1 列构成增广矩阵 $\tilde{X} \in \mathbb{R}^{n\times(d+1)}$</td>
+                </tr>
+                <tr>
+                  <td>$w \in \mathbb{R}^d,\ b \in \mathbb{R}$</td>
+                  <td>权重向量与偏置（截距）参数</td>
+                  <td>合并写作 $\tilde{w} = [b;\, w] \in \mathbb{R}^{d+1}$ 时有 $w^\top x + b = \tilde{w}^\top \tilde{x}$</td>
+                </tr>
+                <tr>
+                  <td>$f_{w,b}(x)$ 或 $\hat{y}$</td>
+                  <td>模型的预测输出（假设函数 Hypothesis）</td>
+                  <td>分类概率预测常记作 $\hat{p} = P(y=1\mid x; w, b)$</td>
+                </tr>
+                <tr>
+                  <td>$J(w,b)$</td>
+                  <td>全体样本平均代价函数（Cost Function）</td>
+                  <td>区别于单样本损失函数 $\ell(\hat{y}^{(i)}, y^{(i)})$</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>七阶段学习路线图</h3>
+          <p>
+            图 6-1 展示了本模块的完整推进逻辑。我们不把算法当作孤立菜单罗列，而是从最直观的线性预测与梯度下降出发，每解决一个阶段的核心问题，就自然引出下一阶段必须面对的新挑战。
+          </p>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 980 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="机器学习七阶段递进路线图">
+              <defs>
+                <marker id="introArrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+                </marker>
+                <marker id="introArrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+                </marker>
+                <marker id="introArrI" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4338ca"/>
+                </marker>
+                <marker id="introArrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+                </marker>
+              </defs>
+
+              <!-- Background panel -->
+              <rect x="10" y="10" width="960" height="370" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="32" y="42" font-size="15" font-weight="700" fill="#1e293b">机器学习七阶段学习闭环与问题驱动演化</text>
+              <text x="32" y="62" font-size="12" fill="#475569">从“如何拟合一条直线”出发，逐一攻克分类、过拟合、非线性间隔、异构表格、概率校准与无标签结构发现</text>
+
+              <!-- Top Row: 1 -> 2 -> 3 -> 4 -->
+              <!-- Stage 1 -->
+              <rect x="32" y="90" width="205" height="96" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+              <text x="48" y="114" font-size="12" font-weight="700" fill="#1d4ed8">STAGE 1 · 6.1 回归闭环</text>
+              <text x="48" y="135" font-size="13.5" font-weight="700" fill="#0f172a">线性回归与梯度下降</text>
+              <text x="48" y="155" font-size="11.5" fill="#334155">MSE 凸碗 · 特征缩放 · 学习率</text>
+              <text x="48" y="172" font-size="11.5" fill="#334155">正规方程 vs 迭代 · 高斯 MLE</text>
+
+              <line x1="237" y1="138" x2="269" y2="138" stroke="#1d4ed8" stroke-width="2" marker-end="url(#introArrB)"/>
+
+              <!-- Stage 2 -->
+              <rect x="273" y="90" width="205" height="96" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+              <text x="289" y="114" font-size="12" font-weight="700" fill="#1d4ed8">STAGE 2 · 6.2 离散输出</text>
+              <text x="289" y="135" font-size="13.5" font-weight="700" fill="#0f172a">逻辑回归与决策边界</text>
+              <text x="289" y="155" font-size="11.5" fill="#334155">Sigmoid · 对数似然凸交叉熵</text>
+              <text x="289" y="172" font-size="11.5" fill="#334155">Softmax · GDA/朴素贝叶斯</text>
+
+              <line x1="478" y1="138" x2="510" y2="138" stroke="#1d4ed8" stroke-width="2" marker-end="url(#introArrB)"/>
+
+              <!-- Stage 3 -->
+              <rect x="514" y="90" width="205" height="96" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.6"/>
+              <text x="530" y="114" font-size="12" font-weight="700" fill="#b45309">STAGE 3 · 6.3 泛化诊断</text>
+              <text x="530" y="135" font-size="13.5" font-weight="700" fill="#0f172a">偏差-方差与正则化</text>
+              <text x="530" y="155" font-size="11.5" fill="#334155">学习曲线 · 交叉验证诊断</text>
+              <text x="530" y="172" font-size="11.5" fill="#334155">Ridge(L2) · Lasso(L1) · MAP</text>
+
+              <line x1="719" y1="138" x2="751" y2="138" stroke="#b45309" stroke-width="2" marker-end="url(#introArrA)"/>
+
+              <!-- Stage 4 -->
+              <rect x="755" y="90" width="195" height="96" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+              <text x="771" y="114" font-size="12" font-weight="700" fill="#4338ca">STAGE 4 · 6.4 核空间</text>
+              <text x="771" y="135" font-size="13.5" font-weight="700" fill="#0f172a">SVM 与核技巧</text>
+              <text x="771" y="155" font-size="11.5" fill="#334155">Hinge Loss · 最大几何间隔</text>
+              <text x="771" y="172" font-size="11.5" fill="#334155">KKT 稀疏支持向量 · RBF 核</text>
+
+              <!-- Turnaround connector from Stage 4 down to Stage 5 -->
+              <path d="M 852 186 L 852 218 L 152 218 L 152 246" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#introArrT)"/>
+              <rect x="380" y="206" width="220" height="22" rx="4" fill="#f0fdfa" stroke="#99f6e4"/>
+              <text x="490" y="221" text-anchor="middle" font-size="11" font-weight="600" fill="#0f766e">转换数据类型：平滑数值 → 异构表格</text>
+
+              <!-- Bottom Row: 5 -> 6 -> 7 -->
+              <!-- Stage 5 -->
+              <rect x="32" y="250" width="275" height="96" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+              <text x="48" y="274" font-size="12" font-weight="700" fill="#0f766e">STAGE 5 · 6.5 异构表格主力</text>
+              <text x="48" y="295" font-size="13.5" font-weight="700" fill="#0f172a">决策树与集成学习</text>
+              <text x="48" y="315" font-size="11.5" fill="#334155">CART 切分剪枝 · Bagging/随机森林降方差</text>
+              <text x="48" y="332" font-size="11.5" fill="#334155">AdaBoost → GBDT → XGBoost / LightGBM / CatBoost</text>
+
+              <line x1="307" y1="298" x2="345" y2="298" stroke="#0f766e" stroke-width="2" marker-end="url(#introArrT)"/>
+
+              <!-- Stage 6 -->
+              <rect x="349" y="250" width="280" height="96" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+              <text x="365" y="274" font-size="12" font-weight="700" fill="#b45309">STAGE 6 · 6.6 工业决策落地</text>
+              <text x="365" y="295" font-size="13.5" font-weight="700" fill="#0f172a">不平衡评估与概率校准</text>
+              <text x="365" y="315" font-size="11.5" fill="#334155">PR 权衡 · ROC-AUC / PR-AUC / GAUC</text>
+              <text x="365" y="332" font-size="11.5" fill="#334155">负采样先验偏移修正 · Platt / 保序 / ECE</text>
+
+              <line x1="629" y1="298" x2="667" y2="298" stroke="#4338ca" stroke-width="2" marker-end="url(#introArrI)"/>
+
+              <!-- Stage 7 -->
+              <rect x="671" y="250" width="279" height="96" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+              <text x="687" y="274" font-size="12" font-weight="700" fill="#4338ca">STAGE 7 · 6.7 无标签结构发现</text>
+              <text x="687" y="295" font-size="13.5" font-weight="700" fill="#0f172a">聚类、降维与潜变量 EM</text>
+              <text x="687" y="315" font-size="11.5" fill="#334155">K-Means 与 K-Means++ · PCA 主子空间</text>
+              <text x="687" y="332" font-size="11.5" fill="#334155">GMM 软聚类 · ELBO 下界与通用 EM</text>
+
+              <!-- Footer legend bar -->
+              <text x="32" y="366" font-size="11" fill="#64748b">提示：6.1–6.3 建立所有监督学习共享的优化与诊断框架；6.4–6.6 覆盖经典高维核方法、表格集成与真实评估闭环；6.7 转向无监督潜变量建模；6.8 提供纯 NumPy 端到端实现与思考题。</text>
+            </svg>
+            <figcaption class="figure-caption">图 6-1：机器学习课程的七阶段内部递进结构。每个阶段在保留上一阶段思想遗产的同时，专门解决一类新问题。</figcaption>
+          </figure>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- SECTION 6.1 -->
+        <!-- ================================================================ -->
+        <section id="sec-1">
+          <h2>6.1 线性回归与梯度下降：监督学习的完整学习闭环</h2>
+          <p>
+            学习任何复杂机器学习模型之前，最有效的方式是用一个结构最简单的模型走通<strong>“模型表示 → 代价函数 → 优化算法 → 诊断验证”</strong>的完整闭环。<strong>线性回归（Linear Regression）</strong>正是这样一个理想的起点：它不仅在现实预测问题中至今广泛作为强基线使用，更重要的是，梯度下降、学习率调控、特征缩放与凸优化等核心机制，在这里都可以用最透明的几何图形和代数方程彻底看清。
+          </p>
+
+          <h3 id="sec-1-1">1.1 模型表示与平方误差代价函数</h3>
+          <p>
+            设想我们收集了某城市 $n$ 套近期成交公寓的数据。每套房屋用 $d$ 个数值特征刻画，例如 $x_1$ 表示建筑面积（平方米）、$x_2$ 表示卧室数量、$x_3$ 表示楼龄（年），目标值 $y$ 表示成交总价（万元）。我们先考虑最简单的线性假设（Hypothesis）——认为预测价格是各特征的加权和加上一个基准截距：
+          </p>
+          $$f_{w,b}(x) = w_1 x_1 + w_2 x_2 + \dots + w_d x_d + b = w^\top x + b$$
+          <p>
+            在单特征情形（$d=1$，仅用面积 $x$ 预测价格 $y$）下，$f_{w,b}(x) = wx + b$ 就是平面上的一条直线：$w$ 控制斜率（每增加 1 平方米带来的均价变化），$b$ 控制截距（纵轴起点）。一旦确定了具体数值 $(w, b)$，我们就得到了一条预测规则。
+          </p>
+          <p>
+            那么，如何定量判断哪一对参数 $(w, b)$ 拟得最好？最直观的想法是考察每一套房屋的<strong>预测残差</strong> $f_{w,b}(x^{(i)}) - y^{(i)}$。若直接把残差相加，正负误差会相互抵消，因此我们将其平方并取全体训练样本的平均值，得到<strong>均方误差代价函数（Mean Squared Error Cost Function）</strong>：
+          </p>
+          $$J(w, b) = \frac{1}{2n}\sum_{i=1}^{n}\left(f_{w,b}(x^{(i)}) - y^{(i)}\right)^2 = \frac{1}{2n}\sum_{i=1}^{n}\left(w^\top x^{(i)} + b - y^{(i)}\right)^2$$
+          <p>
+            公式前的因子 $\frac{1}{2}$ 不改变最优解 $(w^*, b^*)$ 的位置（乘以正数不改变最小值点），它唯一的便利之处在于对平方项求导时，$2$ 与 $\frac{1}{2}$ 恰好约去，让梯度公式更为简洁。于是，监督学习的目标被清晰地写成了一个无约束最优化问题：
+          </p>
+          $$\min_{w \in \mathbb{R}^d,\; b \in \mathbb{R}} J(w, b)$$
+
+          <div class="intuition-box">
+            <div class="box-title">几何直觉：为什么 $J(w,b)$ 是一个“凸碗”？</div>
+            <p>
+              固定数据集后，$x^{(i)}$ 与 $y^{(i)}$ 都是已知常数，未知数只有参数 $(w, b)$。由于 $f_{w,b}(x^{(i)}) - y^{(i)}$ 是关于 $(w,b)$ 的仿射函数，其平方是凸二次函数，多个非负凸函数的平均依然是凸函数（参见 <a href="00-math-foundations.html#sec-4">00 数学基础 4.1 节凸函数判定</a>）。在单特征情形下，以 $(w,b)$ 为横纵轴、以 $J(w,b)$ 为竖轴画出的曲面是一只平滑向上开口的<strong>三维抛物面碗</strong>：它不存在误导人的局部极小坑洞，任意水平面去切割这只碗，得到的等高线（Contour Plot）都是一族同心椭圆，椭圆中心就是唯一的全局最小点（若特征线性无关）。
+            </p>
+          </div>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 960 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="线性回归假设拟合与代价函数等高线">
+              <defs>
+                <marker id="lrArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+                </marker>
+                <marker id="axisArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+                </marker>
+              </defs>
+
+              <!-- Left Panel: Data space -->
+              <rect x="14" y="14" width="295" height="292" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="32" y="39" font-size="13" font-weight="700" fill="#0f172a">(a) 特征空间：预测直线与残差</text>
+              <!-- Axes -->
+              <line x1="56" y1="256" x2="285" y2="256" stroke="#475569" stroke-width="1.5" marker-end="url(#axisArr)"/>
+              <line x1="56" y1="256" x2="56" y2="62" stroke="#475569" stroke-width="1.5" marker-end="url(#axisArr)"/>
+              <text x="262" y="276" font-size="11.5" fill="#475569">面积 x</text>
+              <text x="26" y="72" font-size="11.5" fill="#475569">房价 y</text>
+              <!-- Regression line -->
+              <line x1="68" y1="234" x2="270" y2="86" stroke="#1d4ed8" stroke-width="2.4"/>
+              <text x="195" y="102" font-size="11" font-weight="600" fill="#1d4ed8">f(x)=wx+b</text>
+              <!-- Residual lines -->
+              <line x1="92" y1="216" x2="92" y2="196" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="3,2"/>
+              <line x1="130" y1="189" x2="130" y2="212" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="3,2"/>
+              <line x1="168" y1="161" x2="168" y2="138" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="3,2"/>
+              <line x1="208" y1="132" x2="208" y2="156" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="3,2"/>
+              <line x1="244" y1="105" x2="244" y2="92" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="3,2"/>
+              <!-- Data points -->
+              <circle cx="92" cy="196" r="4.5" fill="#0f766e"/>
+              <circle cx="130" cy="212" r="4.5" fill="#0f766e"/>
+              <circle cx="168" cy="138" r="4.5" fill="#0f766e"/>
+              <circle cx="208" cy="156" r="4.5" fill="#0f766e"/>
+              <circle cx="244" cy="92" r="4.5" fill="#0f766e"/>
+              <circle cx="112" cy="204" r="4.5" fill="#0f766e"/>
+              <circle cx="190" cy="143" r="4.5" fill="#0f766e"/>
+              <text x="80" y="290" font-size="10.8" fill="#64748b">虚线长度平方求和即误差代价 J(w,b)</text>
+
+              <!-- Middle Panel: 3D Convex Bowl schematic -->
+              <rect x="328" y="14" width="300" height="292" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="346" y="39" font-size="13" font-weight="700" fill="#0f172a">(b) 参数空间：三维凸碗曲面</text>
+              <!-- Bowl outer wireframe -->
+              <ellipse cx="478" cy="108" rx="106" ry="30" fill="#eff6ff" fill-opacity="0.7" stroke="#3b82f6" stroke-width="1.5"/>
+              <path d="M 372 108 Q 478 334 584 108" fill="#dbeafe" fill-opacity="0.45" stroke="#1d4ed8" stroke-width="1.8"/>
+              <!-- Internal iso-contours on bowl -->
+              <ellipse cx="478" cy="145" rx="80" ry="21" fill="none" stroke="#60a5fa" stroke-width="1.2" stroke-dasharray="4,3"/>
+              <ellipse cx="478" cy="180" rx="52" ry="13" fill="none" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="4,3"/>
+              <ellipse cx="478" cy="206" rx="25" ry="6.5" fill="none" stroke="#1d4ed8" stroke-width="1.2"/>
+              <!-- Global minimum -->
+              <circle cx="478" cy="221" r="5.5" fill="#b91c1c"/>
+              <text x="488" y="226" font-size="11" font-weight="700" fill="#b91c1c">全局最优 (w*, b*)</text>
+              <!-- Descent path on bowl surface -->
+              <path d="M 405 112 Q 430 165 452 192 Q 466 209 474 218" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#lrArr)"/>
+              <circle cx="405" cy="112" r="4" fill="#b45309"/>
+              <text x="348" y="106" font-size="10.5" font-weight="600" fill="#b45309">初始点</text>
+              <!-- Axis labels -->
+              <text x="355" y="266" font-size="11" fill="#475569">斜率 w</text>
+              <text x="556" y="266" font-size="11" fill="#475569">截距 b</text>
+              <text x="478" y="66" text-anchor="middle" font-size="11" font-weight="600" fill="#1e3a8a">代价 J(w, b)</text>
+              <text x="366" y="290" font-size="10.8" fill="#64748b">凸函数无虚假局部极小值，保证全局可达</text>
+
+              <!-- Right Panel: 2D Contour plot -->
+              <rect x="646" y="14" width="300" height="292" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="664" y="39" font-size="13" font-weight="700" fill="#0f172a">(c) 俯视投影：二维等高线与负梯度</text>
+              <!-- Axes -->
+              <line x1="686" y1="256" x2="922" y2="256" stroke="#475569" stroke-width="1.5" marker-end="url(#axisArr)"/>
+              <line x1="686" y1="256" x2="686" y2="64" stroke="#475569" stroke-width="1.5" marker-end="url(#axisArr)"/>
+              <text x="908" y="274" font-size="11.5" fill="#475569">w</text>
+              <text x="666" y="72" font-size="11.5" fill="#475569">b</text>
+              <!-- Concentric tilted ellipses -->
+              <g transform="translate(804,162) rotate(-24)">
+                <ellipse cx="0" cy="0" rx="94" ry="56" fill="#eff6ff" fill-opacity="0.45" stroke="#93c5fd" stroke-width="1.3"/>
+                <ellipse cx="0" cy="0" rx="68" ry="40" fill="#dbeafe" fill-opacity="0.35" stroke="#60a5fa" stroke-width="1.3"/>
+                <ellipse cx="0" cy="0" rx="44" ry="26" fill="#bfdbfe" fill-opacity="0.35" stroke="#2563eb" stroke-width="1.3"/>
+                <ellipse cx="0" cy="0" rx="20" ry="12" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+              </g>
+              <!-- Gradient descent path -->
+              <polyline points="722,126 756,144 776,154 791,160 801,162" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#lrArr)"/>
+              <circle cx="722" cy="126" r="4" fill="#b45309"/>
+              <circle cx="804" cy="162" r="5" fill="#b91c1c"/>
+              <text x="706" y="114" font-size="10.5" fill="#b45309">(w₀,b₀)</text>
+              <text x="814" y="160" font-size="10.8" font-weight="700" fill="#b91c1c">× 最优解</text>
+              <!-- Orthogonal mark note -->
+              <text x="676" y="290" font-size="10.8" fill="#64748b">负梯度 -∇J 处处正交于当前等高线并指向下坡</text>
+            </svg>
+            <figcaption class="figure-caption">图 6-2：线性回归在特征空间（a）与参数空间（b、c）的几何对应。同一条直线的每组 $(w,b)$ 对应参数曲面上的一个点，学习过程即沿凸碗曲面走向谷底。</figcaption>
+          </figure>
+
+          <h3 id="sec-1-2">1.2 梯度下降法（Gradient Descent）与特征缩放</h3>
+          <p>
+            我们现在需要一个通用算法来自动找到凸碗的最低点。想象你被蒙住双眼站在山坡的任意位置 $(w, b)$ 上，想要尽快走到谷底。一个自然而有效的策略是：环顾脚下 360 度，找到坡度最陡峭的<strong>下降方向</strong>，朝那个方向迈出一步；然后在新位置重复这一动作，直到脚下几乎平缓。这正是<strong>梯度下降法（Gradient Descent）</strong>。
+          </p>
+          <p>
+            由多元微积分可知（参见 <a href="00-math-foundations.html#sec-1">00 数学基础 1.1 节方向导数</a>），函数上升最快的方向是梯度 $\nabla J$，因此局部下降最快的方向是<strong>负梯度 $-\nabla J$</strong>。设 $\alpha \gt 0$ 为控制每一步跨度大小的<strong>学习率（Learning Rate）</strong>，梯度下降的更新规则为：
+          </p>
+          $$w_j \leftarrow w_j - \alpha \frac{\partial J(w,b)}{\partial w_j} \quad (j=1,\dots,d), \qquad b \leftarrow b - \alpha \frac{\partial J(w,b)}{\partial b}$$
+
+          <div class="derivation-box">
+            <div class="box-title">推导：线性回归平方误差代价函数的偏导数与向量化梯度</div>
+            <p>
+              记第 $i$ 个样本的预测误差为 $e^{(i)} = w^\top x^{(i)} + b - y^{(i)}$。利用链式法则分别对第 $j$ 个权重 $w_j$ 与偏置 $b$ 求偏导：
+            </p>
+            $$\frac{\partial J}{\partial w_j} = \frac{1}{2n}\sum_{i=1}^{n} 2\left(w^\top x^{(i)} + b - y^{(i)}\right) \cdot x_j^{(i)} = \frac{1}{n}\sum_{i=1}^{n} e^{(i)} x_j^{(i)}$$
+            $$\frac{\partial J}{\partial b} = \frac{1}{2n}\sum_{i=1}^{n} 2\left(w^\top x^{(i)} + b - y^{(i)}\right) \cdot 1 = \frac{1}{n}\sum_{i=1}^{n} e^{(i)}$$
+            <p>
+              令残差向量 $e = Xw + b\mathbf{1} - y \in \mathbb{R}^n$（其中 $\mathbf{1} \in \mathbb{R}^n$ 为全 1 向量），即可将所有特征的偏导数一次性写成矩阵向量形式：
+            </p>
+            $$\nabla_w J(w,b) = \frac{1}{n} X^\top (Xw + b\mathbf{1} - y), \qquad \frac{\partial J(w,b)}{\partial b} = \frac{1}{n}\mathbf{1}^\top(Xw + b\mathbf{1} - y)$$
+            <p class="derivation-takeaway">
+              <strong>同步更新原则（Simultaneous Update）：</strong>所有参数 $w_1,\dots,w_d,b$ 必须在<strong>同一旧参数值</strong>下先算完各自梯度，再统一写入新值。如果算完 $w_1$ 就立刻覆盖它再去算 $w_2$ 的偏导数，就破坏了真实梯度的方向（这实际上变成了另一个算法——坐标下降）。在向量化代码中，<code>grad_w</code> 与 <code>grad_b</code> 均基于当前 <code>w, b</code> 计算完毕后再统一更新，天然满足同步原则。
+            </p>
+          </div>
+
+          <h4>学习率 $\alpha$ 的选择与收敛行为</h4>
+          <p>
+            学习率 $\alpha$ 是梯度下降中最关键的超参数。即使保持 $\alpha$ 固定不变，靠近谷底时坡度 $|\nabla J|$ 会自动变小，因此步长 $\alpha \|\nabla J\|$ 会自然缩小并最终收敛。然而，如果 $\alpha$ 选取不当，会出现两种截然不同的失败模式（严格收敛率定理见 <a href="00-math-foundations.html#sec-4">00 数学基础 4.2 节 $L$-光滑与 $\mu$-强凸收敛率</a>）：
+          </p>
+          <ul>
+            <li><strong>$\alpha$ 过小</strong>：代价函数每次迭代确实单调下降，但迈步极其微弱，可能需要成千上万次迭代才能接近谷底，训练耗时过长；</li>
+            <li><strong>$\alpha$ 过大</strong>：每一步直接跨过谷底跳到对面更高的山坡上，误差非但不下降反而剧烈振荡甚至指数级发散到 <code>NaN</code>（对二次凸函数而言，稳定性边界要求 $\alpha \lt \frac{2}{\lambda_{\max}(H)}$，其中 $H = \frac{1}{n}X^\top X$）。</li>
+          </ul>
+          <p>
+            工程诊断时，最有效的检查手段是绘制<strong>学习进度曲线（$J$ 随迭代轮次 $t$ 的变化）</strong>：正常情况下 $J$ 应单调快速下降并逐步趋于平坦。一旦看到 $J$ 上升或上下锯齿跳动，首先应把 $\alpha$ 缩小 3～10 倍（典型试探序列为 $0.001, 0.003, 0.01, 0.03, 0.1, 0.3$）；如果曲线一直下降但斜率迟缓，则需要检查是 $\alpha$ 偏小还是特征量纲严重失衡。同时，为确保梯度实现无误，小规模调试时可用双边中心有限差分进行<strong>梯度检验（Gradient Checking）</strong>（见 <a href="00-math-foundations.html#sec-3">00 数学基础 3.1 节</a>）。
+          </p>
+
+          <h4>特征缩放（Feature Scaling）：消除狭长椭圆等高线与之字形振荡</h4>
+          <p>
+            回到房价预测问题：假设特征 $x_1$（面积）取值范围是 $[40, 200]$（跨度约 160），而特征 $x_2$（卧室数）取值范围是 $[1, 4]$（跨度仅 3），两者量纲相差约 50 倍。由于 $x_1$ 数值巨大，$w_1$ 只需变动 0.01 就会让预测价大幅波动，因此代价函数对 $w_1$ 极度敏感（曲率极大）；而对 $w_2$ 极不敏感（曲率极小）。反映在等高线图上，原本圆润的碗被压扁成了<strong>极度狭长的椭圆峡谷</strong>。
+          </p>
+          <p>
+            此时，负梯度方向正交于等高线，它主要指向狭谷的“陡壁”而非沿着谷底通向最低点，导致梯度下降在峡谷两侧频繁来回弹跳（之字形振荡，Zig-Zagging），为了防止在陡壁方向发散，学习率 $\alpha$ 被迫设得很小，而在平缓方向上几乎寸步难行。解决方案非常简单而有力：对每个特征执行<strong>Z-score 标准化</strong>（减均值、除以标准差）：
+          </p>
+          $$x_j^{\text{std}} = \frac{x_j - \mu_j}{\sigma_j}, \qquad \mu_j = \frac{1}{n}\sum_{i=1}^n x_j^{(i)}, \quad \sigma_j = \sqrt{\frac{1}{n}\sum_{i=1}^n (x_j^{(i)} - \mu_j)^2}$$
+          <p>
+            标准化后所有特征大致落在 $[-2, 2]$ 的同阶区间，等高线接近同心圆，负梯度几乎直指全局最小点，允许使用大得多的学习率并在很少迭代步内平滑收敛。需要注意，推理预测新样本时，必须使用<strong>训练集上保存的 $(\mu_j, \sigma_j)$</strong> 做相同变换，绝不能重新用验证集或测试集的统计量标准化。
+          </p>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 960 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="特征缩放前后等高线与梯度下降轨迹对比">
+              <defs>
+                <marker id="gdArrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+                </marker>
+                <marker id="gdArrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+                </marker>
+                <marker id="gdAx" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+                </marker>
+              </defs>
+
+              <!-- Left: Unscaled elongated ellipses -->
+              <rect x="14" y="14" width="456" height="252" rx="10" fill="#fef2f2" fill-opacity="0.45" stroke="#fecaca" stroke-width="1.3"/>
+              <text x="32" y="40" font-size="13" font-weight="700" fill="#991b1b">(a) 未缩放特征：狭长椭圆峡谷与之字形振荡</text>
+              <line x1="60" y1="226" x2="438" y2="226" stroke="#475569" stroke-width="1.3" marker-end="url(#gdAx)"/>
+              <line x1="60" y1="226" x2="60" y2="58" stroke="#475569" stroke-width="1.3" marker-end="url(#gdAx)"/>
+              <text x="358" y="244" font-size="11" fill="#475569">w₂（卧室数，尺度小）</text>
+              <text x="20" y="72" font-size="11" fill="#475569">w₁</text>
+              <text x="16" y="86" font-size="9.5" fill="#64748b">(面积)</text>
+
+              <!-- Elongated ellipses -->
+              <g transform="translate(248,142)">
+                <ellipse cx="0" cy="0" rx="166" ry="30" fill="#fee2e2" fill-opacity="0.4" stroke="#f87171" stroke-width="1.2"/>
+                <ellipse cx="0" cy="0" rx="126" ry="22" fill="none" stroke="#ef4444" stroke-width="1.2"/>
+                <ellipse cx="0" cy="0" rx="82" ry="14" fill="none" stroke="#dc2626" stroke-width="1.2"/>
+                <ellipse cx="0" cy="0" rx="38" ry="6.5" fill="none" stroke="#b91c1c" stroke-width="1.2"/>
+              </g>
+              <!-- Zig-zag trajectory -->
+              <polyline points="98,118 118,166 146,122 170,162 194,128 214,154 228,136 242,144" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#gdArrR)"/>
+              <circle cx="98" cy="118" r="4" fill="#b45309"/>
+              <circle cx="248" cy="142" r="4.5" fill="#7f1d1d"/>
+              <text x="82" y="106" font-size="10.5" fill="#b45309">起点</text>
+              <text x="256" y="138" font-size="10.5" font-weight="700" fill="#7f1d1d">最优解</text>
+              <text x="72" y="210" font-size="11" fill="#7f1d1d">λmax / λmin 极大（条件数恶劣）→ 陡壁来回振荡，收敛极慢</text>
+
+              <!-- Right: Scaled circular contours -->
+              <rect x="490" y="14" width="456" height="252" rx="10" fill="#f0fdfa" fill-opacity="0.55" stroke="#99f6e4" stroke-width="1.3"/>
+              <text x="508" y="40" font-size="13" font-weight="700" fill="#0f766e">(b) Z-score 标准化后：近似圆形等高线直指谷底</text>
+              <line x1="546" y1="226" x2="914" y2="226" stroke="#475569" stroke-width="1.3" marker-end="url(#gdAx)"/>
+              <line x1="546" y1="226" x2="546" y2="58" stroke="#475569" stroke-width="1.3" marker-end="url(#gdAx)"/>
+              <text x="818" y="244" font-size="11" fill="#475569">w₂（标准化后）</text>
+              <text x="504" y="72" font-size="11" fill="#475569">w₁</text>
+              <text x="502" y="86" font-size="9.5" fill="#64748b">(std)</text>
+
+              <!-- Circular contours -->
+              <g transform="translate(728,140)">
+                <circle cx="0" cy="0" r="76" fill="#ccfbf1" fill-opacity="0.35" stroke="#5eead4" stroke-width="1.2"/>
+                <circle cx="0" cy="0" r="56" fill="none" stroke="#2dd4bf" stroke-width="1.2"/>
+                <circle cx="0" cy="0" r="36" fill="none" stroke="#14b8a6" stroke-width="1.2"/>
+                <circle cx="0" cy="0" r="16" fill="none" stroke="#0f766e" stroke-width="1.2"/>
+              </g>
+              <!-- Direct descent trajectory -->
+              <polyline points="668,94 686,108 702,120 715,130 723,136" fill="none" stroke="#0f766e" stroke-width="2.2" marker-end="url(#gdArrT)"/>
+              <circle cx="668" cy="94" r="4" fill="#b45309"/>
+              <circle cx="728" cy="140" r="4.5" fill="#134e4a"/>
+              <text x="642" y="86" font-size="10.5" fill="#b45309">起点</text>
+              <text x="738" y="138" font-size="10.5" font-weight="700" fill="#134e4a">最优解</text>
+              <text x="558" y="210" font-size="11" fill="#115e59">各向曲率均衡（λmax / λmin ≈ 1）→ 负梯度直奔圆心，迭代骤减</text>
+            </svg>
+            <figcaption class="figure-caption">图 6-3：特征缩放的几何本质。标准化不改变模型的表达能力，只对参数空间做了各向同性重标定，从而大幅改善 Hessian 矩阵的条件数并消除梯度下降的之字形振荡。</figcaption>
+          </figure>
+
+          <h4>三种梯度下降变体：Batch、Mini-batch 与 SGD</h4>
+          <p>
+            当数据集包含百万条样本时，每次更新参数都扫描全部 $n$ 条样本计算精确梯度开销过大。根据每次迭代所使用的样本批量大小 $B$，梯度下降形成三种工程变体：
+          </p>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>算法变体</th>
+                  <th>每步样本量 $B$</th>
+                  <th>单步计算复杂度</th>
+                  <th>梯度噪声与收敛轨迹</th>
+                  <th>工程适用场景</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>批量梯度下降（Batch GD）</strong></td>
+                  <td>$B = n$（全部样本）</td>
+                  <td>$O(nd)$</td>
+                  <td>零采样噪声；固定合适 $\alpha$ 时凸问题严格单调收敛到全局最优点</td>
+                  <td>中小规模数据（可整体放入内存），需要精确可复现轨迹</td>
+                </tr>
+                <tr>
+                  <td><strong>随机梯度下降（SGD）</strong></td>
+                  <td>$B = 1$（单条样本）</td>
+                  <td>$O(d)$</td>
+                  <td>估计无偏但方差极大；在谷底附近持续振荡，需配合衰减学习率 $\alpha_t \propto 1/\sqrt{t}$</td>
+                  <td>超大规模流式在线学习，内存无法驻留多条样本</td>
+                </tr>
+                <tr>
+                  <td><strong>小批量梯度下降（Mini-batch GD）</strong></td>
+                  <td>$1 \lt B \lt n$（常用 32～1024）</td>
+                  <td>$O(Bd)$</td>
+                  <td>梯度方差相比 SGD 缩小 $B$ 倍；既能利用向量化 SIMD/矩阵指令加速，又无需全量扫描</td>
+                  <td>绝大多数现代大规模机器学习训练的默认选择</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="sec-1-3">1.3 正规方程解析解、迭代 vs 解析选型与最大似然回望</h3>
+          <p>
+            既然线性回归的代价函数是平滑凸二次函数，一个自然的问题是：能否直接令梯度等于零，一步解出全局最优参数而不用迭代？答案是可以。将常数 $1$ 作为第 $0$ 列并入设计矩阵，记增广矩阵 $\tilde{X} = [\mathbf{1},\, X] \in \mathbb{R}^{n\times(d+1)}$，合并参数向量 $\tilde{w} = [b;\, w] \in \mathbb{R}^{d+1}$，则代价函数可紧凑地写为：
+          </p>
+          $$J(\tilde{w}) = \frac{1}{2n}\|\tilde{X}\tilde{w} - y\|_2^2 = \frac{1}{2n}(\tilde{X}\tilde{w} - y)^\top(\tilde{X}\tilde{w} - y)$$
+          <p>
+            利用矩阵求导公式对 $\tilde{w}$ 求梯度并令其为零（详细推导参见 <a href="00-math-foundations.html#sec-1">00 数学基础 1.4 节矩阵微积分</a>）：
+          </p>
+          $$\nabla_{\tilde{w}} J(\tilde{w}) = \frac{1}{n}\tilde{X}^\top(\tilde{X}\tilde{w} - y) = 0 \implies \underbrace{(\tilde{X}^\top \tilde{X})\tilde{w} = \tilde{X}^\top y}_{\text{正规方程（Normal Equation）}}$$
+          <p>
+            当 $\tilde{X}$ 列满秩（$\operatorname{rank}(\tilde{X}) = d+1$，从而 $\tilde{X}^\top \tilde{X}$ 对称正定可逆）时，存在唯一解析解：
+          </p>
+          $$\hat{w}_{\text{OLS}} = (\tilde{X}^\top \tilde{X})^{-1}\tilde{X}^\top y$$
+
+          <div class="insight-box">
+            <div class="box-title">几何投影与数值稳定性警告</div>
+            <p>
+              正规方程 $\tilde{X}^\top(\tilde{X}\hat{w} - y) = 0$ 说明<strong>最优残差向量 $r = y - \tilde{X}\hat{w}$ 正交于 $\tilde{X}$ 的列空间</strong>（详见 <a href="00-math-foundations.html#sec-2">00 数学基础 2.2 节正交投影</a>）。然而，在数值计算中<strong>绝不应显式构造并求逆 $(\tilde{X}^\top \tilde{X})^{-1}$</strong>：因为根据条件数分析（见 <a href="00-math-foundations.html#sec-3">00 数学基础 3.2 节</a>），显式计算 $\tilde{X}^\top \tilde{X}$ 会使矩阵条件数<strong>平方放大</strong>为 $\kappa(\tilde{X}^\top \tilde{X}) = \kappa(\tilde{X})^2$。当存在多重共线性（例如同时放入“面积（平方米）”与“面积（平方英尺）”）时，$\tilde{X}^\top \tilde{X}$ 接近奇异，浮点的有效精度直接折半丢失。工业库（如 <code>np.linalg.lstsq</code> 与 <code>scipy.linalg.lstsq</code>）均直接对 $\tilde{X}$ 执行 <strong>QR 分解或 SVD 分解</strong>，将条件数停留在 $\kappa(\tilde{X})$ 一阶并天然给出最小范数解。
+            </p>
+          </div>
+
+          <h4>何时选梯度下降，何时选正规方程 / QR？</h4>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>对比维度</th>
+                  <th>梯度下降（Batch / Mini-batch / SGD）</th>
+                  <th>正规方程（直接解 / QR / SVD）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>时间复杂度</td>
+                  <td>每次迭代 $O(nd)$（全量）或 $O(Bd)$（小批量），$k$ 轮合计 $O(knd)$</td>
+                  <td>构造 $\tilde{X}^\top \tilde{X}$ 为 $O(nd^2)$，求解线性系统/QR 为 $O(d^3)$（更精确为 $O(nd^2)$）</td>
+                </tr>
+                <tr>
+                  <td>特征维数 $d$ 扩展性</td>
+                  <td>极佳；即使 $d = 10^5$ 乃至百万稀疏特征仍轻松运行</td>
+                  <td>$d \gt 10^4$ 时矩阵分解内存与 $O(d^3)$ 耗时急剧攀升</td>
+                </tr>
+                <tr>
+                  <td>是否需选学习率 $\alpha$</td>
+                  <td>需要调参 $\alpha$，并监控收敛曲线</td>
+                  <td>不需要任何学习率，一步精确求出全局最优点</td>
+                </tr>
+                <tr>
+                  <td>是否依赖特征缩放</td>
+                  <td>高度依赖；未标准化会产生椭圆峡谷与振荡</td>
+                  <td>QR / SVD 解对特征量纲在理论上无影响（数值上适当缩放仍有益）</td>
+                </tr>
+                <tr>
+                  <td>在线/流式更新能力</td>
+                  <td>天然支持新样本到来时增量更新参数</td>
+                  <td>需重新做矩阵分解，不支持简单增量流式训练</td>
+                </tr>
+                <tr>
+                  <td>通用性</td>
+                  <td>适用于逻辑回归、核外大数据集及所有可微非闭式模型</td>
+                  <td>仅限于平方误差线性模型（含 Ridge）有闭式解</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="derivation-box">
+            <div class="box-title">概率回望：为什么平方误差是合理的损失函数？（高斯噪声下的 MLE）</div>
+            <p>
+              前面我们是出于“正负残差不抵消”和“光滑可导”的直觉选用了平方误差。现在从概率生成视角回望，就会发现它并非随意拼凑。假设观测目标由真实线性规律加上独立同分布的零均值高斯噪声构成（常见于大量微弱独立干扰的叠加，符合中心极限定理）：
+            </p>
+            $$y^{(i)} = w^\top x^{(i)} + b + \epsilon^{(i)}, \qquad \epsilon^{(i)} \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, \sigma^2)$$
+            <p>
+              这意味着给定输入 $x^{(i)}$ 后，条件分布为 $p(y^{(i)}\mid x^{(i)}; w,b) = \frac{1}{\sqrt{2\pi}\sigma}\exp\!\left(-\frac{(y^{(i)} - w^\top x^{(i)} - b)^2}{2\sigma^2}\right)$。写出全体样本的对数似然函数（Log-Likelihood，参见 <a href="00-math-foundations.html#sec-5">00 数学基础 5.4 节 MLE</a>）：
+            </p>
+            $$\ell(w,b) = \sum_{i=1}^n \ln p(y^{(i)}\mid x^{(i)}; w,b) = -\frac{n}{2}\ln(2\pi\sigma^2) - \frac{1}{2\sigma^2}\sum_{i=1}^n \left(y^{(i)} - w^\top x^{(i)} - b\right)^2$$
+            <p class="derivation-takeaway">
+              <strong>核心结论：</strong>前一项与 $(w,b)$ 无关，$\sigma^2 \gt 0$ 只是正缩放常数，因此<strong>最大化高斯噪声条件对数似然，严格等价于最小化平方误差代价函数 $J(w,b)$</strong>。这也同时揭示了最小二乘的一个隐含假设：若数据噪声是重尾异常值（例如拉普拉斯分布而非高斯分布），平方误差会放大离群点惩罚，此时绝对值误差（L1 Loss）或 Huber Loss 会更稳健。
+            </p>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- SECTION 6.2 -->
+        <!-- ================================================================ -->
+        <section id="sec-2">
+          <h2>6.2 逻辑回归与分类决策边界</h2>
+          <p>
+            现在把问题从“预测连续房价”切换为“判断一封邮件是否为垃圾邮件”或“预测一条肿瘤样本是恶性（$y=1$）还是良性（$y=0$）”。尽管输出只有两个离散取值，很多人第一反应是：能不能直接套用刚才学过的线性回归，算完 $w^\top x + b$ 后以 $0.5$ 为阈值画一条分类线？答案是<strong>通常不行</strong>，而修复这一缺陷的思路恰好引出分类模型最经典的基石——<strong>逻辑回归（Logistic Regression）</strong>。
+          </p>
+
+          <h3 id="sec-2-1">2.1 从回归到二分类：Sigmoid 假设与决策边界</h3>
+          <p>
+            观察图 6-4(a)：设横轴为肿瘤尺寸 $x$，纵轴为类别标签 $y \in \{0,1\}$。如果样本分布紧凑，线性回归配合 $0.5$ 阈值或许勉强分对。但只要数据右侧出现一个<strong>远端正例（极端大尺寸的恶性肿瘤）</strong>，为了让残差平方不大到爆炸，线性回归必须把整条直线向右侧“拽平”，导致原本处于分界点附近的正例也被误判为阴性！此外，线性输出取值范围是 $(-\infty, +\infty)$，输出诸如 $f(x)=1.7$ 或 $-0.4$ 根本无法解释为概率。
+          </p>
+          <p>
+            为了把任意实数得分 $z = w^\top x + b \in \mathbb{R}$ 光滑地压缩到合法概率区间 $(0,1)$ 内，我们引入 <strong>Sigmoid（Logistic）函数</strong>：
+          </p>
+          $$\sigma(z) = \frac{1}{1 + e^{-z}}, \qquad f_{w,b}(x) = \sigma(w^\top x + b) = P(y=1 \mid x; w, b)$$
+          <p>
+            Sigmoid 函数具有极其优美的代数与分析性质：当 $z \to +\infty$ 时 $\sigma(z) \to 1$；当 $z \to -\infty$ 时 $\sigma(z) \to 0$；当 $z = 0$ 时 $\sigma(0) = 0.5$；且满足对称性 $\sigma(-z) = 1 - \sigma(z)$。其导数完全可以由函数值自身表达：
+          </p>
+          $$\sigma'(z) = \frac{e^{-z}}{(1+e^{-z})^2} = \frac{1}{1+e^{-z}}\left(1 - \frac{1}{1+e^{-z}}\right) = \sigma(z)\bigl(1 - \sigma(z)\bigr)$$
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 960 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="线性回归与逻辑回归二分类对比及决策边界">
+              <defs>
+                <marker id="clfAx" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+                </marker>
+              </defs>
+
+              <!-- Panel A: Linear regression pulled by outlier -->
+              <rect x="14" y="14" width="300" height="242" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="30" y="38" font-size="12.5" font-weight="700" fill="#991b1b">(a) 线性回归：受远端正例拉拽失效</text>
+              <line x1="46" y1="204" x2="294" y2="204" stroke="#475569" stroke-width="1.3" marker-end="url(#clfAx)"/>
+              <line x1="46" y1="204" x2="46" y2="60" stroke="#475569" stroke-width="1.3" marker-end="url(#clfAx)"/>
+              <line x1="46" y1="142" x2="286" y2="142" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
+              <text x="20" y="146" font-size="10.5" fill="#64748b">0.5</text>
+              <text x="26" y="84" font-size="10.5" fill="#64748b">1</text>
+              <text x="26" y="207" font-size="10.5" fill="#64748b">0</text>
+              <!-- Negative samples y=0 -->
+              <circle cx="68" cy="204" r="4" fill="#2563eb"/>
+              <circle cx="84" cy="204" r="4" fill="#2563eb"/>
+              <circle cx="100" cy="204" r="4" fill="#2563eb"/>
+              <circle cx="116" cy="204" r="4" fill="#2563eb"/>
+              <!-- Positive samples y=1 -->
+              <circle cx="144" cy="80" r="4" fill="#dc2626"/>
+              <circle cx="160" cy="80" r="4" fill="#dc2626"/>
+              <circle cx="176" cy="80" r="4" fill="#dc2626"/>
+              <!-- Outlier far right -->
+              <circle cx="272" cy="80" r="5" fill="#991b1b" stroke="#fecaca" stroke-width="2"/>
+              <text x="230" y="69" font-size="9.8" fill="#991b1b">远端正例</text>
+              <!-- Good line (without outlier) -->
+              <line x1="76" y1="224" x2="180" y2="62" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="5,3"/>
+              <!-- Pulled line (with outlier) -->
+              <line x1="60" y1="208" x2="278" y2="92" stroke="#b91c1c" stroke-width="2.2"/>
+              <!-- Shifted threshold -->
+              <line x1="184" y1="142" x2="184" y2="204" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="2,2"/>
+              <text x="150" y="232" font-size="10.2" fill="#991b1b">阈值右移，误判中间正例！</text>
+
+              <!-- Panel B: Sigmoid -->
+              <rect x="330" y="14" width="300" height="242" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="346" y="38" font-size="12.5" font-weight="700" fill="#1d4ed8">(b) Sigmoid：将得分压入 (0,1)</text>
+              <line x1="362" y1="204" x2="610" y2="204" stroke="#475569" stroke-width="1.3" marker-end="url(#clfAx)"/>
+              <line x1="484" y1="216" x2="484" y2="58" stroke="#475569" stroke-width="1.3" marker-end="url(#clfAx)"/>
+              <line x1="362" y1="80" x2="606" y2="80" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,3"/>
+              <line x1="362" y1="142" x2="606" y2="142" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3"/>
+              <text x="458" y="76" font-size="10.5" fill="#64748b">y = 1</text>
+              <text x="458" y="138" font-size="10.5" fill="#64748b">0.5</text>
+              <text x="588" y="220" font-size="10.5" fill="#475569">z = wᵀx+b</text>
+              <!-- Sigmoid curve -->
+              <path d="M 366 202 C 425 202, 456 190, 484 142 C 512 94, 543 82, 602 82" fill="none" stroke="#1d4ed8" stroke-width="2.6"/>
+              <circle cx="484" cy="142" r="4" fill="#b91c1c"/>
+              <text x="494" y="156" font-size="10" fill="#b91c1c">σ(0) = 0.5</text>
+              <text x="352" y="232" font-size="10.2" fill="#334155">极端正例落在右侧饱和区，不破坏中间边界</text>
+
+              <!-- Panel C: Linear & nonlinear decision boundaries -->
+              <rect x="646" y="14" width="300" height="242" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="662" y="38" font-size="12.5" font-weight="700" fill="#0f766e">(c) 二维特征空间：线性与非线性边界</text>
+              <line x1="680" y1="206" x2="924" y2="206" stroke="#475569" stroke-width="1.3" marker-end="url(#clfAx)"/>
+              <line x1="680" y1="206" x2="680" y2="60" stroke="#475569" stroke-width="1.3" marker-end="url(#clfAx)"/>
+              <text x="908" y="222" font-size="10.5" fill="#475569">x₁</text>
+              <text x="662" y="72" font-size="10.5" fill="#475569">x₂</text>
+              <!-- Circular boundary (polynomial features) -->
+              <circle cx="798" cy="134" r="44" fill="#dbeafe" fill-opacity="0.45" stroke="#0f766e" stroke-width="2" stroke-dasharray="6,3"/>
+              <!-- Negative points inside -->
+              <circle cx="786" cy="126" r="4" fill="#2563eb"/>
+              <circle cx="808" cy="138" r="4" fill="#2563eb"/>
+              <circle cx="794" cy="150" r="4" fill="#2563eb"/>
+              <circle cx="812" cy="118" r="4" fill="#2563eb"/>
+              <!-- Positive points outside -->
+              <circle cx="732" cy="108" r="4" fill="#dc2626"/>
+              <circle cx="746" cy="176" r="4" fill="#dc2626"/>
+              <circle cx="860" cy="106" r="4" fill="#dc2626"/>
+              <circle cx="854" cy="174" r="4" fill="#dc2626"/>
+              <circle cx="802" cy="74" r="4" fill="#dc2626"/>
+              <text x="698" y="232" font-size="10.2" fill="#0f766e">引入 x₁², x₂² 后：w₁x₁²+w₂x₂²+b=0 为闭合圆边界</text>
+            </svg>
+            <figcaption class="figure-caption">图 6-4：(a) 线性回归被远离边界的样本扭曲分类阈值；(b) Sigmoid 具备天然饱和性；(c) 逻辑回归通过多项式特征映射即可拟合非线性决策边界。</figcaption>
+          </figure>
+
+          <h4>对数几率（Log-Odds）与决策边界</h4>
+          <p>
+            对 $p = \sigma(w^\top x + b)$ 求反函数（即 logit 变换），可以得到逻辑回归最具解释力的结构关系：
+          </p>
+          $$\ln\frac{p}{1 - p} = \ln\frac{P(y=1\mid x)}{P(y=0\mid x)} = w^\top x + b$$
+          <p>
+            也就是说，<strong>逻辑回归本质上是在用线性模型拟合事件发生几率（Odds）的对数</strong>。权重 $w_j$ 的直观业务含义是：保持其他特征不变时，特征 $x_j$ 每增加 1 个单位，正例发生的几率乘以 $e^{w_j}$ 倍。当我们以阈值 $0.5$ 作出硬分类决策时，条件 $P(y=1\mid x) \ge 0.5$ 等价于 $w^\top x + b \ge 0$。因此，方程
+          </p>
+          $$w^\top x + b = 0$$
+          <p>
+            就是模型的<strong>决策边界（Decision Boundary）</strong>：在原始特征空间它是超平面（二维下为直线）；若显式构造多项式特征（如 $x_1^2, x_2^2, x_1 x_2$），同一个线性方程 $w^\top \phi(x) + b = 0$ 在原空间便表现为椭圆、圆弧乃至复杂曲线（如图 6-4(c)）。需要注意的是，决策边界是<strong>模型参数自身的属性</strong>，而非训练数据本身的属性。
+          </p>
+
+          <h3 id="sec-2-2">2.2 为什么不用平方误差？对数似然与凸交叉熵代价函数</h3>
+          <p>
+            一个很自然的后续问题是：我们直接把 $f_{w,b}(x) = \sigma(w^\top x + b)$ 代入平方误差 $\frac{1}{2n}\sum (\sigma(w^\top x^{(i)} + b) - y^{(i)})^2$ 行不行？<strong>绝对不建议</strong>。原因有二：
+          </p>
+          <ol>
+            <li><strong>非凸多极小陷阱：</strong>Sigmoid 是非线性 S 形函数，其与平方误差复合后得到的代价曲面不再是光滑的“碗”，而是布满凹凸波纹的<strong>非凸曲面</strong>，存在大量局部极小值，梯度下降很容易陷入次优解；</li>
+            <li><strong>饱和区梯度消失：</strong>即便样本被完全预测错（例如 $y=1$ 而 $z=-10$ 导致 $\hat{p}\approx 0$），MSE 的梯度因子中包含 $\sigma'(z) = \hat{p}(1-\hat{p}) \approx 0$，反而几乎给不出修正信号，训练停滞不前。</li>
+          </ol>
+          <p>
+            从概率论出发，二元标签天然服从伯努利分布 $y^{(i)}\mid x^{(i)} \sim \operatorname{Bernoulli}(\hat{p}^{(i)})$，其中 $\hat{p}^{(i)} = \sigma(w^\top x^{(i)} + b)$。我们可以将 $y=1$ 与 $y=0$ 两种情形合并为统一的似然表达式 $P(y^{(i)}\mid x^{(i)}) = (\hat{p}^{(i)})^{y^{(i)}}(1 - \hat{p}^{(i)})^{1 - y^{(i)}}$。取平均负对数似然，即得到<strong>二元交叉熵代价函数（Binary Cross-Entropy / Log-Loss）</strong>：
+          </p>
+          $$J(w,b) = -\frac{1}{n}\sum_{i=1}^{n}\Bigl[y^{(i)}\ln \hat{p}^{(i)} + (1 - y^{(i)})\ln(1 - \hat{p}^{(i)})\Bigr]$$
+          <p>
+            观察单样本损失的直觉行为：当真实标签 $y=1$ 时，损失为 $-\ln \hat{p}$——预测 $\hat{p} \to 1$ 则损失平滑趋近于 $0$；而一旦预测 $\hat{p} \to 0$（自信地判错），损失急剧飙升至 $+\infty$，产生极强惩罚。当 $y=0$ 时，损失为 $-\ln(1-\hat{p})$，呈完全镜像的惩罚特性。
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">推导：交叉熵梯度与 Hessian 半正定（全局凸性严格证明）</div>
+            <p>
+              先计算单样本损失 $\ell_i = -y^{(i)}\ln \hat{p}^{(i)} - (1-y^{(i)})\ln(1-\hat{p}^{(i)})$ 对线性得分 $z^{(i)} = w^\top x^{(i)} + b$ 的导数。利用 $\frac{\partial \hat{p}^{(i)}}{\partial z^{(i)}} = \hat{p}^{(i)}(1-\hat{p}^{(i)})$：
+            </p>
+            $$\frac{\partial \ell_i}{\partial z^{(i)}} = \left(-\frac{y^{(i)}}{\hat{p}^{(i)}} + \frac{1-y^{(i)}}{1-\hat{p}^{(i)}}\right)\hat{p}^{(i)}(1-\hat{p}^{(i)}) = -y^{(i)}(1-\hat{p}^{(i)}) + (1-y^{(i)})\hat{p}^{(i)} = \hat{p}^{(i)} - y^{(i)}$$
+            <p>
+              看，Sigmoid 导数中的 $\hat{p}^{(i)}(1-\hat{p}^{(i)})$ 与分母恰好完美抵消！<strong>即便样本落在严重错判的饱和区，梯度仍然正比于误差本身 $\hat{p}^{(i)} - y^{(i)}$，绝不会消失。</strong>利用链式法则立即得到与线性回归形式完全一致的梯度：
+            </p>
+            $$\nabla_w J(w,b) = \frac{1}{n}X^\top(\hat{p} - y), \qquad \frac{\partial J(w,b)}{\partial b} = \frac{1}{n}\mathbf{1}^\top(\hat{p} - y)$$
+            <p>
+              继续对 $w$ 求二阶导数（Hessian 矩阵）。注意 $\frac{\partial \hat{p}^{(i)}}{\partial w} = \hat{p}^{(i)}(1-\hat{p}^{(i)})x^{(i)}$，记对角权重矩阵 $S = \operatorname{diag}\bigl(\hat{p}^{(1)}(1-\hat{p}^{(1)}),\dots,\hat{p}^{(n)}(1-\hat{p}^{(n)})\bigr)$，则：
+            </p>
+            $$H(w) = \nabla_w^2 J(w,b) = \frac{1}{n}\sum_{i=1}^n \hat{p}^{(i)}(1-\hat{p}^{(i)})x^{(i)}(x^{(i)})^\top = \frac{1}{n}X^\top S X$$
+            <p>
+              对任意非零向量 $v \in \mathbb{R}^d$，均有二次型：
+            </p>
+            $$v^\top H(w) v = \frac{1}{n}\sum_{i=1}^n \underbrace{\hat{p}^{(i)}(1-\hat{p}^{(i)})}_{\gt 0}\underbrace{\bigl(v^\top x^{(i)}\bigr)^2}_{\ge 0} \ge 0$$
+            <p class="derivation-takeaway">
+              <strong>凸性与线性可分发散提示：</strong>$H(w) \succeq 0$ 严格证明了交叉熵代价函数是<strong>全局凸函数</strong>（详见 <a href="00-math-foundations.html#sec-4">00 数学基础 4.1 节</a>），因此梯度下降（或收敛更快的二阶牛顿法 IRLS：$w \leftarrow w - H^{-1}\nabla J$ 与 L-BFGS）不会陷入虚假局部极小值。但请注意一个经典边界现象：若数据<strong>完全线性可分</strong>，无正则化的 MLE 会驱动 $\|w\|_2 \to \infty$ 以把所有训练概率推向 $0$ 或 $1$，这正是后续引入正则化的重要动机之一。
+            </p>
+          </div>
+
+          <h3 id="sec-2-3">2.3 多分类 Softmax 回归，以及判别式 vs 生成式分类器</h3>
+          <p>
+            当目标类别扩展到 $K \gt 2$ 个互斥类别（$y \in \{1,\dots,K\}$）时，逻辑回归自然推广为 <strong>Softmax 回归（多项逻辑回归）</strong>。为每个类别分配参数向量 $w_k \in \mathbb{R}^d$ 与偏置 $b_k$，记线性得分 $z_k = w_k^\top x + b_k$，Softmax 函数输出合法的 $K$ 维概率分布：
+          </p>
+          $$\hat{p}_k = P(y=k\mid x) = \frac{\exp(z_k)}{\sum_{c=1}^{K}\exp(z_c)}, \qquad k = 1,\dots,K$$
+          <p>
+            数值计算时必须利用<strong>平移不变性</strong>减去最大值 $m = \max_c z_c$：$\frac{\exp(z_k-m)}{\sum_c \exp(z_c-m)}$，防止大指数触发浮点溢出（<code>inf / inf = NaN</code>）。设 $y^{(i)}$ 的独热（one-hot）编码为 $\mathbf{y}^{(i)} \in \{0,1\}^K$，多分类交叉熵代价为 $J = -\frac{1}{n}\sum_{i=1}^n \sum_{k=1}^K y_k^{(i)}\ln \hat{p}_k^{(i)}$。沿用同样的链式法则求导可得极其简洁的结果：
+          </p>
+          $$\frac{\partial \ell_i}{\partial z_k^{(i)}} = \hat{p}_k^{(i)} - y_k^{(i)} \implies \nabla_{w_k} J = \frac{1}{n}\sum_{i=1}^n (\hat{p}_k^{(i)} - y_k^{(i)})x^{(i)}$$
+          <p>
+            注意到所有 $z_k$ 同时加上任意向量对应的得分 $c^\top x$ 不改变 Softmax 概率（参数冗余度为 1 个向量），加入 L2 正则化或固定某类权重为 0 即可消除不可辨识性。
+          </p>
+
+          <h4>判别式模型 vs 生成式模型</h4>
+          <p>
+            逻辑回归与 Softmax 都直接对条件概率 $P(y\mid x)$ 建模，这类方法称为<strong>判别式学习算法（Discriminative Models）</strong>。另一条截然不同的思路是<strong>生成式学习算法（Generative Models）</strong>：先分别学习每个类别下的特征分布 $P(x\mid y=k)$ 以及类别先验 $P(y=k)$，预测时再用贝叶斯公式反推后验概率：
+          </p>
+          $$P(y=k\mid x) = \frac{P(x\mid y=k)P(y=k)}{\sum_{c=1}^K P(x\mid y=c)P(y=c)}$$
+          <p>
+            最具代表性的两个生成式分类器是<strong>高斯判别分析（GDA）</strong>（连续特征建模为多元高斯分布 $x\mid y=k \sim \mathcal{N}(\mu_k, \Sigma)$）和<strong>朴素贝叶斯（Naive Bayes）</strong>（假设给定类别 $y$ 后各特征条件独立：$P(x\mid y) = \prod_{j=1}^d P(x_j\mid y)$，对高维稀疏文本极度高效，工程上常配 Laplace 平滑防止零概率）。
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">定理证明：共享协方差 GDA 诱导出的后验恰好是 Sigmoid</div>
+            <p>
+              考虑二分类 GDA：$y \sim \operatorname{Bernoulli}(\phi)$，$x\mid y=0 \sim \mathcal{N}(\mu_0, \Sigma)$，$x\mid y=1 \sim \mathcal{N}(\mu_1, \Sigma)$（两类<strong>共享同一个正定协方差矩阵 $\Sigma$</strong>）。计算后验对数几率：
+            </p>
+            $$\ln\frac{P(y=1\mid x)}{P(y=0\mid x)} = \ln\frac{P(x\mid y=1)}{P(x\mid y=0)} + \ln\frac{\phi}{1-\phi}$$
+            <p>
+              将多元高斯密度（参见 <a href="00-math-foundations.html#sec-5">00 数学基础 5.2 节</a>）代入，归一化常数与公共二次项 $-\frac{1}{2}x^\top \Sigma^{-1} x$ <strong>完全抵消</strong>：
+            </p>
+            $$\begin{aligned}
+            \ln\frac{P(x\mid y=1)}{P(x\mid y=0)} &= -\frac{1}{2}(x-\mu_1)^\top\Sigma^{-1}(x-\mu_1) + \frac{1}{2}(x-\mu_0)^\top\Sigma^{-1}(x-\mu_0) \\
+            &= (\mu_1 - \mu_0)^\top \Sigma^{-1} x - \frac{1}{2}(\mu_1^\top\Sigma^{-1}\mu_1 - \mu_0^\top\Sigma^{-1}\mu_0)
+            \end{aligned}$$
+            <p class="derivation-takeaway">
+              <strong>核心启示：</strong>令 $w = \Sigma^{-1}(\mu_1 - \mu_0)$、$b = -\frac{1}{2}(\mu_1^\top\Sigma^{-1}\mu_1 - \mu_0^\top\Sigma^{-1}\mu_0) + \ln\frac{\phi}{1-\phi}$，便严格得到 $P(y=1\mid x) = \sigma(w^\top x + b)$！这说明<strong>GDA 是比逻辑回归更强的建模假设</strong>（事实上，任意指数族类条件分布都会导出逻辑回归形式）。若数据真的近似满足共享协方差高斯假设，GDA 只需更少样本就收敛（参数效率高）；但若数据严重偏离高斯分布（如包含大量偏态或离散特征），逻辑回归因不对 $P(x\mid y)$ 作假设而更稳健、渐近误差更低。
+            </p>
+          </div>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>维度</th>
+                  <th>逻辑回归 / Softmax（判别式）</th>
+                  <th>GDA（生成式）</th>
+                  <th>朴素贝叶斯（生成式）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>建模对象</td>
+                  <td>直接估计 $P(y\mid x)$</td>
+                  <td>$P(x\mid y)=\mathcal{N}(\mu_y,\Sigma)$ 与 $P(y)$</td>
+                  <td>$P(x\mid y)=\prod_j P(x_j\mid y)$ 与 $P(y)$</td>
+                </tr>
+                <tr>
+                  <td>假设强弱与渐近偏差</td>
+                  <td>假设弱（仅假设对数几率线性），对非高斯特征更稳健</td>
+                  <td>假设强（多元高斯且共享协方差），失配时渐近偏差较大</td>
+                  <td>条件独立假设极强，特征高度相关时概率预测往往过于极端（接近 0/1）</td>
+                </tr>
+                <tr>
+                  <td>小样本数据效率</td>
+                  <td>中等（需估计条件边界，参数收敛约 $O(d)$）</td>
+                  <td>高（分布正确时以更快速率收敛）</td>
+                  <td>极高（样本量 $n$ 很小甚至 $n \lt d$ 时仍稳定可用）</td>
+                </tr>
+                <tr>
+                  <td>计算成本与缺失值处理</td>
+                  <td>需迭代优化；原生不支持特征缺失</td>
+                  <td>统计均值与协方差即可闭式求解</td>
+                  <td>一次扫描计数即可完成；预测时天然可忽略缺失特征维度</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- SECTION 6.3 -->
+        <!-- ================================================================ -->
+        <section id="sec-3">
+          <h2>6.3 模型诊断、偏差-方差权衡与正则化</h2>
+          <p>
+            掌握了线性回归与逻辑回归之后，初学者常会遇到令人困惑的现象：在训练集上错误率已经逼近 $0\%$，一放到从未见过的新样本上却表现糟糕；或者费尽心思收集了十倍的新训练数据，模型精度却纹丝不动。本节系统建立机器学习最关键的<strong>诊断科学</strong>——先从偏差与方差分解看清误差来源，再通过<strong>学习曲线（Learning Curves）</strong>把“下一步应该做什么”变成有据可依的工程决策，最后引入正则化控制模型复杂度。
+          </p>
+
+          <h3 id="sec-3-1">3.1 欠拟合、过拟合与偏差-方差（Bias-Variance）分解</h3>
+          <p>
+            假设真实数据由一条弯曲的二次曲线加上微弱随机噪声产生。如果我们尝试用不同阶数的多项式特征 $\phi_p(x) = [x, x^2, \dots, x^p]^\top$ 来拟合同一批训练点：
+          </p>
+          <ul>
+            <li><strong>$p = 1$（直线）：欠拟合 / 高偏差（High Bias）</strong>。假设空间过于简单，无论给多少样本都无法贴合弯曲的真实规律，训练误差和测试误差都居高不下；</li>
+            <li><strong>$p = 2$ 或 $3$（适中）：良好泛化（Just Right）</strong>。恰好捕捉信号主干而忽略噪声扰动，测试误差达到谷底；</li>
+            <li><strong>$p = 15$（高阶多项式）：过拟合 / 高方差（High Variance）</strong>。假设空间过于庞大，曲线为了精准穿过每一个含噪训练点而剧烈扭曲振荡，训练误差接近于 $0$，但新样本预测误差大幅飙升。</li>
+          </ul>
+          <p>
+            为了将这一直觉上升为定量定理，假设真实生成过程为 $y = f(x) + \epsilon$，其中随机噪声满足 $\mathbb{E}[\epsilon] = 0$、$\operatorname{Var}(\epsilon) = \sigma^2$ 且与输入 $x$ 及训练集 $D$ 独立。由训练集 $D$ 拟合出的模型记作 $\hat{f}_D(x)$。固定一个测试点 $x$，对“随机抽样不同训练集 $D$”和“测试噪声 $\epsilon$”共同取期望：
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">严格推导：期望测试 MSE 的三项正交分解</div>
+            <p>
+              记模型在所有可能训练集上的平均预测为 $\bar{f}(x) = \mathbb{E}_D[\hat{f}_D(x)]$。将 $y - \hat{f}_D(x)$ 拆分为 $(f - \bar{f}) + (\bar{f} - \hat{f}_D) + \epsilon$ 并展开平方取期望：
+            </p>
+            $$\begin{aligned}
+            \mathbb{E}_{D,\epsilon}\!\left[\bigl(y - \hat{f}_D(x)\bigr)^2\right]
+            &= \mathbb{E}_{D,\epsilon}\!\left[\bigl((f(x) - \bar{f}(x)) + (\bar{f}(x) - \hat{f}_D(x)) + \epsilon\bigr)^2\right] \\
+            &= \bigl(f(x) - \bar{f}(x)\bigr)^2
+             + \mathbb{E}_D\!\left[\bigl(\hat{f}_D(x) - \bar{f}(x)\bigr)^2\right]
+             + \mathbb{E}_\epsilon[\epsilon^2] \\
+            &\quad + 2(f(x)-\bar{f}(x))\underbrace{\mathbb{E}_D[\bar{f}(x)-\hat{f}_D(x)]}_{=0}
+             + 2\underbrace{\mathbb{E}_\epsilon[\epsilon]}_{=0}\mathbb{E}_D[f(x)-\hat{f}_D(x)]
+            \end{aligned}$$
+            <p>
+              交叉项全部严格为零，最终得到统计学习最经典的恒等式：
+            </p>
+            $$\mathbb{E}_{D,\epsilon}\!\left[\bigl(y - \hat{f}_D(x)\bigr)^2\right] = \underbrace{\bigl(\mathbb{E}_D[\hat{f}_D(x)] - f(x)\bigr)^2}_{\text{Bias}^2\text{（偏差平方）}} + \underbrace{\operatorname{Var}_D\bigl(\hat{f}_D(x)\bigr)}_{\text{Variance（方差）}} + \underbrace{\sigma^2}_{\text{不可约噪声}}$$
+            <p class="derivation-takeaway">
+              <strong>解读：</strong><strong>偏差</strong>度量“平均模型”与真实规律的系统性差距（模型表达力不足导致）；<strong>方差</strong>度量更换一批训练样本时预测结果波动的剧烈程度（过度拟合噪声导致）；<strong>$\sigma^2$</strong> 源于未观测变量或测量误差，任何算法都无法降低。现实中往往存在此消彼长的权衡：增加复杂度压低偏差的同时通常抬高方差，最优泛化模型是使 $\text{Bias}^2 + \text{Variance}$ 之和最小化的平衡点。
+            </p>
+          </div>
+
+          <h3 id="sec-3-2">3.2 机器学习诊断方法论：数据集切分、交叉验证与学习曲线</h3>
+          <p>
+            真实问题往往有几十上百维特征，我们无法像二维散点图那样直接肉眼观察拟合曲线是否扭曲。因此必须依靠严格的数据集切分与量化诊断曲线。
+          </p>
+
+          <h4>训练集 / 验证集 / 测试集划分原则</h4>
+          <p>
+            用评估同一个模型的泛化误差时，绝对不能同时拿它做超参数调优——否则挑出的超参数实际上“偷看”并过拟合了评估集。标准做法是将数据互斥地切分为三份（常见比例为 <strong>60% / 20% / 20%</strong>，若数据量达百万级则可采用 <strong>98% / 1% / 1%</strong>）：
+          </p>
+          <ul>
+            <li><strong>训练集（Training Set）</strong>：仅用于优化模型参数 $(w, b)$；</li>
+            <li><strong>验证集 / 开发集（Validation / Dev Set）</strong>：用于比较不同模型架构、多项式阶数、特征组合和正则化强度 $\lambda$，并做早停与阈值选择；</li>
+            <li><strong>测试集（Test Set）</strong>：在所有建模决策彻底锁定后<strong>仅运行一次</strong>，用于无偏报告模型的最终预期线上性能。</li>
+          </ul>
+          <p>
+            <strong>两个关键工程铁律：</strong>第一，对于存在时间先后演化的业务数据（如交易欺诈、需求预测、用户留存），<strong>严禁随机打乱切分</strong>，必须按时间轴切分（历史训练 → 近期验证 → 更近期测试），避免“用未来预测过去”的严重泄漏；第二，特征标准化（均值/标准差）、缺失值填充与特征选择等有状态变换，<strong>只能在训练集上 <code>fit</code></strong>，再对验证/测试集做 <code>transform</code>。
+          </p>
+
+          <h4>$K$-Fold 交叉验证（Cross-Validation）</h4>
+          <p>
+            当总样本量较小（如几百至数千条）时，单次划出 20% 验证集会造成评估方差过大且浪费训练信息。<strong>$K$-Fold 交叉验证</strong>（常用 $K=5$ 或 $10$）将训练+验证池随机均分为 $K$ 折（分类问题推荐<strong>分层抽样 Stratified K-Fold</strong> 保持每折正负比例一致），轮流以其中 1 折作为验证、其余 $K-1$ 折作为训练，最终取 $K$ 次验证得分的均值与标准差作为稳健的性能估计；选定最佳超参数后，可在全部 $K$ 折合并数据上重训最终模型，再用独立测试集验收。
+          </p>
+
+          <h4>学习曲线（Learning Curves）：诊断高偏差 vs 高方差的 X 光片</h4>
+          <p>
+            <strong>学习曲线</strong>分别绘制训练误差 $J_{\text{train}}(m)$ 与验证误差 $J_{\text{val}}(m)$ 随着训练样本量 $m$ 从小到大增加的变化轨迹（注意：评估时使用<strong>不含正则惩罚项</strong>的纯误差公式来衡量拟合与泛化）。
+          </p>
+          <ul>
+            <li><strong>正常随 $m$ 变化的规律：</strong>样本极少（如 $m=2,3$）时模型几乎总能完美插值，因此 $J_{\text{train}}$ 接近 $0$ 而 $J_{\text{val}}$ 极高；随着 $m$ 增大，拟合越来越难，$J_{\text{train}}$ 逐渐上升，同时模型见识更多规律，$J_{\text{val}}$ 逐步下降。</li>
+            <li><strong>高偏差（欠拟合）典型症状：</strong>两条曲线迅速靠拢并在一个<strong>明显高于可接受基线误差</strong>的平台上趋于平缓，二者间隙极窄。此时<strong>继续收集再多训练数据几乎毫无帮助</strong>！</li>
+            <li><strong>高方差（过拟合）典型症状：</strong>$J_{\text{train}}$ 长期停留在很低水平（甚至低于期望噪声底线），而 $J_{\text{val}}$ 远高于 $J_{\text{train}}$，两条曲线之间存在<strong>宽阔且持久的间隙（Gap）</strong>。此时<strong>增加训练样本数量通常能显著压低 $J_{\text{val}}$ 并收窄间隙</strong>。</li>
+          </ul>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 960 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="高偏差与高方差学习曲线并排对比">
+              <defs>
+                <marker id="lcAx" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+                </marker>
+              </defs>
+
+              <!-- Left: High Bias -->
+              <rect x="14" y="14" width="456" height="272" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="32" y="40" font-size="13.5" font-weight="700" fill="#b45309">(a) 高偏差（欠拟合）学习曲线</text>
+              <line x1="66" y1="232" x2="438" y2="232" stroke="#475569" stroke-width="1.4" marker-end="url(#lcAx)"/>
+              <line x1="66" y1="232" x2="66" y2="62" stroke="#475569" stroke-width="1.4" marker-end="url(#lcAx)"/>
+              <text x="364" y="252" font-size="11" fill="#475569">训练样本量 m</text>
+              <text x="26" y="72" font-size="11" fill="#475569">误差 J</text>
+              <!-- Desired baseline -->
+              <line x1="66" y1="196" x2="430" y2="196" stroke="#0f766e" stroke-width="1.3" stroke-dasharray="5,4"/>
+              <text x="328" y="212" font-size="10.2" fill="#0f766e">期望基准误差</text>
+              <!-- J_val curve (drops fast, stays high) -->
+              <path d="M 86 78 Q 140 124 220 132 T 424 134" fill="none" stroke="#b91c1c" stroke-width="2.5"/>
+              <text x="380" y="124" font-size="11" font-weight="700" fill="#b91c1c">J_val</text>
+              <!-- J_train curve (rises fast, converges close to J_val) -->
+              <path d="M 86 218 Q 140 158 220 148 T 424 146" fill="none" stroke="#1d4ed8" stroke-width="2.5"/>
+              <text x="378" y="164" font-size="11" font-weight="700" fill="#1d4ed8">J_train</text>
+              <!-- Gap bracket -->
+              <line x1="310" y1="146" x2="310" y2="196" stroke="#b45309" stroke-width="1.4" stroke-dasharray="3,2"/>
+              <text x="234" y="182" font-size="10.5" font-weight="600" fill="#b45309">均远高于基准</text>
+              <text x="32" y="272" font-size="11" fill="#334155">诊断：两条曲线早早贴合于高误差平台 → 单独增加数据无效，应增强特征或降低 λ</text>
+
+              <!-- Right: High Variance -->
+              <rect x="490" y="14" width="456" height="272" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="508" y="40" font-size="13.5" font-weight="700" fill="#1d4ed8">(b) 高方差（过拟合）学习曲线</text>
+              <line x1="542" y1="232" x2="914" y2="232" stroke="#475569" stroke-width="1.4" marker-end="url(#lcAx)"/>
+              <line x1="542" y1="232" x2="542" y2="62" stroke="#475569" stroke-width="1.4" marker-end="url(#lcAx)"/>
+              <text x="840" y="252" font-size="11" fill="#475569">训练样本量 m</text>
+              <text x="502" y="72" font-size="11" fill="#475569">误差 J</text>
+              <!-- Desired baseline -->
+              <line x1="542" y1="176" x2="906" y2="176" stroke="#0f766e" stroke-width="1.3" stroke-dasharray="5,4"/>
+              <text x="802" y="169" font-size="10.2" fill="#0f766e">期望基准误差</text>
+              <!-- J_val curve (stays high, slowly decreasing) -->
+              <path d="M 562 72 Q 640 100 760 116 T 902 128" fill="none" stroke="#b91c1c" stroke-width="2.5"/>
+              <text x="858" y="116" font-size="11" font-weight="700" fill="#b91c1c">J_val</text>
+              <!-- J_train curve (stays low) -->
+              <path d="M 562 224 Q 660 212 760 202 T 902 194" fill="none" stroke="#1d4ed8" stroke-width="2.5"/>
+              <text x="848" y="213" font-size="11" font-weight="700" fill="#1d4ed8">J_train</text>
+              <!-- Wide gap double arrow -->
+              <line x1="734" y1="120" x2="734" y2="200" stroke="#7c3aed" stroke-width="1.8"/>
+              <polygon points="734,116 730,124 738,124" fill="#7c3aed"/>
+              <polygon points="734,204 730,196 738,196" fill="#7c3aed"/>
+              <rect x="650" y="148" width="76" height="22" rx="4" fill="#eef2ff" stroke="#c7d2fe"/>
+              <text x="688" y="163" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4338ca">宽阔间隙</text>
+              <text x="508" y="272" font-size="11" fill="#334155">诊断：J_train 极低而 J_val 居高不下 → 增加更多数据、精简特征或增大 λ</text>
+            </svg>
+            <figcaption class="figure-caption">图 6-5：通过学习曲线区分高偏差与高方差。画曲线前应先明确“人类水平或业务可接受的基准误差”参考线，避免错把不可约噪声当成高偏差。</figcaption>
+          </figure>
+
+          <h4>面对性能不佳时的系统性决策表</h4>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>可采取的工程动作</th>
+                  <th>主要缓解的问题</th>
+                  <th>作用机理与注意事项</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>获取更多训练样本（增大 $m$）</strong></td>
+                  <td>高方差（过拟合）</td>
+                  <td>压低模型对局部噪声的敏感度，收窄间隙；对高偏差几乎无效</td>
+                </tr>
+                <tr>
+                  <td><strong>减少特征子集 / 特征选择</strong></td>
+                  <td>高方差（过拟合）</td>
+                  <td>剔除无关噪声维度，降低自由度</td>
+                </tr>
+                <tr>
+                  <td><strong>构造新特征 / 引入多项式交互项</strong></td>
+                  <td>高偏差（欠拟合）</td>
+                  <td>扩充特征表达能力，使简单模型也能捕捉非线性规律</td>
+                </tr>
+                <tr>
+                  <td><strong>增大模型复杂度（如提升树深或阶数）</strong></td>
+                  <td>高偏差（欠拟合）</td>
+                  <td>降低假设空间系统性近似误差，需配合验证集防范过拟合</td>
+                </tr>
+                <tr>
+                  <td><strong>增大正则化系数 $\lambda$</strong></td>
+                  <td>高方差（过拟合）</td>
+                  <td>惩罚过大权重，平滑决策边界，以少量偏差换取方差显著下降</td>
+                </tr>
+                <tr>
+                  <td><strong>减小正则化系数 $\lambda$</strong></td>
+                  <td>高偏差（欠拟合）</td>
+                  <td>释放被过度压制的权重，恢复模型拟合能力</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="sec-3-3">3.3 正则化：Ridge（L2）、Lasso（L1）与 MAP 先验统一视角</h3>
+          <p>
+            当特征维数很多（尤其是构造了高阶多项式或遇到强共线特征）而我们又不想贸然手工丢弃某个可能携带弱信号的特征时，<strong>正则化（Regularization）</strong>给出了一种优雅的折中：保留全部特征，但在代价函数中加入对权重幅值的惩罚项，迫使模型优先使用更小、更平滑的权重，防止局部系数爆炸。
+          </p>
+          <p>
+            最常用的两种惩罚分别是 <strong>L2 正则化（Ridge 回归）</strong>与 <strong>L1 正则化（Lasso 回归）</strong>。以线性回归为例（逻辑回归只需将基础损失换为交叉熵）：
+          </p>
+          $$J_{\text{Ridge}}(w,b) = \frac{1}{2n}\sum_{i=1}^n(w^\top x^{(i)} + b - y^{(i)})^2 + \frac{\lambda}{2n}\|w\|_2^2$$
+          $$J_{\text{Lasso}}(w,b) = \frac{1}{2n}\sum_{i=1}^n(w^\top x^{(i)} + b - y^{(i)})^2 + \frac{\lambda}{n}\|w\|_1$$
+          <p>
+            注意两点工程规范：第一，<strong>通常不惩罚偏置项 $b$</strong>，因为 $b$ 只决定预测整体上下平移（基线均值），不控制函数弯曲斜率与复杂度；第二，<strong>执行正则化之前必须先对特征做标准化</strong>，否则惩罚项会对量纲小的特征（其合理权重天然偏大）施加不公平的过度压缩。
+          </p>
+          <p>
+            在梯度下降中，Ridge 的更新规则极为直观：每次更新前先把旧权重乘以一个略小于 1 的衰减因子 $\left(1 - \frac{\alpha\lambda}{n}\right)$（即<strong>权重衰减 Weight Decay</strong>），然后再减去数据梯度：
+          </p>
+          $$w_j \leftarrow w_j\left(1 - \frac{\alpha\lambda}{n}\right) - \alpha\frac{1}{n}\sum_{i=1}^n e^{(i)} x_j^{(i)}$$
+
+          <div class="derivation-box">
+            <div class="box-title">推导一：Ridge 解析解与 SVD 奇异值收缩（为何能化解共线性）</div>
+            <p>
+              假定数据已完成中心化从而去掉截距 $b$（此时目标函数为 $\frac{1}{2}\|Xw - y\|_2^2 + \frac{\lambda}{2}\|w\|_2^2$，将 $\lambda$ 吸收了 $n$）。求导置零得正规方程 $(X^\top X + \lambda I)w = X^\top y$。由于对任意 $\lambda \gt 0$，对称矩阵 $X^\top X + \lambda I$ 的所有特征值均 $\ge \lambda \gt 0$，因此它<strong>永远严格正定可逆</strong>！对 $X$ 作薄奇异值分解 $X = U \Sigma V^\top$（详见 <a href="00-math-foundations.html#sec-2">00 数学基础 2.5 节 SVD</a>），记奇异值为 $\sigma_i$、左奇异向量为 $u_i$、右奇异向量为 $v_i$，可得：
+            </p>
+            $$\hat{w}_{\text{Ridge}} = V(\Sigma^2 + \lambda I)^{-1}\Sigma U^\top y = \sum_{i=1}^{r}\frac{\sigma_i}{\sigma_i^2 + \lambda}(u_i^\top y)v_i$$
+            $$\hat{y}_{\text{Ridge}} = X\hat{w}_{\text{Ridge}} = \sum_{i=1}^{r}\underbrace{\frac{\sigma_i^2}{\sigma_i^2 + \lambda}}_{\text{收缩因子 } \in (0,1)}(u_i^\top y)u_i$$
+            <p class="derivation-takeaway">
+              <strong>洞见：</strong>对比普通最小二乘 $\hat{y}_{\text{OLS}} = \sum_{i=1}^r (u_i^\top y)u_i$，Ridge 在每个主方向上乘以了滤波系数 $\frac{\sigma_i^2}{\sigma_i^2 + \lambda}$。方差大的主信号方向（$\sigma_i^2 \gg \lambda$）几乎原样保留；而共线性导致的脆弱微小奇异值方向（$\sigma_i^2 \ll \lambda$）被强力压向 $0$，既解决了不可逆问题，又精准剔除了方差爆炸源。
+            </p>
+          </div>
+
+          <div class="derivation-box">
+            <div class="box-title">推导二：Lasso 坐标下降法与软阈值算子（Soft-Thresholding）</div>
+            <p>
+              Lasso 的 $\|w\|_1 = \sum_{j=1}^d |w_j|$ 在 $w_j = 0$ 处存在不可微尖角，无法写出矩阵闭式解。工业标准库（如 scikit-learn）广泛采用<strong>坐标下降法（Coordinate Descent）</strong>：每次只固定其余权重 $w_{-j}$，单独对单个标量 $w_j$ 求解一维凸优化问题（目标函数记作 $\frac{1}{2}\|y - X_{-j}w_{-j} - x_j w_j\|_2^2 + \lambda |w_j|$，其中 $x_j$ 为第 $j$ 列特征向量）。
+            </p>
+            <p>
+              定义不含特征 $j$ 的部分残差 $r_{-j} = y - X_{-j}w_{-j}$，以及特征 $j$ 与该残差的相关度 $\rho_j = x_j^\top r_{-j}$、特征能量 $a_j = \|x_j\|_2^2$。利用 $|w_j|$ 的次微分 $\partial |w_j| = \{-1 \text{ if } w_j\lt 0;\; [-1,1] \text{ if } w_j=0;\; +1 \text{ if } w_j\gt 0\}$（参见 <a href="00-math-foundations.html#sec-4">00 数学基础 4.3 节近端算子</a>），一阶最优性条件 $0 \in -(\rho_j - a_j w_j) + \lambda\,\partial |w_j|$ 分类求解得出：
+            </p>
+            $$\hat{w}_j = \frac{1}{a_j}S_\lambda(\rho_j) = \begin{cases}
+            \dfrac{\rho_j - \lambda}{a_j}, & \rho_j \gt \lambda \\
+            0, & |\rho_j| \le \lambda \\
+            \dfrac{\rho_j + \lambda}{a_j}, & \rho_j \lt -\lambda
+            \end{cases} \qquad \text{其中 } S_\lambda(z) = \operatorname{sign}(z)\max(|z| - \lambda, 0)$$
+            <p class="derivation-takeaway">
+              <strong>稀疏性的代数根源：</strong>只要某个特征与当前残差的相关度 $|\rho_j|$ 没有超过阈值 $\lambda$，其最优权重就被<strong>精确置为 $0$</strong>，从而同步实现自动特征选择！而 Ridge 只是把权重按比例缩小到 $a_j/(a_j+\lambda)$ 倍，只要 $\rho_j \ne 0$，权重就永远不会精确等于 $0$。
+            </p>
+          </div>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 960 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="L1 菱形约束域与 L2 圆盘约束域的稀疏切点对比">
+              <defs>
+                <marker id="regAx" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+                </marker>
+              </defs>
+
+              <!-- Panel A: L1 Lasso diamond -->
+              <rect x="14" y="14" width="456" height="252" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="32" y="40" font-size="13.5" font-weight="700" fill="#0f766e">(a) Lasso（L1 约束域 |w₁| + |w₂| ≤ t）产生稀疏解</text>
+              <line x1="60" y1="168" x2="368" y2="168" stroke="#475569" stroke-width="1.2" marker-end="url(#regAx)"/>
+              <line x1="170" y1="244" x2="170" y2="62" stroke="#475569" stroke-width="1.2" marker-end="url(#regAx)"/>
+              <text x="358" y="185" font-size="11" fill="#475569">w₁</text>
+              <text x="150" y="72" font-size="11" fill="#475569">w₂</text>
+              <!-- Diamond centered at (170, 168) radius 58 -->
+              <polygon points="170,110 228,168 170,226 112,168" fill="#ccfbf1" fill-opacity="0.7" stroke="#0f766e" stroke-width="2"/>
+              <!-- Loss contours centered at OLS (252, 82) -->
+              <g transform="translate(248,92) rotate(22)">
+                <ellipse cx="0" cy="0" rx="84" ry="44" fill="none" stroke="#b91c1c" stroke-width="1.6"/>
+                <ellipse cx="0" cy="0" rx="58" ry="30" fill="none" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="4,3"/>
+                <ellipse cx="0" cy="0" rx="30" ry="15" fill="none" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="4,3"/>
+              </g>
+              <circle cx="248" cy="92" r="4" fill="#b91c1c"/>
+              <text x="256" y="90" font-size="10.5" font-weight="600" fill="#b91c1c">ŵ_OLS</text>
+              <!-- Corner tangent point (0, t) approx (170, 110) -->
+              <circle cx="170" cy="110" r="5.5" fill="#0f766e" stroke="#ffffff" stroke-width="1.5"/>
+              <text x="72" y="106" font-size="10.8" font-weight="700" fill="#0f766e">尖角切点：w₁ = 0</text>
+              <text x="32" y="254" font-size="10.8" fill="#334155">等高线向外扩张，大概率首先撞到坐标轴上的尖角顶点 → 权重归零</text>
+
+              <!-- Panel B: L2 Ridge circle -->
+              <rect x="490" y="14" width="456" height="252" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="508" y="40" font-size="13.5" font-weight="700" fill="#1d4ed8">(b) Ridge（L2 约束域 w₁² + w₂² ≤ t²）收缩但不归零</text>
+              <line x1="536" y1="168" x2="844" y2="168" stroke="#475569" stroke-width="1.2" marker-end="url(#regAx)"/>
+              <line x1="646" y1="244" x2="646" y2="62" stroke="#475569" stroke-width="1.2" marker-end="url(#regAx)"/>
+              <text x="834" y="185" font-size="11" fill="#475569">w₁</text>
+              <text x="626" y="72" font-size="11" fill="#475569">w₂</text>
+              <!-- Circle centered at (646, 168) radius 58 -->
+              <circle cx="646" cy="168" r="58" fill="#dbeafe" fill-opacity="0.7" stroke="#1d4ed8" stroke-width="2"/>
+              <!-- Loss contours centered at OLS (724, 92) -->
+              <g transform="translate(724,92) rotate(22)">
+                <ellipse cx="0" cy="0" rx="80" ry="42" fill="none" stroke="#b91c1c" stroke-width="1.6"/>
+                <ellipse cx="0" cy="0" rx="54" ry="28" fill="none" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="4,3"/>
+                <ellipse cx="0" cy="0" rx="28" ry="14" fill="none" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="4,3"/>
+              </g>
+              <circle cx="724" cy="92" r="4" fill="#b91c1c"/>
+              <text x="732" y="90" font-size="10.5" font-weight="600" fill="#b91c1c">ŵ_OLS</text>
+              <!-- Smooth tangent point off axis -->
+              <circle cx="680" cy="121" r="5.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"/>
+              <text x="690" y="138" font-size="10.8" font-weight="700" fill="#1d4ed8">光滑切点：w₁≠0, w₂≠0</text>
+              <text x="508" y="254" font-size="10.8" fill="#334155">圆形边界处处光滑无棱角，切点几乎总是落在坐标轴之外 → 权重均小非零</text>
+            </svg>
+            <figcaption class="figure-caption">图 6-6：利用拉格朗日对偶将正则化目标等价改写为受约束优化问题后的几何诠释。L1 正则化的多面体顶点恰好位于坐标轴上，是天然产生稀疏特征选择的几何原因。</figcaption>
+          </figure>
+
+          <p>
+            当数据中存在一组高度相关的特征（如同一指标的多个时间窗口）时，Lasso 倾向于随机保留其中一个并将其余压零，导致特征稳定性较差；此时可结合两者构成 <strong>Elastic Net</strong>：$\lambda_1 \|w\|_1 + \frac{\lambda_2}{2}\|w\|_2^2$，兼具 L1 的稀疏筛选与 L2 的“群组效应（Grouped Effect）”。
+          </p>
+
+          <div class="insight-box">
+            <div class="box-title">概率统一视角：正则化惩罚项 = 最大后验估计（MAP）中的先验分布</div>
+            <p>
+              依据贝叶斯定理，最大后验估计（MAP，见 <a href="00-math-foundations.html#sec-5">00 数学基础 5.4 节</a>）最大化 $\ln p(D\mid w) + \ln p(w)$：
+            </p>
+            <ul>
+              <li><strong>高斯先验 $\implies$ Ridge（L2）：</strong>设 $w_j \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, \tau^2)$，则 $-\ln p(w) = \frac{1}{2\tau^2}\|w\|_2^2 + \text{const}$，对应 L2 惩罚强度 $\lambda \propto \frac{\sigma^2}{\tau^2}$；</li>
+              <li><strong>拉普拉斯先验 $\implies$ Lasso（L1）：</strong>设 $w_j \stackrel{\text{i.i.d.}}{\sim} \operatorname{Laplace}(0, b)$（密度正比于 $\exp(-|w_j|/b)$），其在零点处尖锐高耸、两侧尾巴更重，则 $-\ln p(w) = \frac{1}{b}\|w\|_1 + \text{const}$，对应 L1 惩罚强度 $\lambda \propto \frac{\sigma^2}{b}$。</li>
+            </ul>
+            <p>
+              先验方差越小（我们对“权重应当接近零”的信念越强），正则化系数 $\lambda$ 就越大；而随着样本量 $n \to \infty$，数据似然项以 $O(n)$ 增长并逐步主导固定的先验项，正则化效应自然减弱。
+            </p>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- SECTION 6.4 -->
+        <!-- ================================================================ -->
+        <section id="sec-4">
+          <h2>6.4 大间隔分类器与核技巧：支持向量机 SVM</h2>
+          <p>
+            逻辑回归已经能漂亮地完成线性乃至多项式边界的分类任务。然而，当我们面对下面两个新诉求时，<strong>支持向量机（Support Vector Machine, SVM）</strong>给出了极具洞见的回应：第一，在无数条都能完美分开两类样本的直线中，哪一条在面对未见噪声时最稳健？第二，当特征需要映射到极高维甚至无穷维空间才能线性可分时，如何在<strong>不显式计算高维特征向量</strong>的前提下高效求解？
+          </p>
+
+          <h3 id="sec-4-1">4.1 从逻辑回归过渡到 Hinge Loss 与大间隔直觉</h3>
+          <p>
+            在 SVM 推导中，习惯将二分类标签记为 $y^{(i)} \in \{-1, +1\}$，并定义线性打分 $z^{(i)} = w^\top x^{(i)} + b$。观察逻辑回归的单样本对数损失（Log-Loss）：
+          </p>
+          $$\ell_{\text{log}}(y z) = \ln(1 + e^{-yz})$$
+          <p>
+            它随分类间隔 $m = yz$ 平滑单调下降：当 $m \gg 1$ 时趋近于 $0$（但永不为零）；当 $m \lt 0$ 时近似线性上升。如果把这条光滑曲线替换成一条“分段直线”——一旦样本以至少 $1$ 的安全裕度被分对（$yz \ge 1$），损失就<strong>严格清零</strong>，否则按 $1 - yz$ 线性惩罚——便得到 <strong>合页损失（Hinge Loss）</strong>：
+          </p>
+          $$\ell_{\text{hinge}}(y z) = \max(0,\, 1 - yz)$$
+          <p>
+            将 L2 正则化逻辑回归中的代价写为 $C \sum_{i=1}^n \ell_{\text{log}}(y^{(i)} z^{(i)}) + \frac{1}{2}\|w\|_2^2$（按习惯把系数放在损失项前，$C \leftrightarrow 1/\lambda$），把 $\ell_{\text{log}}$ 替换为 $\ell_{\text{hinge}}$，就立刻得到了<strong>软间隔支持向量机（Soft-Margin SVM）</strong>的无约束目标：
+          </p>
+          $$\min_{w, b}\; \frac{1}{2}\|w\|_2^2 + C\sum_{i=1}^{n}\max\bigl(0,\, 1 - y^{(i)}(w^\top x^{(i)} + b)\bigr)$$
+
+          <div class="intuition-box">
+            <div class="box-title">为什么最小化 $\|w\|_2^2$ 等价于最大化“安全街道”宽度？</div>
+            <p>
+              先考虑线性可分情形（$C \to \infty$）：所有样本必须严格满足 $y^{(i)}(w^\top x^{(i)} + b) \ge 1$（<strong>函数间隔 $\ge 1$</strong>）。注意同步把 $(w,b)$ 放大 10 倍不会改变分类超平面 $w^\top x + b = 0$，因此必须用欧几里得距离衡量真实的<strong>几何间隔（Geometric Margin）</strong>：任意点 $x$ 到超平面的垂距为 $\frac{|w^\top x + b|}{\|w\|_2}$。
+            </p>
+            <p>
+              两条边界超平面 $w^\top x + b = +1$ 与 $w^\top x + b = -1$ 之间的垂直距离恰好为：
+            </p>
+            $$\text{Margin} = \frac{2}{\|w\|_2}$$
+            <p>
+              因此，<strong>最大化几何间隔 $\frac{2}{\|w\|_2}$ 严格等价于最小化 $\frac{1}{2}\|w\|_2^2$</strong>！这就是 SVM 常被称为<strong>大间隔分类器（Large Margin Classifier）</strong>的原因：它不仅要求把两类分开，还要求决策边界尽可能远离双方的边缘样本，留下最宽的缓冲带，从而获得更强的抗扰动泛化能力。
+            </p>
+          </div>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 960 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SVM 最大几何间隔、支持向量与松弛变量示意图">
+              <defs>
+                <marker id="svmArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4338ca"/>
+                </marker>
+                <marker id="svmAx" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+                </marker>
+              </defs>
+
+              <!-- Panel A: Max Margin & Slack -->
+              <rect x="14" y="14" width="490" height="257" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="32" y="40" font-size="13.5" font-weight="700" fill="#0f172a">(a) 软间隔超平面、支持向量与松弛变量 ξᵢ</text>
+              <!-- Margin band shaded polygon -->
+              <polygon points="108,236 286,58 378,58 200,236" fill="#eef2ff" fill-opacity="0.85"/>
+              <!-- Decision hyperplane w^T x + b = 0 -->
+              <line x1="154" y1="236" x2="332" y2="58" stroke="#4338ca" stroke-width="2.6"/>
+              <!-- Margin boundary +1 and -1 -->
+              <line x1="200" y1="236" x2="378" y2="58" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="6,4"/>
+              <line x1="108" y1="236" x2="286" y2="58" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4"/>
+              <!-- Geometric margin arrow -->
+              <line x1="210" y1="134" x2="256" y2="180" stroke="#4338ca" stroke-width="1.8" marker-start="url(#svmArr)" marker-end="url(#svmArr)"/>
+              <rect x="206" y="146" width="58" height="20" rx="4" fill="#ffffff" stroke="#c7d2fe"/>
+              <text x="235" y="160" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4338ca">2 / ||w||₂</text>
+              <!-- Negative class (blue circles, top-left) -->
+              <circle cx="88" cy="110" r="5" fill="#2563eb"/>
+              <circle cx="116" cy="84" r="5" fill="#2563eb"/>
+              <circle cx="144" cy="120" r="5" fill="#2563eb"/>
+              <circle cx="102" cy="164" r="5" fill="#2563eb"/>
+              <!-- Support vector negative on boundary -->
+              <circle cx="174" cy="170" r="6" fill="#2563eb" stroke="#1e293b" stroke-width="2.2"/>
+              <text x="114" y="190" font-size="10" font-weight="600" fill="#1e293b">支持向量</text>
+              <!-- Positive class (red squares, bottom-right) -->
+              <rect x="330" y="162" width="10" height="10" fill="#dc2626"/>
+              <rect x="366" y="192" width="10" height="10" fill="#dc2626"/>
+              <rect x="404" y="148" width="10" height="10" fill="#dc2626"/>
+              <rect x="380" y="114" width="10" height="10" fill="#dc2626"/>
+              <!-- Support vector positive on boundary -->
+              <rect x="303" y="123" width="11" height="11" fill="#dc2626" stroke="#1e293b" stroke-width="2.2"/>
+              <!-- Slack violating positive inside margin -->
+              <rect x="268" y="102" width="11" height="11" fill="#f59e0b" stroke="#92400e" stroke-width="1.8"/>
+              <line x1="274" y1="108" x2="310" y2="144" stroke="#b45309" stroke-width="1.4" stroke-dasharray="3,2"/>
+              <text x="234" y="96" font-size="10" font-weight="700" fill="#b45309">ξᵢ &gt; 0</text>
+              <!-- Labels -->
+              <text x="338" y="66" font-size="10.2" font-weight="600" fill="#4338ca">wᵀx+b=0</text>
+              <text x="384" y="66" font-size="10" fill="#dc2626">+1</text>
+              <text x="264" y="66" font-size="10" fill="#2563eb">-1</text>
+              <text x="32" y="256" font-size="10.8" fill="#334155">黑框样本为支持向量；C 越大惩罚越重（倾向窄间隔少违例），C 越小容忍噪声（高正则化）</text>
+
+              <!-- Panel B: Surrogate loss functions -->
+              <rect x="522" y="14" width="424" height="257" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="540" y="40" font-size="13.5" font-weight="700" fill="#0f172a">(b) 常见分类代理损失曲线对比（横轴间隔 yz）</text>
+              <line x1="566" y1="212" x2="914" y2="212" stroke="#475569" stroke-width="1.4" marker-end="url(#svmAx)"/>
+              <line x1="740" y1="224" x2="740" y2="58" stroke="#475569" stroke-width="1.4" marker-end="url(#svmAx)"/>
+              <text x="890" y="230" font-size="11" fill="#475569">yz</text>
+              <text x="748" y="68" font-size="11" fill="#475569">Loss</text>
+              <text x="668" y="228" font-size="10" fill="#64748b">-1</text>
+              <text x="744" y="228" font-size="10" fill="#64748b">0</text>
+              <text x="802" y="228" font-size="10" fill="#64748b">+1</text>
+              <text x="862" y="228" font-size="10" fill="#64748b">+2</text>
+              <line x1="806" y1="208" x2="806" y2="216" stroke="#475569" stroke-width="1.2"/>
+              <!-- 0-1 Loss (step, dark slate) -->
+              <polyline points="576,144 740,144 740,212 904,212" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="4,3"/>
+              <!-- Hinge Loss: max(0, 1-yz) -->
+              <polyline points="622,74 806,212 904,212" fill="none" stroke="#4338ca" stroke-width="2.5"/>
+              <!-- Log Loss: ln(1+e^-yz) / ln2 approx -->
+              <path d="M 608 74 Q 685 130 740 164 Q 800 198 904 209" fill="none" stroke="#0f766e" stroke-width="2.2"/>
+              <!-- Exp Loss: exp(-yz) (steeper) -->
+              <path d="M 664 68 Q 704 116 740 144 Q 785 186 904 206" fill="none" stroke="#b91c1c" stroke-width="1.8" stroke-dasharray="6,3"/>
+              <!-- Legend -->
+              <rect x="786" y="70" width="142" height="84" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+              <line x1="796" y1="86" x2="820" y2="86" stroke="#475569" stroke-width="2" stroke-dasharray="4,3"/>
+              <text x="826" y="90" font-size="10.2" fill="#334155">0-1 损失（非凸）</text>
+              <line x1="796" y1="106" x2="820" y2="106" stroke="#4338ca" stroke-width="2.5"/>
+              <text x="826" y="110" font-size="10.2" fill="#334155">Hinge（SVM）</text>
+              <line x1="796" y1="126" x2="820" y2="126" stroke="#0f766e" stroke-width="2.2"/>
+              <text x="826" y="130" font-size="10.2" fill="#334155">Log（逻辑回归）</text>
+              <line x1="796" y1="146" x2="820" y2="146" stroke="#b91c1c" stroke-width="1.8" stroke-dasharray="6,3"/>
+              <text x="826" y="150" font-size="10.2" fill="#334155">Exp（AdaBoost）</text>
+              <text x="540" y="256" font-size="10.8" fill="#334155">三种凸代理损失均是 0-1 阶跃损失的上界；Hinge 在 yz ≥ 1 后精确归零</text>
+            </svg>
+            <figcaption class="figure-caption">图 6-7：(a) 软间隔 SVM 的几何意义及松弛变量；(b) 四种分类损失函数对比——Hinge 在安全边界外赋予零梯度，天然导出稀疏支持向量解。</figcaption>
+          </figure>
+
+          <p>
+            引入非负<strong>松弛变量（Slack Variables）</strong> $\xi_i \ge 0$ 后，软间隔 SVM 的原问题（Primal Problem）写作带约束二次规划：
+          </p>
+          $$\min_{w,b,\xi}\; \frac{1}{2}\|w\|_2^2 + C\sum_{i=1}^n \xi_i \qquad \text{s.t.}\quad y^{(i)}(w^\top x^{(i)} + b) \ge 1 - \xi_i,\quad \xi_i \ge 0 \;\;(\forall i)$$
+          <p>
+            此处超参数 $C \gt 0$ 直接控制偏差-方差权衡：<strong>$C$ 很大</strong>（等价于正则化 $\lambda$ 很小）时，模型极力避免任何违例点，可能为了迎合单个噪声离群点而扭曲边界（低偏差、高方差）；<strong>$C$ 很小</strong>（等价于正则化 $\lambda$ 很大）时，允许少量边缘违例以换取更宽阔稳定的间隔（高偏差、低方差）。
+          </p>
+
+          <h3 id="sec-4-2">4.2 对偶形式、支持向量稀疏性与核技巧（Kernels）</h3>
+          <p>
+            软间隔 SVM 原问题是凸二次规划且满足 Slater 条件，强对偶性成立（完整对偶理论与 KKT 条件见 <a href="00-math-foundations.html#sec-4">00 数学基础 4.4 节</a>）。为约束 $1 - \xi_i - y^{(i)}(w^\top x^{(i)} + b) \le 0$ 引入拉格朗日乘子 $\alpha_i \ge 0$，为 $\xi_i \ge 0$ 引入 $\mu_i \ge 0$，写出拉格朗日函数：
+          </p>
+          $$\mathcal{L}(w,b,\xi,\alpha,\mu) = \frac{1}{2}\|w\|_2^2 + C\sum_{i=1}^n \xi_i + \sum_{i=1}^n \alpha_i\bigl(1 - \xi_i - y^{(i)}(w^\top x^{(i)} + b)\bigr) - \sum_{i=1}^n \mu_i \xi_i$$
+
+          <div class="derivation-box">
+            <div class="box-title">推导：SVM 拉格朗日对偶问题与 KKT 互补松弛稀疏性</div>
+            <p>
+              分别对原变量 $w, b, \xi_i$ 求偏导并置零：
+            </p>
+            $$\frac{\partial \mathcal{L}}{\partial w} = 0 \implies w = \sum_{i=1}^n \alpha_i y^{(i)} x^{(i)}, \qquad \frac{\partial \mathcal{L}}{\partial b} = 0 \implies \sum_{i=1}^n \alpha_i y^{(i)} = 0, \qquad \frac{\partial \mathcal{L}}{\partial \xi_i} = 0 \implies \alpha_i + \mu_i = C$$
+            <p>
+              结合 $\alpha_i \ge 0, \mu_i \ge 0$ 即得盒约束 $0 \le \alpha_i \le C$。将上述三式代回 $\mathcal{L}$ 消去原变量，得到只依赖乘子 $\alpha$ 与<strong>样本两两内积 $\langle x^{(i)}, x^{(j)}\rangle$</strong> 的对偶问题：
+            </p>
+            $$\max_{\alpha}\; \sum_{i=1}^n \alpha_i - \frac{1}{2}\sum_{i=1}^n\sum_{j=1}^n \alpha_i \alpha_j y^{(i)} y^{(j)} \bigl\langle x^{(i)}, x^{(j)}\bigr\rangle \qquad \text{s.t.}\quad 0 \le \alpha_i \le C,\quad \sum_{i=1}^n \alpha_i y^{(i)} = 0$$
+            <p>
+              预测函数也完全写成内积加权和：
+            </p>
+            $$f(x) = w^\top x + b = \sum_{i=1}^n \alpha_i y^{(i)} \bigl\langle x^{(i)}, x\bigr\rangle + b$$
+            <p class="derivation-takeaway">
+              <strong>支持向量稀疏性（KKT 互补松弛）：</strong>最优解满足 $\alpha_i\bigl(1 - \xi_i - y^{(i)}(w^\top x^{(i)} + b)\bigr) = 0$ 与 $\mu_i \xi_i = (C-\alpha_i)\xi_i = 0$。分类讨论可知：
+              ① <strong>安全区内部正确样本</strong>（$y^{(i)}f(x^{(i)}) \gt 1$）：必有 $\xi_i = 0$ 且 $\alpha_i = 0$，它对超平面毫无影响；
+              ② <strong>间隔边界上的样本</strong>（$y^{(i)}f(x^{(i)}) = 1, \xi_i=0$）：$0 \le \alpha_i \le C$；
+              ③ <strong>落入间隔带或误分侧的样本</strong>（$y^{(i)}f(x^{(i)}) \lt 1, \xi_i \gt 0$）：必有 $\mu_i = 0$ 故 $\alpha_i = C$。
+              只有满足 $\alpha_i \gt 0$ 的少数关键样本——<strong>支持向量（Support Vectors）</strong>——真正撑起了整个决策超平面！删掉所有非支持向量重训，模型毫发无损。
+            </p>
+          </div>
+
+          <h4>核技巧（Kernel Trick）：从“地标相似度”到无穷维内积</h4>
+          <p>
+            线性超平面无法分开如图 6-4(c) 那样呈同心圆或螺旋分布的数据。我们可以先用特征映射 $\phi(x)$ 把样本投射到高维空间再做线性分类。但如果直接展开高阶多项式，维度将呈组合爆炸；而观察 SVM 对偶问题会发现一个惊人事实：<strong>训练与预测过程中，特征 $x$ 从头到尾只以内积 $\langle \phi(x^{(i)}), \phi(x^{(j)})\rangle$ 的形式成对出现！</strong>
+          </p>
+          <p>
+            先从直觉理解最常用的<strong>高斯 RBF 核（Radial Basis Function Kernel）</strong>：想象在特征空间里选取一系列“地标点（Landmarks）” $l^{(1)}, l^{(2)}, \dots, l^{(n)}$（直接把每个训练样本 $x^{(i)}$ 当作一个地标点！）。对任意新样本 $x$，定义它与第 $i$ 个地标点的高斯相似度作为新特征：
+          </p>
+          $$f_i = \operatorname{similarity}(x, l^{(i)}) = \exp\!\left(-\gamma \|x - l^{(i)}\|_2^2\right) = \exp\!\left(-\frac{\|x - l^{(i)}\|_2^2}{2\sigma^2}\right)$$
+          <p>
+            如果 $x$ 紧挨着地标点 $l^{(i)}$，则 $f_i \approx 1$；如果相距很远，则 $f_i \approx 0$。带宽 $\sigma$ 越小（等价于 $\gamma$ 越大），相似度衰减越急剧，决策边界越局部弯曲（低偏差、高方差）；反之 $\gamma$ 越小，边界越平滑（高偏差、低方差）。
+          </p>
+          <p>
+            从数学上严格来看，RBF 核函数 $K(x, z) = \exp(-\gamma \|x - z\|_2^2)$ 无需显式构造 $n$ 维相似度向量或更高维映射，就能直接等价于一个<strong>无穷维特征空间的内积</strong>！以一维情形为例（多维直接张量展开），利用指数函数的泰勒级数：
+          </p>
+          $$\begin{aligned}
+          K(x, z) &= e^{-\gamma (x-z)^2} = e^{-\gamma x^2} e^{-\gamma z^2} e^{2\gamma xz} \\
+          &= e^{-\gamma x^2} e^{-\gamma z^2}\sum_{k=0}^{\infty}\frac{(2\gamma)^k}{k!} x^k z^k = \langle \phi(x), \phi(z)\rangle, \quad \phi_k(x) = e^{-\gamma x^2}\sqrt{\frac{(2\gamma)^k}{k!}} x^k
+          \end{aligned}$$
+          <p>
+            一般而言，只要核函数 $K(x,z)$ 对称且满足 <strong>Mercer 条件</strong>（即对任意有限样本集合 $\{x^{(1)},\dots,x^{(n)}\}$，由 $K_{ij} = K(x^{(i)}, x^{(j)})$ 构成的 Gram 矩阵均为半正定 $K \succeq 0$），就一定存在某个希尔伯特空间映射 $\phi$ 使得 $K(x,z) = \langle \phi(x), \phi(z)\rangle$。常见合法核函数包括线性核 $x^\top z$、多项式核 $(x^\top z + c)^p$ 与高斯 RBF 核 $\exp(-\gamma \|x-z\|_2^2)$。
+          </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>数据规模特征（$d$=特征维数，$n$=样本数）</th>
+                  <th>推荐模型与核函数</th>
+                  <th>原因与工程注意事项</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>$d$ 很大（如 $d \ge 10^4$），且 $n \le d$（如文本 TF-IDF）</td>
+                  <td><strong>逻辑回归</strong> 或 <strong>线性 SVM</strong></td>
+                  <td>高维空间本身已近似线性可分，再加 RBF 核易过拟合且极慢；<code>LinearSVC</code> 针对稀疏矩阵高度优化</td>
+                </tr>
+                <tr>
+                  <td>$d$ 较小（$1 \sim 1000$），$n$ 中等（$10^2 \sim 10^4$）</td>
+                  <td><strong>RBF 核 SVM</strong></td>
+                  <td>能以低成本拟合复杂非线性边界；<strong>使用前必须做特征标准化</strong>，否则欧氏距离 $\|x-z\|^2$ 会被大尺度特征吞没</td>
+                </tr>
+                <tr>
+                  <td>$d$ 较小，但 $n$ 很大（$n \gt 5\times 10^4$）</td>
+                  <td><strong>逻辑回归 / 线性 SVM + 手工/随机傅里叶特征</strong>（或转向树集成）</td>
+                  <td>核 SVM 需存储/近似 $n\times n$ Gram 矩阵，训练复杂度约为 $O(n^2 \sim n^3)$，大样本下瓶颈显著</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            最后提示一个实用区别：SVM 直接输出的是几何距离而非校准后的概率（若强行要概率需额外拟合 Platt Scaling）；而逻辑回归原生输出对数几率概率且天然支持多分类与流式 mini-batch 训练。在特征缩放与类别权重处理妥当的前提下，两者在许多线性任务上表现高度接近。
+          </p>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- SECTION 6.5 -->
+        <!-- ================================================================ -->
+        <section id="sec-5">
+          <h2>6.5 决策树与集成学习：异构表格数据的实战主力</h2>
+          <p>
+            从工业界实际数据看，大量核心业务（金融风控、信贷违约、推荐排重、运营预测、医疗电子病历）存储为<strong>异构表格（Tabular Data）</strong>：里面混杂着严重偏态的金额、离散 ID、缺失值（<code>NaN</code>）、不同量纲的计数以及复杂的非线性“如果……且……”交互规则。线性模型与核 SVM 对特征缩放、缺失填补、离群点和手工交叉特征高度敏感；而<strong>决策树及其集成方法（随机森林、GBDT、XGBoost、LightGBM、CatBoost）</strong>却在这种数据形态上展现出长期统治级的稳健表现。
+          </p>
+
+          <h3 id="sec-5-1">5.1 单棵决策树（CART）：递归轴平行切分与剪枝</h3>
+          <p>
+            <strong>CART（Classification and Regression Tree）</strong>将特征空间递归地划分为一系列互不重叠的<strong>轴平行超矩形区域</strong>（例如“年龄 $\le 35$ 且 近 30 天逾期次数 $\gt 0$”），并在每个叶子区域给出一个常数预测（分类取多数类或类分布概率，回归取区域均值）。树通过自顶向下的贪心算法生长：在当前节点枚举所有特征 $j$ 和切分阈值 $t$，将样本集合 $D$ 分为左子集 $D_L(j,t) = \{x_j \le t\}$ 与右子集 $D_R(j,t) = \{x_j \gt t\}$，选择使<strong>加权不纯度下降最大</strong>的切分：
+          </p>
+          $$\Delta I(j, t) = I(D) - \frac{|D_L|}{|D|}I(D_L) - \frac{|D_R|}{|D|}I(D_R)$$
+          <p>
+            不同任务对应的节点不纯度度量 $I(D)$（记第 $k$ 类样本占比为 $p_k$）如下：
+          </p>
+          <ul>
+            <li><strong>信息熵（Entropy，用于 ID3/C4.5，也可用于 CART）：</strong>$H(D) = -\sum_{k=1}^K p_k \ln p_k$。节点完全纯净时为 $0$，均匀分布时达最大 $\ln K$。对应的 $\Delta I$ 称为<strong>信息增益（Information Gain）</strong>（参见 <a href="00-math-foundations.html#sec-5">00 数学基础 5.5 节熵</a>）。</li>
+            <li><strong>基尼不纯度（Gini Impurity，CART 分类默认）：</strong>$G(D) = 1 - \sum_{k=1}^K p_k^2$。直觉上是“随机从节点中抽两次样本类别不一致的概率”。与熵曲线形状极为相似，但省去了对数运算，速度更快。</li>
+            <li><strong>方差缩减 / 均方误差（CART 回归）：</strong>$I(D) = \frac{1}{|D|}\sum_{i\in D}(y^{(i)} - \bar{y}_D)^2$，切分后等价于最小化左右子节点各自平方误差之和（SSE）。</li>
+          </ul>
+          <p>
+            如果不加限制地递归分裂，一棵足够深的树会把训练集切到每个叶子只剩 1 条样本，训练误差归零但严重过拟合。控制过拟合依赖<strong>预剪枝</strong>（限制 <code>max_depth</code>、<code>min_samples_leaf</code>、最小分裂增益阈值）和<strong>代价复杂度后剪枝（Cost-Complexity Pruning）</strong>：最小化带叶节点数惩罚的目标 $R_\alpha(T) = R(T) + \alpha |T|$（其中 $|T|$ 为叶子数，$\alpha \ge 0$ 由验证集或交叉验证选定）。
+          </p>
+
+          <div class="pitfall-box">
+            <div class="box-title">单棵决策树的优势与三大致命局限</div>
+            <p>
+              <strong>天生优势：</strong>① <strong>严格单调变换不变性</strong>——只关心特征排序，无需做 Z-score 标准化或对数变换；② 自动捕捉高阶特征交互，原生兼容离散类别与数值混合；③ 可解释性强（决策路径即业务规则）。<br />
+              <strong>三大局限：</strong>① <strong>方差极高（极不稳定）</strong>——训练集轻微增删几条样本，根节点切分特征可能完全更换，整棵树结构剧烈重构；② <strong>轴平行阶梯近似</strong>——难以用少量切分逼近简单的斜向线性关系（如 $x_1 + x_2 \gt 0$）；③ <strong>无法外推（No Extrapolation）</strong>——回归树叶子输出永远是训练样本局部均值，预测值永远无法超出历史训练标签的最小值与最大值区间（遇到随时间持续增长的销量趋势必须谨慎处理）。
+            </p>
+          </div>
+
+          <h3 id="sec-5-2">5.2 并行集成降方差：Bagging 与随机森林（Random Forest）</h3>
+          <p>
+            既然单棵深决策树属于<strong>低偏差、高方差</strong>的学习器，一个极其聪明的补救思路就是“群体智慧”：独立训练 $B$ 棵各有差异的深树，然后取平均（回归）或投票（分类）。<strong>Bagging（Bootstrap Aggregating）</strong>通过<strong>有放回自助采样（Bootstrap）</strong>为每棵树抽取与原数据集等大的子集 $D_b$。单条样本在一次自助采样中<strong>从未被抽中</strong>的概率约为：
+          </p>
+          $$\lim_{n\to\infty}\left(1 - \frac{1}{n}\right)^n = e^{-1} \approx 36.8\%$$
+          <p>
+            这大约三分之一未参与训练的样本被称为<strong>袋外样本（Out-Of-Bag, OOB）</strong>，可以直接用来免费评估当前树的验证误差，无需额外划分交叉验证折。
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">推导：随机森林为何不仅要采样行，还要随机采样列？</div>
+            <p>
+              设 $B$ 棵基学习器预测值具有相同方差 $\operatorname{Var}(\hat{f}_b) = \sigma^2$，任意两棵不同树之间的成对相关系数均为 $\rho \ge 0$。则集成平均预测 $\bar{f} = \frac{1}{B}\sum_{b=1}^B \hat{f}_b$ 的方差为：
+            </p>
+            $$\begin{aligned}
+            \operatorname{Var}(\bar{f}) &= \frac{1}{B^2}\left(\sum_{b=1}^B \operatorname{Var}(\hat{f}_b) + \sum_{b \ne b'} \operatorname{Cov}(\hat{f}_b, \hat{f}_{b'})\right) \\
+            &= \frac{1}{B^2}\bigl(B\sigma^2 + B(B-1)\rho\sigma^2\bigr) = \rho\sigma^2 + \frac{1 - \rho}{B}\sigma^2
+            \end{aligned}$$
+            <p class="derivation-takeaway">
+              <strong>去相关性（Decorrelation）是关键：</strong>当树数量 $B \to \infty$ 时，第二项 $\frac{1-\rho}{B}\sigma^2 \to 0$，但<strong>第一项 $\rho\sigma^2$ 成为方差无法继续下降的硬地板</strong>！纯 Bagging 在存在一两个超强特征时，每棵树的根节点都会争抢同一特征，导致各树高度相似（$\rho$ 很大）。<strong>随机森林</strong>在<strong>每次节点分裂</strong>时只从全部 $d$ 个特征中随机抽取 $m$ 个候选特征（分类默认 $m = \lfloor\sqrt{d}\rfloor$，回归默认 $m = \lfloor d/3\rfloor$），强迫弱特征也有机会参与分裂，大幅压低 $\rho$，从而显著突破方差下限！
+            </p>
+          </div>
+
+          <p>
+            <strong>特征重要性陷阱（MDI vs Permutation Importance）：</strong>随机森林内置的默认特征重要性（MDI，基于训练期节点不纯度下降累加）存在严重的<strong>高基数偏好偏差（High-Cardinality Bias）</strong>——取值种类极多的连续噪声特征或高基数 ID 拥有海量切分候选点，更容易在训练期碰巧制造出虚假的纯度下降，排名虚高。更可靠的做法是使用基于验证集（或 OOB）的<strong>排列重要性（Permutation Importance）</strong>：随机打乱某个特征列的值，观察验证集指标下降幅度。若某个纯噪声列被打乱后性能几乎不变，其排列重要性就接近 $0$（甚至略负）。
+          </p>
+
+          <h3 id="sec-5-3">5.3 串行集成降偏差：AdaBoost → GBDT → XGBoost / LightGBM / CatBoost</h3>
+          <p>
+            Bagging 并行训练相互独立的<strong>深树（低偏差、高方差）</strong>以平均降方差；而 <strong>Boosting</strong> 走的是完全相反的道路：它<strong>串行</strong>地训练一系列<strong>浅树（弱学习器，高偏差、低方差）</strong>，每一棵新树都专门盯着前面所有树合起来仍未学好的“硬骨头样本或残差”做补救，从而逐步<strong>降低系统偏差</strong>（图 6-8）。
+          </p>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 960 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="并行集成降方差与串行集成降偏差架构对比">
+              <defs>
+                <marker id="ensArrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+                </marker>
+                <marker id="ensArrI" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4338ca"/>
+                </marker>
+              </defs>
+
+              <!-- Left: Bagging / RF -->
+              <rect x="14" y="14" width="456" height="232" rx="10" fill="#f0fdfa" fill-opacity="0.55" stroke="#99f6e4" stroke-width="1.3"/>
+              <text x="32" y="40" font-size="13.5" font-weight="700" fill="#0f766e">(a) 并行集成（Bagging / 随机森林）→ 降方差</text>
+              <!-- Data box -->
+              <rect x="34" y="102" width="76" height="60" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+              <text x="72" y="128" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">训练集 D</text>
+              <text x="72" y="146" text-anchor="middle" font-size="10" fill="#475569">Bootstrap</text>
+              <!-- 3 parallel trees -->
+              <line x1="110" y1="116" x2="156" y2="82" stroke="#0f766e" stroke-width="1.6" marker-end="url(#ensArrT)"/>
+              <line x1="110" y1="132" x2="156" y2="132" stroke="#0f766e" stroke-width="1.6" marker-end="url(#ensArrT)"/>
+              <line x1="110" y1="148" x2="156" y2="182" stroke="#0f766e" stroke-width="1.6" marker-end="url(#ensArrT)"/>
+              <rect x="160" y="64" width="128" height="36" rx="6" fill="#ffffff" stroke="#14b8a6" stroke-width="1.5"/>
+              <text x="224" y="86" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">深树 f₁（随机列子集）</text>
+              <rect x="160" y="114" width="128" height="36" rx="6" fill="#ffffff" stroke="#14b8a6" stroke-width="1.5"/>
+              <text x="224" y="136" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">深树 f₂（随机列子集）</text>
+              <rect x="160" y="164" width="128" height="36" rx="6" fill="#ffffff" stroke="#14b8a6" stroke-width="1.5"/>
+              <text x="224" y="186" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">深树 f_B（随机列子集）</text>
+              <!-- Aggregation -->
+              <line x1="288" y1="82" x2="334" y2="120" stroke="#0f766e" stroke-width="1.6" marker-end="url(#ensArrT)"/>
+              <line x1="288" y1="132" x2="334" y2="132" stroke="#0f766e" stroke-width="1.6" marker-end="url(#ensArrT)"/>
+              <line x1="288" y1="182" x2="334" y2="144" stroke="#0f766e" stroke-width="1.6" marker-end="url(#ensArrT)"/>
+              <rect x="338" y="102" width="110" height="60" rx="6" fill="#0f766e"/>
+              <text x="393" y="128" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">等权平均 / 投票</text>
+              <text x="393" y="146" text-anchor="middle" font-size="10" fill="#ccfbf1">相互独立 · 可并行</text>
+              <text x="32" y="228" font-size="10.8" fill="#115e59">基模型：深树（低偏差、高方差）；加树通常只降方差，基本不加剧过拟合</text>
+
+              <!-- Right: Boosting -->
+              <rect x="490" y="14" width="456" height="232" rx="10" fill="#eef2ff" fill-opacity="0.55" stroke="#c7d2fe" stroke-width="1.3"/>
+              <text x="508" y="40" font-size="13.5" font-weight="700" fill="#4338ca">(b) 串行集成（GBDT / XGBoost）→ 降偏差</text>
+              <!-- Sequential chain -->
+              <rect x="514" y="96" width="84" height="58" rx="6" fill="#ffffff" stroke="#4338ca" stroke-width="1.6"/>
+              <text x="556" y="120" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">浅树 f₁</text>
+              <text x="556" y="138" text-anchor="middle" font-size="10" fill="#64748b">初拟基线</text>
+              <line x1="598" y1="125" x2="634" y2="125" stroke="#4338ca" stroke-width="1.8" marker-end="url(#ensArrI)"/>
+              <text x="616" y="114" text-anchor="middle" font-size="9.5" font-weight="600" fill="#b45309">负梯度</text>
+
+              <rect x="638" y="96" width="84" height="58" rx="6" fill="#ffffff" stroke="#4338ca" stroke-width="1.6"/>
+              <text x="680" y="120" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">浅树 f₂</text>
+              <text x="680" y="138" text-anchor="middle" font-size="10" fill="#64748b">修正残差</text>
+              <line x1="722" y1="125" x2="758" y2="125" stroke="#4338ca" stroke-width="1.8" marker-end="url(#ensArrI)"/>
+              <text x="740" y="114" text-anchor="middle" font-size="9.5" font-weight="600" fill="#b45309">负梯度</text>
+
+              <rect x="762" y="96" width="84" height="58" rx="6" fill="#ffffff" stroke="#4338ca" stroke-width="1.6"/>
+              <text x="804" y="120" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">浅树 f_T</text>
+              <text x="804" y="138" text-anchor="middle" font-size="10" fill="#64748b">精细逼近</text>
+              <line x1="846" y1="125" x2="870" y2="125" stroke="#4338ca" stroke-width="1.8" marker-end="url(#ensArrI)"/>
+              <rect x="874" y="96" width="56" height="58" rx="6" fill="#4338ca"/>
+              <text x="902" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">∑ ηfₜ</text>
+              <text x="902" y="138" text-anchor="middle" font-size="9.5" fill="#e0e7ff">累加</text>
+
+              <!-- Additive update formula bar -->
+              <rect x="572" y="170" width="290" height="28" rx="5" fill="#ffffff" stroke="#c7d2fe"/>
+              <text x="717" y="188" text-anchor="middle" font-size="11" font-weight="600" fill="#312e81">Fₜ(x) = Fₜ₋₁(x) + η · fₜ(x)   （η 为 Shrinkage 学习率）</text>
+              <text x="508" y="228" font-size="10.8" fill="#312e81">基模型：浅树（高偏差、低方差）；树过多或 η 过大会过拟合，需配合早停</text>
+            </svg>
+            <figcaption class="figure-caption">图 6-8：并行 Bagging / 随机森林与串行 Boosting 的结构差异。前者压低方差，后者沿函数空间逐步修正偏差。</figcaption>
+          </figure>
+
+          <h4>1. AdaBoost：样本重加权与指数损失</h4>
+          <p>
+            早期经典的 <strong>AdaBoost</strong> 维护样本权重 $D_t(i)$：每轮训练一个弱分类器 $h_t(x) \in \{-1, +1\}$，计算加权错误率 $\epsilon_t = \sum_i D_t(i)\mathbb{I}(h_t(x^{(i)}) \ne y^{(i)})$，赋予该树话语权 $\alpha_t = \frac{1}{2}\ln\frac{1-\epsilon_t}{\epsilon_t}$，随后按 $D_{t+1}(i) \propto D_t(i)\exp(-\alpha_t y^{(i)} h_t(x^{(i)}))$ <strong>提高错分样本权重、降低分对样本权重</strong>。前向分步视角证明，这严格等价于在<strong>指数损失 $\sum_i \exp(-y^{(i)} F(x^{(i)}))$</strong> 上执行贪心加法优化。但其对噪声异常标签极度敏感（错分点权重随迭代指数膨胀）。
+          </p>
+
+          <h4>2. GBDT（Gradient Boosting Decision Tree）：函数空间梯度下降</h4>
+          <p>
+            Jerome Friedman 提出的 <strong>GBDT</strong> 打破了对指数损失的束缚，允许使用<strong>任意可微损失函数 $L(y, F(x))$</strong>（平方误差、Huber、二元交叉熵、Softmax 等）。核心类比极其优雅：参数空间梯度下降每步沿 $-\nabla_\theta J$ 更新参数 $\theta$；而 GBDT 把整套预测向量 $F = (F(x^{(1)}),\dots,F(x^{(n)}))^\top$ 视为待优化“参数”，每轮计算每个样本的<strong>负梯度（伪残差 Pseudo-Residual）</strong>：
+          </p>
+          $$g_{i}^{(t)} = \left.\frac{\partial L(y^{(i)}, \hat{y})}{\partial \hat{y}}\right|_{\hat{y}=F^{(t-1)}(x^{(i)})}, \qquad r_i^{(t)} = -g_i^{(t)}$$
+          <p>
+            特别地，当损失为平方误差 $\frac{1}{2}(y-\hat{y})^2$ 时，$-g_i = y - \hat{y}$ 就是直观残差；当损失为二元交叉熵时，$-g_i = y - \sigma(F)$ 就是真实标签与当前预测概率之差！用一棵新回归树 $f_t(x)$ 拟合伪残差 $r_i^{(t)}$ 后，按收缩步长（学习率） $\eta \in (0, 1]$ 累加：$F^{(t)}(x) = F^{(t-1)}(x) + \eta f_t(x)$。
+          </p>
+
+          <h4>3. XGBoost：二阶泰勒展开、精确分裂增益与稀疏感知</h4>
+          <p>
+            Chen &amp; Guestrin 的 <strong>XGBoost</strong> 在 GBDT 基础上同时推进了数学优化与系统工程。首先，它在当前预测 $F^{(t-1)}(x^{(i)})$ 处将损失函数做<strong>二阶泰勒展开</strong>（一阶导 $g_i$、二阶导 $h_i = \frac{\partial^2 L}{\partial \hat{y}^2}$，参见 <a href="00-math-foundations.html#sec-1">00 数学基础 1.2 节泰勒展开</a>），并在目标函数中直接显式加入控制树结构复杂度的正则项 $\Omega(f_t) = \gamma T + \frac{1}{2}\lambda \sum_{j=1}^T w_j^2$（$T$ 为叶子数，$w_j$ 为第 $j$ 个叶子的预测权重）：
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">推导：XGBoost 闭式最优叶权重与精确分裂增益（Gain）公式</div>
+            <p>
+              记落入第 $j$ 个叶子的样本集合为 $I_j = \{i \mid q(x^{(i)}) = j\}$，定义该叶子的梯度和与海森和 $G_j = \sum_{i\in I_j} g_i$、$H_j = \sum_{i\in I_j} h_i$。忽略常数项 $L(y^{(i)}, F^{(t-1)})$，第 $t$ 轮目标函数按叶子完全解耦：
+            </p>
+            $$\widetilde{\mathcal{L}}^{(t)} = \sum_{j=1}^{T}\left[G_j w_j + \frac{1}{2}(H_j + \lambda)w_j^2\right] + \gamma T$$
+            <p>
+              对每个独立的 $w_j$ 求导置零（由于常用凸损失满足 $h_i \ge 0$ 且 $\lambda \gt 0$，二次系数严格为正），立即得到<strong>闭式最优叶权重</strong>与该树结构所能达到的最小目标值：
+            </p>
+            $$w_j^* = -\frac{G_j}{H_j + \lambda}, \qquad \widetilde{\mathcal{L}}^* = -\frac{1}{2}\sum_{j=1}^{T}\frac{G_j^2}{H_j + \lambda} + \gamma T$$
+            <p>
+              据此，若考虑把某个节点 $I$ 拆分为左子节点 $I_L$ 与右子节点 $I_R$（多出 1 个叶子产生惩罚 $\gamma$），切分带来的<strong>精确增益（Gain）</strong>为：
+            </p>
+            $$\text{Gain} = \frac{1}{2}\left[\frac{G_L^2}{H_L + \lambda} + \frac{G_R^2}{H_R + \lambda} - \frac{(G_L + G_R)^2}{H_L + H_R + \lambda}\right] - \gamma$$
+            <p class="derivation-takeaway">
+              <strong>为什么二阶信息如此强大？</strong>对于逻辑回归交叉熵，$h_i = \hat{p}_i(1-\hat{p}_i)$ 天然衡量样本预测的不确定性曲率。公式相当于自带“局部牛顿步自适应缩放”：靠近 $0.5$ 的模糊样本 $h_i$ 大，步长稳健收敛；分母中的 $+\lambda$ 同时抑制样本稀疏小叶子（$H_j$ 极小）的权重爆炸；而只要 $\text{Gain} \le 0$ 即可停止分裂（自然预剪枝）。<br />
+              <strong>稀疏感知（Sparsity-Aware）：</strong>面对缺失值或稀疏零值，XGBoost 在每个分裂节点只扫描非缺失样本排序，然后分别尝试把所有缺失样本<strong>默认归入左子树</strong>与<strong>默认归入右子树</strong>，选择 Gain 更大的方向写入该节点，从数据中自动学出最优缺失值路由规则。
+            </p>
+          </div>
+
+          <h4>4. LightGBM 与 CatBoost：效率与类别特征泄漏的突破</h4>
+          <ul>
+            <li><strong>LightGBM（极致吞吐与内存效率）：</strong>① <strong>直方图算法（Histogram）</strong>：把连续特征离散化为 $K$（常为 255）个桶，不再对百万样本排序，找最优切分点降为 $O(K)$，且兄弟右子节点的直方图直接用“父节点直方图 − 左子节点直方图” $O(K)$ 做差得到，速度翻倍；② <strong>Leaf-wise（最佳优先）生长策略</strong>：每次分裂全局增益最大的单个叶子（配合 <code>max_depth</code> 防过拟合），比 XGBoost 早期默认 Level-wise（按层分裂）收敛更快；③ <strong>GOSS（单边梯度采样）</strong>：保留所有梯度绝对值大的难例样本，随机下采样梯度小样本并乘以补偿权重 $\frac{1-a}{b}$ 维持梯度无偏；④ <strong>EFB（互斥特征捆绑）</strong>：将高维稀疏矩阵中几乎不同时非零的特征打包合并为一个密集特征。</li>
+            <li><strong>CatBoost（根治目标统计泄漏与对称树）：</strong>面对城市/商户 ID 等高基数类别特征，传统做法是在全训练集上计算均值目标编码（Greedy Target Statistics），这会导致严重<strong>目标泄漏（Target Leakage）</strong>——训练样本自己的标签混入了自身特征值，模型严重过拟合。CatBoost 引入两项核心创新：① <strong>Ordered Target Statistics 与 Ordered Boosting</strong>：为样本生成随机排列，编码第 $k$ 个样本的特征与计算其提升梯度时，<strong>严格只使用排列中排在它之前的样本历史信息</strong>（再取多组排列平均降低方差）；② <strong>对称树（Oblivious Trees）</strong>：同一层的所有节点共用同一个特征与切分阈值，结构极其规整、强正则化防过拟合，且预测路径退化为位掩码查表，线上推理延迟极低。</li>
+          </ul>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>核心特性</th>
+                  <th>XGBoost</th>
+                  <th>LightGBM</th>
+                  <th>CatBoost</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>树生长方式</td>
+                  <td>默认 Level-wise（也已支持 <code>lossguide</code> 与 <code>hist</code>）</td>
+                  <td>Leaf-wise（按最大增益叶子优先生长）</td>
+                  <td>对称树 Oblivious Tree（同层同分裂条件）</td>
+                </tr>
+                <tr>
+                  <td>连续特征切分策略</td>
+                  <td>预排序精确分裂 / 加权分位数直方图（<code>hist</code>）</td>
+                  <td>直方图分箱 + 兄弟节点直方图做差</td>
+                  <td>有序量化分箱 + 对称阈值选择</td>
+                </tr>
+                <tr>
+                  <td>类别特征原生处理</td>
+                  <td>早期需独热/外部编码；新版支持实验性类别分裂</td>
+                  <td>直方图按梯度/二阶导比值排序切分最优子集</td>
+                  <td>Ordered Target Statistics 防目标泄漏 + 自动组合</td>
+                </tr>
+                <tr>
+                  <td>加速与采样特色</td>
+                  <td>稀疏感知、分块并行、二阶正则精确 Gain</td>
+                  <td>GOSS + EFB + 极低内存直方图</td>
+                  <td>Ordered Boosting + 极速 SIMD 位查表推理</td>
+                </tr>
+                <tr>
+                  <td>调参经验与最佳场景</td>
+                  <td>中大型表格数据极稳健，生态成熟，默认基线稳妥</td>
+                  <td>千万级超大样本与高维特征训练速度领先，需注意 <code>num_leaves</code> 与 <code>min_child_samples</code> 防过拟合</td>
+                  <td>类别特征众多、小中样本防泄漏及对线上推理延迟要求苛刻的场景</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- SECTION 6.6 -->
+        <!-- ================================================================ -->
+        <section id="sec-6">
+          <h2>6.6 不平衡分类评估与概率校准</h2>
+          <p>
+            真实工业数据极少像教科书玩具数据集那样正负样本各占 50%。在交易欺诈检测（正例率 0.1%）、罕见病筛查（正例率 0.5%）或信息流广告点击预估（CTR 约 1%～2%）中，一个模型即使在交叉熵训练下收敛良好，若评估指标或概率后处理选错，依然会在上线后酿成严重的业务决策偏差。本节解决两个核心问题：<strong>如何准确度量排序与识别能力</strong>，以及<strong>如何让模型输出的分数成为值得信赖的真实概率</strong>。
+          </p>
+
+          <h3 id="sec-6-1">6.1 混淆矩阵、PR 权衡与 ROC-AUC / PR-AUC / GAUC</h3>
+          <p>
+            当正例仅占 $0.1\%$ 时，一个把所有样本一律预测为负例的“全零分类器”，其<strong>准确率（Accuracy）高达 $99.9\%$</strong>，却抓不到任何一个真正需要拦截的欺诈交易——这就是经典的<strong>准确率悖论（Accuracy Paradox）</strong>。为此，必须把预测结果拆入 $2 \times 2$ <strong>混淆矩阵（Confusion Matrix）</strong>：
+          </p>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>真实标签 \ 预测标签</th>
+                  <th>预测为正（$\hat{y}=1$）</th>
+                  <th>预测为负（$\hat{y}=0$）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>真实为正（$y=1$，共 $P$ 例）</strong></td>
+                  <td><strong>TP</strong>（True Positive，真正例）</td>
+                  <td><strong>FN</strong>（False Negative，漏报/假负例）</td>
+                </tr>
+                <tr>
+                  <td><strong>真实为负（$y=0$，共 $N$ 例）</strong></td>
+                  <td><strong>FP</strong>（False Positive，误报/假正例）</td>
+                  <td><strong>TN</strong>（True Negative，真负例）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            基于四个计数可以导出最关键的一组业务指标：
+          </p>
+          <ul>
+            <li><strong>精确率（Precision）：</strong>$\text{Precision} = \frac{TP}{TP + FP}$——“报警抓出的人里，有多少是真的坏人？”（关注误报成本，如风控封号或垃圾邮件误删重要邮件）；</li>
+            <li><strong>召回率（Recall / TPR）：</strong>$\text{Recall} = \text{TPR} = \frac{TP}{TP + FN}$——“所有真正的坏人里，我们抓出了多少？”（关注漏报成本，如重症筛查）；</li>
+            <li><strong>假正例率（FPR）：</strong>$\text{FPR} = \frac{FP}{FP + TN}$——“所有正常人里，被误伤报警的比例是多少？”；</li>
+            <li><strong>$F_\beta$ 分数（加权调和平均）：</strong>$F_\beta = (1 + \beta^2)\frac{\text{Precision} \cdot \text{Recall}}{\beta^2 \cdot \text{Precision} + \text{Recall}}$。相比算术平均，调和平均在任意一项接近 $0$ 时都会急剧拉低总分，杜绝投机取巧。$\beta = 1$ 为等权的 $F_1$；$\beta = 2$ 更看重召回率；$\beta = 0.5$ 更看重精确率。调节分类阈值 $\tau$ 可以在高 Precision（提高 $\tau$）与高 Recall（降低 $\tau$）之间滑动权衡。</li>
+          </ul>
+
+          <h4>ROC-AUC 的概率等价证明</h4>
+          <p>
+            阈值 $\tau$ 依赖具体业务误报/漏报代价。若想在<strong>不锁定阈值</strong>的前提下评价模型对正负样本的整体<strong>排序能力</strong>，将 $\tau$ 从 $+\infty$ 扫到 $-\infty$，以 $\text{FPR}(\tau)$ 为横轴、$\text{TPR}(\tau)$ 为纵轴描出 <strong>ROC 曲线</strong>，曲线下面积即为 <strong>ROC-AUC</strong>。
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">严格证明：ROC-AUC = 随机正例得分高于随机负例得分的概率</div>
+            <p>
+              设连续打分函数对正例的密度为 $f_+(s)$（累积分布 $F_+(s)$）、对负例的密度为 $f_-(s)$（累积分布 $F_-(s)$）。给定阈值 $\tau$ 时，$\text{TPR}(\tau) = P(s^+ \gt \tau) = 1 - F_+(\tau)$，$\text{FPR}(\tau) = P(s^- \gt \tau) = 1 - F_-(\tau)$。因此 $\mathrm{d}(\text{FPR}) = -f_-(\tau)\,\mathrm{d}\tau$。换元积分得：
+            </p>
+            $$\begin{aligned}
+            \text{ROC-AUC} &= \int_{0}^{1} \text{TPR}\,\mathrm{d}(\text{FPR}) = \int_{+\infty}^{-\infty} P(s^+ \gt \tau)\bigl(-f_-(\tau)\,\mathrm{d}\tau\bigr) \\
+            &= \int_{-\infty}^{+\infty} P(s^+ \gt \tau)\,f_-(\tau)\,\mathrm{d}\tau = P(s^+ \gt s^-)
+            \end{aligned}$$
+            <p class="derivation-takeaway">
+              <strong>两大直接推论：</strong>① 任意<strong>严格单调递增</strong>的打分变换（如乘正数、加常数、取 Sigmoid、或负采样产生的全局 logit 平移）都完全不改变两样本的相对大小关系，因此 <strong>ROC-AUC 严格不变</strong>；② 当数据存在 $P$ 个正例与 $N$ 个负例时，ROC-AUC 可由样本排序秩次直接算出（等价于 Wilcoxon-Mann-Whitney 秩和统计量，平局计 $0.5$ 分）：$\text{AUC} = \frac{\sum_{i\in P} \operatorname{rank}(i) - \frac{P(P+1)}{2}}{P \cdot N}$，复杂度仅需 $O((P+N)\log(P+N))$。
+            </p>
+          </div>
+
+          <h4>为何极端不平衡下 PR-AUC 更敏锐？</h4>
+          <p>
+            假设数据集有 $P = 100$ 个正例和 $N = 1{,}000{,}000$ 个负例。比较两个模型：模型 A 误报了 $FP = 100$ 个负例，模型 B 误报了 $FP = 1000$ 个负例（误报量整整差了 10 倍！），两者均召回了 $TP = 90$ 个正例。
+          </p>
+          <ul>
+            <li>看 <strong>ROC 视角（FPR）</strong>：模型 A 的 $\text{FPR} = 100 / 10^6 = 0.01\%$，模型 B 的 $\text{FPR} = 1000 / 10^6 = 0.1\%$——由于分母 $N$ 过于庞大，两者的 ROC-AUC 看起来都高达 $0.99+$，几乎看不出差距；</li>
+            <li>看 <strong>PR 视角（Precision）</strong>：模型 A 的 $\text{Precision} = 90/190 = 47.4\%$，而模型 B 的 $\text{Precision} = 90/1090 = 8.3\%$——精确率暴跌了近 6 倍！因此，<strong>在极端不平衡场景（正例稀缺且业务高度关注误报精准度）下，PR 曲线与 PR-AUC（Average Precision）能敏锐暴露真实性能差异</strong>。此外，ROC-AUC 对类别先验比例变化保持不变，而 PR-AUC 的随机基准线直接等于正例先验比例 $\frac{P}{P+N}$。</li>
+          </ul>
+
+          <h4>排序场景的分组指标：GAUC（Group AUC）</h4>
+          <p>
+            在推荐与广告排序中，全局混合所有用户的样本计算 ROC-AUC 会引入严重的<strong>用户间混杂偏差</strong>：某些高活跃用户点击率高达 20%，低活跃用户只有 0.5%。一个只记住“谁爱点击”而完全没学好“用户喜欢哪个候选物品”的劣质模型，仅凭把活跃用户打高分就能拿到虚高的全局 AUC！<strong>GAUC</strong> 按用户 $u$ 分组独立计算其组内 $\text{AUC}_u$（剔除全正或全负用户），再以各用户的曝光量或点击量 $w_u$ 加权平均：
+          </p>
+          $$\text{GAUC} = \frac{\sum_{u} w_u \cdot \text{AUC}_u}{\sum_{u} w_u}$$
+          <p>
+            这使评价严格聚焦于“<strong>同一用户面前不同候选物料的相对排序质量</strong>”，与真实线上每次请求的排序目标高度对齐。
+          </p>
+
+          <h3 id="sec-6-2">6.2 负采样先验偏移修正与概率校准</h3>
+          <p>
+            在某些场景下，排序正确（高 AUC）已经够用；但在<strong>期望价值决策（Expected Value Bidding / Risk Pricing）</strong>场景中，我们必须把模型输出直接代入乘法公式计算期望收益，例如竞价广告 $\text{eCPM} = \text{pCTR} \times \text{Bid} \times 1000$，或信贷定价中 $\text{预期损失} = \text{PD（违约概率）} \times \text{LGD} \times \text{EAD}$。如果模型把真实 $1\%$ 的点击概率系统性高估成 $5\%$，出价就会虚高 5 倍导致严重亏损！
+          </p>
+
+          <h4>负例下采样（Negative Downsampling）的先验偏移与精确修正</h4>
+          <p>
+            在点击率或风控训练中，负例往往是正例的成百上千倍。为节省算力与存储，工业界常保留全部正例（保留率 $1$），仅按保留率 $r \in (0, 1)$ 随机下采样负例。假设采样后得到的训练数据集使模型拟合出了采样空间下的最优真实后验 $p_s(x) = P_s(y=1\mid x)$。它与真实线上分布概率 $p_{\text{true}}(x) = P(y=1\mid x)$ 之间存在精确的贝叶斯换算关系：
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">推导：负采样下的对数几率常数平移与闭式修正公式</div>
+            <p>
+              记随机采样指示变量为 $S \in \{0,1\}$，满足 $P(S=1\mid y=1, x) = 1$ 与 $P(S=1\mid y=0, x) = r$（关键前提：采样率 $r$ 仅依赖标签 $y$ 而与特征 $x$ 独立）。直接写出采样后分布的后验几率：
+            </p>
+            $$\frac{p_s(x)}{1 - p_s(x)} = \frac{P(y=1, S=1\mid x)}{P(y=0, S=1\mid x)} = \frac{P(y=1\mid x)\cdot 1}{P(y=0\mid x)\cdot r} = \frac{1}{r}\cdot\frac{p_{\text{true}}(x)}{1 - p_{\text{true}}(x)}$$
+            <p>
+              两端取对数即可看出，<strong>负采样仅仅让对数几率（Logit）全局上移了一个常数 $-\ln r \gt 0$</strong>：
+            </p>
+            $$\operatorname{logit}\bigl(p_{\text{true}}(x)\bigr) = \operatorname{logit}\bigl(p_s(x)\bigr) + \ln r$$
+            <p>
+              反解出 $p_{\text{true}}(x)$，便得到著名的<strong>精确概率修正公式</strong>：
+            </p>
+            $$\hat{p}_{\text{true}}(x) = \frac{p_s(x)}{p_s(x) + \dfrac{1 - p_s(x)}{r}} = \frac{r\, p_s(x)}{r\, p_s(x) + 1 - p_s(x)}$$
+            <p class="derivation-takeaway">
+              <strong>数值直觉检验：</strong>若原样本负例保留率 $r = 0.1$，模型在采样集上预测 $p_s = 0.5$，代入修正得 $\hat{p}_{\text{true}} = \frac{0.5}{0.5 + 0.5/0.1} = \frac{0.5}{5.5} \approx 0.0909$（而非简单乘 $0.1$ 得到 $0.05$！）。同时再次验证了前述定理：因为 $\operatorname{logit}$ 仅平移常数，严格单调，<strong>ROC-AUC 不受负采样影响</strong>。
+            </p>
+          </div>
+
+          <h4>后处理概率校准：Platt Scaling 与 Isotonic Regression</h4>
+          <p>
+            即使不做负采样，许多模型（例如 SVM 的几何间隔、朴素贝叶斯的条件独立假设、或高深度集成树）输出的概率也常呈“S 形过度自信”或“向 0.5 收缩不足”。在<strong>独立的验证/校准集</strong>上（切勿用训练集拟合校准器，否则加重过拟合），常用两种单调后处理方法：
+          </p>
+          <ul>
+            <li><strong>Platt Scaling（参数化校准）：</strong>在模型原始打分 $z$ 上拟合一个一维逻辑回归 $\hat{p}_{\text{cal}} = \sigma(a z + b)$（含两个标量参数 $a, b$）。假设失真主要呈 Sigmoid 形态，方差极低、不易过拟合，非常适合小规模校准集或 SVM 输出。</li>
+            <li><strong>Isotonic Regression（非参数保序回归）：</strong>求解一个分段常数、<strong>单调不减</strong>函数 $g$ 最小化校准集上的平方误差 $\sum_i (y^{(i)} - g(s^{(i)}))^2$（由 Pool Adjacent Violators 算法 $O(n)$ 求解）。自由度更高，能修复任意单调形态的畸变，但在校准样本少于约 $1000$ 条时容易出现阶梯过拟合。</li>
+          </ul>
+
+          <h4>校准质量评估：Brier Score 与 ECE</h4>
+          <p>
+            ROC-AUC 测不出概率偏差，校准好坏必须使用专门指标检验：
+          </p>
+          <ul>
+            <li><strong>Brier Score（布里尔分数）：</strong>概率预测的均方误差 $\text{Brier} = \frac{1}{n}\sum_{i=1}^n (\hat{p}^{(i)} - y^{(i)})^2$。它属于<strong>严格适当评分规则（Strictly Proper Scoring Rule）</strong>——仅当预测概率等于真实条件概率时期望得分才达全局最小。可分解为校准度（Reliability）、分辨率（Resolution）与不确定性三部分；</li>
+            <li><strong>期望校准误差（ECE, Expected Calibration Error）：</strong>将预测概率 $[0, 1]$ 等宽或等频切分为 $M$ 个桶 $B_m$（如 10 桶），计算每桶内的“平均预测概率 $\operatorname{conf}(B_m)$”与“真实正例频率 $\operatorname{acc}(B_m)$”之差的加权绝对值：
+            $$\text{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{n}\bigl|\operatorname{acc}(B_m) - \operatorname{conf}(B_m)\bigr|$$
+            配合绘制<strong>可靠性曲线（Reliability Diagram）</strong>：理想完全校准的模型应紧贴 $y=x$ 对角线。</li>
+          </ul>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- SECTION 6.7 -->
+        <!-- ================================================================ -->
+        <section id="sec-7">
+          <h2>6.7 无监督学习：聚类、主成分降维与潜变量 EM 算法</h2>
+          <p>
+            到现在为止的所有算法都依赖人工标注或业务回收的标签 $y$。然而现实中存在海量<strong>没有任何标签的原始数据</strong> $\{x^{(i)}\}_{i=1}^n$：用户行为日志、客户画像表、传感器高维序列、文档集合。<strong>无监督学习</strong>的目标是在没有监督答案的情况下，自动发现数据内部隐藏的群体结构、低维几何子空间或生成概率分布。
+          </p>
+
+          <h3 id="sec-7-1">7.1 K-Means 聚类：硬分配坐标下降与局部最优陷阱</h3>
+          <p>
+            给定目标簇数 $K$，<strong>K-Means</strong> 试图寻找 $K$ 个簇中心（质心） $\mu_1, \dots, \mu_K \in \mathbb{R}^d$ 以及每个样本的归属索引 $c^{(i)} \in \{1,\dots,K\}$，最小化所有样本到其所属簇中心的平均欧氏距离平方——即<strong>畸变代价函数（Distortion Function / Inertia）</strong>：
+          </p>
+          $$J(c, \mu) = \frac{1}{n}\sum_{i=1}^{n}\bigl\|x^{(i)} - \mu_{c^{(i)}}\bigr\|_2^2$$
+          <p>
+            同时联合搜索离散分配 $c$ 与连续质心 $\mu$ 是 NP-hard 组合优化问题。K-Means 采用经典的<strong>两步交替坐标下降</strong>逼近局部最小值：
+          </p>
+          <ol>
+            <li><strong>簇分配步（固定 $\mu$ 优化 $c$）：</strong>每个样本各自独立归入欧氏距离最近的质心：$c^{(i)} \leftarrow \arg\min_k \|x^{(i)} - \mu_k\|_2^2$；</li>
+            <li><strong>质心更新步（固定 $c$ 优化 $\mu$）：</strong>将每个质心移动到当前归属它所有样本的几何均值处：$\mu_k \leftarrow \frac{1}{|C_k|}\sum_{i\in C_k} x^{(i)}$（对 $J$ 求偏导置零可得均值是平方距离的唯一全局最优中心）。</li>
+          </ol>
+          <p>
+            <strong>单调收敛保证：</strong>分配步和更新步各自都确保代价函数 $J(c, \mu)$ <strong>单调不增</strong>（$J \ge 0$ 有下界），因此算法必然在有限步内收敛！但由于 $J$ 是非凸函数，K-Means <strong>只保证收敛到局部极小值</strong>，对初始中心极为敏感。
+          </p>
+          <ul>
+            <li><strong>初始化改进 — K-Means++：</strong>随机均匀选中心很容易把两个初始点扔进同一个密集簇中。K-Means++ 随机选出第 1 个中心后，每次按<strong>与已选最近中心距离平方 $D(x)^2$ 成正比的概率</strong>抽取下一个初始中心，使初始质心彼此充分拉开，大幅降低陷入劣质局部最优的风险并加速收敛。</li>
+            <li><strong>如何选择簇数 $K$？</strong>① <strong>肘部法则（Elbow Method）</strong>：绘制畸变代价 $J$ 随 $K$ 增大的曲线（$J$ 必单调下降），寻找斜率由陡转缓的“拐点”；② <strong>轮廓系数（Silhouette Score）</strong>：对样本 $i$ 计算簇内平均距离 $a(i)$ 与最近邻簇平均距离 $b(i)$，定义 $s(i) = \frac{b(i) - a(i)}{\max(a(i), b(i))} \in [-1, 1]$，越接近 $+1$ 说明聚类越紧致分离良好。最终簇数仍需结合业务可解释性综合决定。</li>
+            <li><strong>几何局限与预处理：</strong>由于完全依赖欧氏距离平方，K-Means <strong>隐含假设所有簇呈近似球形、半径/方差相近且样本密度均匀</strong>。面对扁长椭球、同心圆环、月牙形分布或悬殊簇大小时，硬 Voronoi 切分将严重错位；同时，使用前务必先做<strong>特征标准化</strong>，并防范离群极值拉偏质心。</li>
+          </ul>
+
+          <h3 id="sec-7-2">7.2 主成分分析（PCA）：低维压缩与方差最大化</h3>
+          <p>
+            当数据特征维数 $d$ 很高（例如数千维传感器或冗余衍生指标）且特征间高度相关时，我们希望找到一个 $k$ 维正交子空间（$k \lt d$），用更少的坐标表示原数据以压缩存储、加速计算或辅助二维/三维可视化。<strong>主成分分析（Principal Component Analysis, PCA）</strong>给出了线性降维的最优解。
+          </p>
+          <p>
+            在执行 PCA 之前，必须完成两步预处理：<strong>① 均值中心化</strong>（$x^{(i)} \leftarrow x^{(i)} - \mu$，否则第一主成分只会指向数据云均值方向）；<strong>② 特征缩放（标准化）</strong>（除非所有特征本来同单位同量纲，否则方差极大的特征会独占第一主成分）。
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">证明：最小化正交重构误差 $\iff$ 最大化投影方差 $\iff$ 中心化 SVD</div>
+            <p>
+              设待求投影矩阵 $W_k = [v_1, \dots, v_k] \in \mathbb{R}^{d\times k}$ 具有标准正交列（$W_k^\top W_k = I_k$）。中心化样本 $x^{(i)}$ 在该子空间中的低维坐标为 $z^{(i)} = W_k^\top x^{(i)} \in \mathbb{R}^k$，重构回原空间为 $\hat{x}^{(i)} = W_k z^{(i)} = W_k W_k^\top x^{(i)}$。
+            </p>
+            <p>
+              因为投影向量 $\hat{x}^{(i)}$ 与重构残差 $x^{(i)} - \hat{x}^{(i)}$ 严格正交（参见 <a href="00-math-foundations.html#sec-2">00 数学基础 2.2 节</a>），由勾股定理得：
+            </p>
+            $$\frac{1}{n}\sum_{i=1}^n \bigl\|x^{(i)} - \hat{x}^{(i)}\bigr\|_2^2 = \underbrace{\frac{1}{n}\sum_{i=1}^n \|x^{(i)}\|_2^2}_{\text{常数（总方差）}} - \frac{1}{n}\sum_{i=1}^n \bigl\|W_k^\top x^{(i)}\bigr\|_2^2$$
+            <p>
+              第二项恰是投影后的总方差 $\operatorname{tr}(W_k^\top S W_k)$，其中经验协方差矩阵 $S = \frac{1}{n}X_c^\top X_c$（$X_c$ 为中心化数据矩阵）。因此，<strong>最小化平均重构误差与最大化投影方差是同一个优化问题！</strong>
+            </p>
+            <p class="derivation-takeaway">
+              <strong>谱定理与 SVD 求解：</strong>由 Rayleigh 商与 Eckart-Young 定理（详见 <a href="00-math-foundations.html#sec-2">00 数学基础 2.4–2.5 节</a>），最优主成分 $v_1, \dots, v_k$ 正是协方差矩阵 $S$ 的前 $k$ 个最大特征值 $\lambda_1 \ge \dots \ge \lambda_k$ 对应的特征向量。工程实现中<strong>直接对 $X_c$ 执行 SVD：$X_c = U \Sigma V^\top$</strong>，则主成分即为 $V$ 的前 $k$ 列，特征值满足 $\lambda_j = \sigma_j^2 / n$，避免显式计算 $X_c^\top X_c$ 导致的条件数平方放大！保留维数 $k$ 常依据<strong>累计解释方差比（EVR）</strong>：$\frac{\sum_{j=1}^k \lambda_j}{\sum_{j=1}^d \lambda_j} \ge 0.95$（或 $0.99$）来选取。
+            </p>
+          </div>
+
+          <div class="pitfall-box">
+            <div class="box-title">重要工程误区：不要把 PCA 当作防过拟合的默认工具</div>
+            <p>
+              许多人试图在训练监督学习模型前先用 PCA 降维“防止过拟合”。<strong>这通常不是好主意：</strong>PCA 是完全<strong>无监督</strong>的，它只看特征自身的方差大小而完全忽略标签 $y$——方差极小的特征方向很可能恰好携带决定分类胜负的核心信号，被 PCA 直接丢弃！抑制过拟合应优先使用 <strong>L1/L2 正则化</strong>、有监督特征筛选或调整树约束。只在明确需要数据压缩、消除极端共线加速求解、去噪或低维可视化时才考虑 PCA。
+            </p>
+          </div>
+
+          <p>
+            另外，PCA 是<strong>线性投影</strong>，当数据分布在高维空间的弯曲流形（如“瑞士卷”）上时，PCA 会把多层结构压叠在一起。对于纯粹的二维/三维<strong>探索性可视化</strong>，常用非线性流形方法（注意它们仅用于可视化展示，一般不直接作为下游通用特征）：
+          </p>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>方法</th>
+                  <th>线性 / 非线性</th>
+                  <th>核心优化目标</th>
+                  <th>适用场景与关键局限</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>PCA</strong></td>
+                  <td>线性正交投影</td>
+                  <td>保留全局最大方差 / 最小重构误差</td>
+                  <td>可逆映射、支持 <code>transform</code> 新样本、压缩去噪与可视化；无法展开弯曲非线性流形</td>
+                </tr>
+                <tr>
+                  <td><strong>t-SNE</strong></td>
+                  <td>非线性概率嵌入</td>
+                  <td>最小化高维高斯邻域分布与低维重尾 Student-t 分布间的 KL 散度</td>
+                  <td>极其擅长清晰展示局部簇结构；计算慢，无解析映射、<strong>全局簇间距离与簇大小没有严格意义</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>UMAP</strong></td>
+                  <td>非线性拓扑嵌入</td>
+                  <td>保持高维与低维模糊拓扑邻域图相似性（交叉熵）</td>
+                  <td>速度显著快于 t-SNE，在保持局部结构同时能保留更多全局拓扑，支持新样本近似投影</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="sec-7-3">7.3 高斯混合模型（GMM）软聚类与通用 EM 算法</h3>
+          <p>
+            回到聚类问题：K-Means 对每个样本只给出非此即彼的“硬归属”（0 或 1），且无法表达拉长的椭球簇或不同簇的方差差异。<strong>高斯混合模型（Gaussian Mixture Model, GMM）</strong>提供了一个优雅的概率化升级：假设每个观测样本由 $K$ 个多元高斯分量按混合权重 $\pi_k$（$\pi_k \ge 0, \sum_{k=1}^K \pi_k = 1$）生成——先掷骰子抽取隐变量（簇编号）$z^{(i)} \sim \operatorname{Categorical}(\pi)$，再从对应高斯分布抽样 $x^{(i)}\mid z^{(i)}=k \sim \mathcal{N}(\mu_k, \Sigma_k)$。
+          </p>
+          <p>
+            于是，观测样本的边际对数似然函数为（记全部参数 $\theta = \{\pi_k, \mu_k, \Sigma_k\}_{k=1}^K$）：
+          </p>
+          $$\ell(\theta) = \sum_{i=1}^{n}\ln p(x^{(i)}; \theta) = \sum_{i=1}^{n}\ln\left(\sum_{k=1}^{K} \pi_k\,\mathcal{N}\bigl(x^{(i)}\mid \mu_k, \Sigma_k\bigr)\right)$$
+          <p>
+            <strong>求解障碍在哪里？</strong>观察上述方程：<strong>对数函数 $\ln$ 内部包裹着求和号 $\sum_k$！</strong>如果直接对 $\mu_k, \Sigma_k, \pi_k$ 求导置零，所有分量的参数会通过分母里的混合和耦合在一起，根本解不出闭式方程。而如果我们能事先偷看到每个样本的隐变量 $z^{(i)}$，求和号消失，参数立刻解耦可闭式求解。<strong>期望最大化算法（EM Algorithm）</strong>正是用一套严谨的迭代下界技巧化解了这个“先有鸡还是先有蛋”的困境。
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">通用 EM 推导：Jensen 不等式、ELBO 下界紧性与单调似然上升</div>
+            <p>
+              对每个样本 $i$ 的隐变量 $z^{(i)}$ 引入任意合法辅助分布 $q_i(z^{(i)})$（满足 $\sum_z q_i(z) = 1, q_i(z) \ge 0$）。对边际对数似然做等价变形，然后应用凹函数 $\ln(\cdot)$ 的 <strong>Jensen 不等式</strong>（详见 <a href="00-math-foundations.html#sec-4">00 数学基础 4.1 节</a> 与 <a href="00-math-foundations.html#sec-5">5.5 节 Gibbs 不等式 / KL 散度</a>）：
+            </p>
+            $$\begin{aligned}
+            \ell(\theta) = \sum_{i=1}^n \ln\sum_{z^{(i)}} q_i(z^{(i)})\frac{p(x^{(i)}, z^{(i)}; \theta)}{q_i(z^{(i)})}
+            &\ge \underbrace{\sum_{i=1}^n \sum_{z^{(i)}} q_i(z^{(i)})\ln\frac{p(x^{(i)}, z^{(i)}; \theta)}{q_i(z^{(i)})}}_{\text{证据下界 } \operatorname{ELBO}(q, \theta)}
+            \end{aligned}$$
+            <p>
+              进一步算一下两者之间的精确间隙：
+            </p>
+            $$\ell(\theta) - \operatorname{ELBO}(q, \theta) = \sum_{i=1}^n \sum_{z^{(i)}} q_i(z^{(i)})\ln\frac{q_i(z^{(i)})}{p(z^{(i)}\mid x^{(i)}; \theta)} = \sum_{i=1}^n D_{\mathrm{KL}}\!\bigl(q_i \,\|\, p(\cdot \mid x^{(i)}; \theta)\bigr) \ge 0$$
+            <p>
+              这个恒等式堪称概率机器学习最美的公式之一！它直接给出了 EM 的两步交替最大化策略：
+            </p>
+            <ul>
+              <li><strong>E 步（Expectation Step，固定 $\theta^{(t)}$ 最大化 $q$）：</strong>令每个 $q_i^{(t)}(z^{(i)}) = p(z^{(i)} \mid x^{(i)}; \theta^{(t)})$（真实后验分布），则 KL 散度精确归零，<strong>ELBO 在当前点 $\theta^{(t)}$ 处紧贴真实对数似然 $\ell(\theta^{(t)})$</strong>；</li>
+              <li><strong>M 步（Maximization Step，固定 $q^{(t)}$ 最大化 $\theta$）：</strong>因为 $\ln$ 已经被推到了求和号内部，最大化 $\operatorname{ELBO}(q^{(t)}, \theta)$ 等价于最大化期望完整对数似然 $Q(\theta\mid \theta^{(t)}) = \sum_i \mathbb{E}_{z\sim q_i^{(t)}}[\ln p(x^{(i)}, z^{(i)}; \theta)]$，从而获得 $\theta^{(t+1)}$。</li>
+            </ul>
+            <p class="derivation-takeaway">
+              <strong>单调不减收敛保证：</strong>由上述三步链条立得 $\ell(\theta^{(t+1)}) \ge \operatorname{ELBO}(q^{(t)}, \theta^{(t+1)}) \ge \operatorname{ELBO}(q^{(t)}, \theta^{(t)}) = \ell(\theta^{(t)})$！EM 每轮迭代必然使观测数据对数似然单调不减（收敛到局部极大值或鞍点）。
+            </p>
+          </div>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 960 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="EM 算法 ELBO 紧贴下界与对数似然单调上升示意图">
+              <defs>
+                <marker id="emAx" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+                </marker>
+                <marker id="emArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+                </marker>
+              </defs>
+              <rect x="14" y="14" width="932" height="222" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="34" y="40" font-size="13.5" font-weight="700" fill="#0f172a">EM 算法的几何本质：构造处处位于下方的可解切线代理曲面（ELBO）并逐次抬高</text>
+
+              <!-- Axes -->
+              <line x1="78" y1="202" x2="890" y2="202" stroke="#475569" stroke-width="1.4" marker-end="url(#emAx)"/>
+              <line x1="78" y1="202" x2="78" y2="56" stroke="#475569" stroke-width="1.4" marker-end="url(#emAx)"/>
+              <text x="860" y="220" font-size="11.5" fill="#475569">参数 θ</text>
+              <text x="28" y="70" font-size="11.5" fill="#475569">ℓ(θ)</text>
+
+              <!-- True marginal log-likelihood (non-concave smooth curve) -->
+              <path d="M 110 184 C 190 172, 260 112, 370 102 C 440 96, 480 118, 530 108 C 600 94, 650 66, 730 68 C 790 70, 830 112, 870 144" fill="none" stroke="#1e293b" stroke-width="2.6"/>
+              <text x="742" y="64" font-size="11.5" font-weight="700" fill="#1e293b">真实对数似然 ℓ(θ)（难直接优化）</text>
+
+              <!-- ELBO 0 tangent at theta_0 (x=218, y=150) -->
+              <path d="M 145 198 Q 270 116 392 178" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="6,3"/>
+              <!-- Tangent point theta_0 -->
+              <line x1="218" y1="150" x2="218" y2="202" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
+              <circle cx="218" cy="150" r="5" fill="#1d4ed8"/>
+              <text x="206" y="218" font-size="11" font-weight="600" fill="#1d4ed8">θ⁽⁰⁾</text>
+              <text x="150" y="138" font-size="10.2" font-weight="600" fill="#1d4ed8">E步切触点</text>
+
+              <!-- Max of ELBO 0 at theta_1 (x=276, y=144) -> lift to curve (x=276, y=126) -->
+              <line x1="276" y1="143" x2="276" y2="202" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
+              <circle cx="276" cy="143" r="4" fill="#0f766e"/>
+              <line x1="276" y1="141" x2="276" y2="128" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#emArr)"/>
+              <circle cx="276" cy="124" r="5" fill="#0f766e"/>
+              <text x="266" y="218" font-size="11" font-weight="600" fill="#0f766e">θ⁽¹⁾</text>
+              <text x="290" y="139" font-size="10" fill="#b91c1c">KL≥0 保证上升</text>
+
+              <!-- ELBO 1 tangent at theta_1 -->
+              <path d="M 218 178 Q 332 94 456 172" fill="none" stroke="#0f766e" stroke-width="2" stroke-dasharray="6,3"/>
+              <!-- Max of ELBO 1 at theta_2 (x=335) -->
+              <line x1="335" y1="112" x2="335" y2="202" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
+              <circle cx="335" cy="108" r="5" fill="#4338ca"/>
+              <text x="325" y="218" font-size="11" font-weight="600" fill="#4338ca">θ⁽²⁾</text>
+              <text x="358" y="160" font-size="10.5" fill="#0f766e">ELBO(q⁽¹⁾, θ)</text>
+              <text x="168" y="190" font-size="10.5" fill="#1d4ed8">ELBO(q⁽⁰⁾, θ)</text>
+
+              <!-- Note on local optimum -->
+              <rect x="498" y="142" width="320" height="44" rx="6" fill="#fffbeb" stroke="#fde68a"/>
+              <text x="512" y="160" font-size="10.8" font-weight="700" fill="#92400e">局部极大值提醒：</text>
+              <text x="512" y="176" font-size="10.5" fill="#78350f">图示 θ⁽⁰⁾ 最终爬上左侧局部峰，未必到达右侧全局最高峰 → 需多起点或 K-Means 初始化</text>
+            </svg>
+            <figcaption class="figure-caption">图 6-9：EM 算法每轮在当前参数处构造与真实对数似然相切的下界 ELBO，并在 M 步移至下界最高点。受非凹性影响，初值决定收敛至哪一个局部峰值。</figcaption>
+          </figure>
+
+          <h4>GMM 的闭式 E 步与 M 步更新方程</h4>
+          <p>
+            将通用 EM 套用于高斯混合模型，即可写出简洁美观的迭代公式：
+          </p>
+          <ul>
+            <li><strong>E 步（计算软后验责任度 Responsibility $\gamma_{ik}$）：</strong>样本 $i$ 归属于第 $k$ 个高斯分量的后验概率（实现时必须用 <code>logsumexp</code> 防止高维密度下溢为 0）：
+            $$\gamma_{ik} = P\bigl(z^{(i)}=k \mid x^{(i)}; \theta^{(t)}\bigr) = \frac{\pi_k\,\mathcal{N}\bigl(x^{(i)}\mid \mu_k, \Sigma_k\bigr)}{\sum_{j=1}^K \pi_j\,\mathcal{N}\bigl(x^{(i)}\mid \mu_j, \Sigma_j\bigr)}$$</li>
+            <li><strong>M 步（按责任度加权更新参数）：</strong>定义第 $k$ 个分量的有效样本数 $N_k = \sum_{i=1}^n \gamma_{ik}$，则有：
+            $$\pi_k^{\text{new}} = \frac{N_k}{n}, \qquad \mu_k^{\text{new}} = \frac{1}{N_k}\sum_{i=1}^n \gamma_{ik} x^{(i)}, \qquad \Sigma_k^{\text{new}} = \frac{1}{N_k}\sum_{i=1}^n \gamma_{ik}\bigl(x^{(i)} - \mu_k^{\text{new}}\bigr)\bigl(x^{(i)} - \mu_k^{\text{new}}\bigr)^\top + \varepsilon I$$
+            （工程上加极小对角抖动项 $\varepsilon I$ 防止某个高斯分量坍缩到单个样本点上，使协方差矩阵奇异、似然函数发散至 $+\infty$。）</li>
+          </ul>
+
+          <div class="insight-box">
+            <div class="box-title">统一视角：K-Means 是 GMM 在 $\sigma^2 \to 0$ 时的硬分配极限</div>
+            <p>
+              强制令 GMM 所有分量等权重 $\pi_k = \frac{1}{K}$ 且共享各向同性球形协方差 $\Sigma_k = \sigma^2 I$。代入 E 步责任度公式并约去相同归一化常数：
+            </p>
+            $$\gamma_{ik} = \frac{\exp\!\left(-\dfrac{\|x^{(i)} - \mu_k\|_2^2}{2\sigma^2}\right)}{\sum_{j=1}^K \exp\!\left(-\dfrac{\|x^{(i)} - \mu_j\|_2^2}{2\sigma^2}\right)}$$
+            <p>
+              当方差 $\sigma^2 \to 0^+$ 时，指数中最小的平方距离项将以压倒性优势主导分母，<strong>Softmax 软责任度 $\gamma_{ik}$ 精确退化为独热指示函数（最近的簇为 $1$，其余为 $0$）</strong>；而 M 步的加权均值退化为普通簇内算术均值！由此可见，K-Means 恰是 GMM 退化特例，工业实践中也常<strong>先运行 K-Means（K-Means++）获取稳定初始均值 $\mu_k$</strong>，再启动 GMM-EM 精细拟合椭球协方差与软归属概率。
+            </p>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- SECTION 6.8 -->
+        <!-- ================================================================ -->
+        <section id="sec-8">
+          <h2>6.8 从零实现与思考题（Q1～Q8）</h2>
+          <p>
+            下面两段完全独立的纯 NumPy 脚本，把本模块最核心的算法机制全部落到可执行代码上：脚本一复现<strong>特征缩放梯度下降、正规方程/QR 校验、学习曲线高偏差/高方差诊断、逻辑回归牛顿法与 Lasso 坐标下降软阈值</strong>；脚本二复现<strong>XGBoost 二阶精确分裂增益查找器、负例下采样对数几率校准与 ECE/Brier 评估、以及 log-sum-exp 数值稳定的向量化 GMM-EM 算法</strong>。
+          </p>
+
+          <h3>脚本一：梯度下降、学习曲线诊断、逻辑回归与 Lasso 坐标下降</h3>
+          <div class="code-block">
+            <div class="code-header">
+              <span>ml_core_linear_diagnostics.py（纯 NumPy 可直接运行）</span>
+              <button class="copy-btn" type="button">复制代码</button>
+            </div>
+            <pre><code class="language-python">import numpy as np
+
+
+def standardize_fit_transform(X_train, X_val=None):
+    """仅使用训练集统计量做 Z-score 标准化，严防数据泄露。"""
+    mu = X_train.mean(axis=0)
+    sigma = np.where(X_train.std(axis=0) &lt; 1e-12, 1.0, X_train.std(axis=0))
+    Z_train = (X_train - mu) / sigma
+    if X_val is None:
+        return Z_train, mu, sigma
+    return Z_train, (X_val - mu) / sigma, mu, sigma
+
+
+def linear_regression_gd(X, y, lr=0.1, steps=400, l2=0.0):
+    """批量梯度下降求解线性回归（偏置 b 不参与正则惩罚）。"""
+    n, d = X.shape
+    w = np.zeros(d)
+    b = 0.0
+    history = []
+    for _ in range(steps):
+        err = X @ w + b - y
+        loss = 0.5 * np.mean(err ** 2) + 0.5 * (l2 / n) * np.dot(w, w)
+        history.append(loss)
+        grad_w = (X.T @ err) / n + (l2 / n) * w
+        grad_b = np.mean(err)
+        # 同步更新原则：使用同一旧参数算出的梯度更新 w 与 b
+        w = w - lr * grad_w
+        b = b - lr * grad_b
+    return w, b, np.array(history)
+
+
+def ols_via_qr(X, y):
+    """使用 SVD/QR 的 lstsq 稳健求解正规方程，避免条件数平方放大。"""
+    n = X.shape[0]
+    X_aug = np.column_stack([np.ones(n), X])
+    theta, *_ = np.linalg.lstsq(X_aug, y, rcond=None)
+    return theta[1:], theta[0]
+
+
+def poly_features(x, degree):
+    """将一维输入展开为 [x, x^2, ..., x^degree]。"""
+    return np.column_stack([x ** p for p in range(1, degree + 1)])
+
+
+def learning_curve(x_tr, y_tr, x_va, y_va, degree, l2=0.0, sizes=None):
+    """绘制不同训练样本量 m 下的纯 MSE（不含惩罚项）学习曲线。"""
+    if sizes is None:
+        sizes = np.linspace(12, len(x_tr), 6, dtype=int)
+    X_va_raw = poly_features(x_va, degree)
+    tr_err, va_err = [], []
+    for m in sizes:
+        X_tr_raw = poly_features(x_tr[:m], degree)
+        X_tr, X_va, _, _ = standardize_fit_transform(X_tr_raw, X_va_raw)
+        # 用带 L2 闭式解求解（偏置不惩罚）
+        d = X_tr.shape[1]
+        X_aug = np.column_stack([np.ones(m), X_tr])
+        reg = np.diag([0.0] + [l2] * d)
+        theta = np.linalg.solve(X_aug.T @ X_aug + reg, X_aug.T @ y_tr[:m])
+        b, w = theta[0], theta[1:]
+        tr_err.append(0.5 * np.mean((X_tr @ w + b - y_tr[:m]) ** 2))
+        va_err.append(0.5 * np.mean((X_va @ w + b - y_va) ** 2))
+    return sizes, np.array(tr_err), np.array(va_err)
+
+
+def sigmoid(z):
+    """数值防溢出 Sigmoid 实现。"""
+    return np.where(z &gt;= 0, 1.0 / (1.0 + np.exp(-z)), np.exp(z) / (1.0 + np.exp(z)))
+
+
+def logistic_regression_newton(X, y, l2=1.0, max_iter=20):
+    """二阶牛顿法（IRLS）求解 L2 正则化逻辑回归。"""
+    n, d = X.shape
+    X_aug = np.column_stack([np.ones(n), X])
+    theta = np.zeros(d + 1)
+    reg = np.diag([0.0] + [l2] * d)
+    for _ in range(max_iter):
+        p = sigmoid(X_aug @ theta)
+        grad = (X_aug.T @ (p - y)) / n + (reg @ theta) / n
+        s = p * (1.0 - p) + 1e-8
+        H = (X_aug.T * s) @ X_aug / n + reg / n
+        step = np.linalg.solve(H, grad)
+        theta -= step
+        if np.linalg.norm(step) &lt; 1e-9:
+            break
+    return theta[1:], theta[0]
+
+
+def soft_threshold(z, lam):
+    """Lasso 坐标下降软阈值算子 S_lam(z)。"""
+    return np.sign(z) * np.maximum(np.abs(z) - lam, 0.0)
+
+
+def lasso_coordinate_descent(X, y, lam=5.0, max_iter=500, tol=1e-7):
+    """循环坐标下降求解中心化 Lasso：0.5*||y - Xw - b||^2 + lam*||w||_1。"""
+    n, d = X.shape
+    X_mean = X.mean(axis=0)
+    y_mean = np.mean(y)
+    Xc = X - X_mean
+    yc = y - y_mean
+    w = np.zeros(d)
+    a = np.sum(Xc ** 2, axis=0)
+    r = yc.copy()
+    for _ in range(max_iter):
+        max_delta = 0.0
+        for j in range(d):
+            if a[j] &lt; 1e-12:
+                continue
+            w_old = w[j]
+            r += Xc[:, j] * w_old      # 恢复不含特征 j 的部分残差
+            rho_j = np.dot(Xc[:, j], r)
+            w_new = soft_threshold(rho_j, lam) / a[j]
+            w[j] = w_new
+            r -= Xc[:, j] * w_new      # 增量更新残差
+            max_delta = max(max_delta, abs(w_new - w_old))
+        if max_delta &lt; tol:
+            break
+    b = y_mean - np.dot(X_mean, w)
+    return w, b
+
+
+if __name__ == "__main__":
+    rng = np.random.default_rng(42)
+
+    # 1. 特征缩放梯度下降 vs QR 正规方程校验（两特征量纲相差 100 倍）
+    n = 400
+    x1 = rng.uniform(40, 200, size=n)   # 面积
+    x2 = rng.uniform(1, 5, size=n)      # 卧室数
+    X_raw = np.column_stack([x1, x2])
+    y = 3.2 * x1 + 45.0 * x2 + 100.0 + rng.normal(0, 15.0, size=n)
+    X_std, mu, sigma = standardize_fit_transform(X_raw)
+    w_gd, b_gd, hist = linear_regression_gd(X_std, y, lr=0.2, steps=200)
+    w_qr, b_qr = ols_via_qr(X_std, y)
+    print(f"[1] GD vs QR 最大参数差: {np.max(np.abs(w_gd - w_qr)):.2e}, 终末代价: {hist[-1]:.2f}")
+
+    # 2. 学习曲线诊断：真实规律为二次曲线 + 噪声
+    x_all = rng.uniform(-3, 3, size=120)
+    y_all = 0.8 * x_all ** 2 - 1.5 * x_all + 2.0 + rng.normal(0, 1.2, size=120)
+    x_tr, y_tr, x_va, y_va = x_all[:80], y_all[:80], x_all[80:], y_all[80:]
+    for name, deg, l2 in [("高偏差 (deg=1)", 1, 0.0), ("适中 (deg=2)", 2, 0.01), ("高方差 (deg=10, λ=0)", 10, 0.0)]:
+        sizes, tr_e, va_e = learning_curve(x_tr, y_tr, x_va, y_va, degree=deg, l2=l2)
+        print(f"[2] {name:20s} | m={sizes[-1]}: train={tr_e[-1]:.3f}, val={va_e[-1]:.3f}, gap={va_e[-1]-tr_e[-1]:.3f}")
+
+    # 3. 逻辑回归二阶牛顿法
+    X_clf = rng.normal(size=(500, 4))
+    logits_true = 1.6 * X_clf[:, 0] - 1.2 * X_clf[:, 1] + 0.3
+    y_clf = (rng.random(500) &lt; sigmoid(logits_true)).astype(float)
+    w_lr, b_lr = logistic_regression_newton(X_clf, y_clf, l2=0.5)
+    print(f"[3] Logistic Newton w={np.round(w_lr, 3)}, b={b_lr:.3f}")
+
+    # 4. Lasso 坐标下降稀疏特征恢复（仅前 2 个特征有效）
+    X_sp = rng.normal(size=(200, 8))
+    w_true = np.array([3.5, -2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+    y_sp = X_sp @ w_true + 1.0 + rng.normal(0, 0.8, size=200)
+    w_lasso, b_lasso = lasso_coordinate_descent(X_sp, y_sp, lam=35.0)
+    print(f"[4] Lasso 稀疏解 w={np.round(w_lasso, 3)} (非零数={np.sum(w_lasso != 0)})")</code></pre>
+          </div>
+
+          <h3>脚本二：XGBoost 二阶分裂增益、负采样概率校准与向量化 GMM-EM</h3>
+          <div class="code-block">
+            <div class="code-header">
+              <span>ml_xgb_calibration_em.py（纯 NumPy 可直接运行）</span>
+              <button class="copy-btn" type="button">复制代码</button>
+            </div>
+            <pre><code class="language-python">import numpy as np
+
+
+def xgb_best_split_1d(x, g, h, lam=1.0, gamma=0.5, min_child_weight=1.0):
+    """XGBoost 单特征二阶精确分裂查找器（含缺失值默认左右方向搜索）。"""
+    valid = ~np.isnan(x)
+    miss = ~valid
+    G_miss, H_miss = np.sum(g[miss]), np.sum(h[miss])
+    G_tot, H_tot = np.sum(g), np.sum(h)
+    parent_score = (G_tot ** 2) / (H_tot + lam)
+
+    order = np.argsort(x[valid])
+    xv = x[valid][order]
+    gv = g[valid][order]
+    hv = h[valid][order]
+
+    best_gain = 0.0
+    best_thresh = None
+    best_default_left = True
+
+    GL, HL = 0.0, 0.0
+    for i in range(len(xv) - 1):
+        GL += gv[i]
+        HL += hv[i]
+        if xv[i] == xv[i + 1]:
+            continue
+        GR = G_tot - G_miss - GL
+        HR = H_tot - H_miss - HL
+
+        # 分别尝试将缺失值默认归入左子树 / 右子树
+        for default_left in (True, False):
+            gl = GL + (G_miss if default_left else 0.0)
+            hl = HL + (H_miss if default_left else 0.0)
+            gr = GR + (0.0 if default_left else G_miss)
+            hr = HR + (0.0 if default_left else H_miss)
+            if hl &lt; min_child_weight or hr &lt; min_child_weight:
+                continue
+            gain = 0.5 * (
+                (gl ** 2) / (hl + lam) + (gr ** 2) / (hr + lam) - parent_score
+            ) - gamma
+            if gain &gt; best_gain:
+                best_gain = gain
+                best_thresh = 0.5 * (xv[i] + xv[i + 1])
+                best_default_left = default_left
+
+    w_full = -G_tot / (H_tot + lam)
+    return best_gain, best_thresh, best_default_left, w_full
+
+
+def roc_auc_mw(y_true, scores):
+    """基于 Wilcoxon-Mann-Whitney 秩和公式精确计算 ROC-AUC（支持平局均值秩）。"""
+    y = np.asarray(y_true, dtype=int)
+    s = np.asarray(scores, dtype=float)
+    pos = np.sum(y == 1)
+    neg = np.sum(y == 0)
+    order = np.argsort(s)
+    s_sorted = s[order]
+    ranks = np.empty(len(s), dtype=float)
+    i = 0
+    while i &lt; len(s):
+        j = i
+        while j + 1 &lt; len(s) and s_sorted[j + 1] == s_sorted[i]:
+            j += 1
+        avg_rank = 0.5 * (i + j) + 1.0  # 1-indexed 平均秩
+        ranks[order[i:j + 1]] = avg_rank
+        i = j + 1
+    sum_pos_ranks = np.sum(ranks[y == 1])
+    return (sum_pos_ranks - pos * (pos + 1) / 2.0) / (pos * neg)
+
+
+def correct_negative_downsampling(p_sampled, neg_keep_rate):
+    """负例下采样闭式概率修正：logit(p_true) = logit(p_s) + log(r)。"""
+    p = np.clip(p_sampled, 1e-12, 1.0 - 1e-12)
+    return p / (p + (1.0 - p) / neg_keep_rate)
+
+
+def brier_and_ece(y_true, p_pred, n_bins=10):
+    """计算 Brier Score 与等宽分箱期望校准误差 ECE。"""
+    y = np.asarray(y_true, dtype=float)
+    p = np.asarray(p_pred, dtype=float)
+    brier = np.mean((p - y) ** 2)
+    bins = np.linspace(0.0, 1.0, n_bins + 1)
+    ece = 0.0
+    for k in range(n_bins):
+        lo, hi = bins[k], bins[k + 1]
+        mask = (p &gt;= lo) &amp; (p &lt;= hi if k == n_bins - 1 else p &lt; hi)
+        if np.any(mask):
+            ece += (np.sum(mask) / len(y)) * abs(np.mean(y[mask]) - np.mean(p[mask]))
+    return brier, ece
+
+
+def logsumexp(A, axis=1, keepdims=True):
+    """数值稳定 log-sum-exp 实现。"""
+    m = np.max(A, axis=axis, keepdims=True)
+    return m + np.log(np.sum(np.exp(A - m), axis=axis, keepdims=True))
+
+
+def log_gaussian_pdf(X, mu, cov):
+    """计算多元高斯对数密度 log N(x | mu, cov)。"""
+    d = X.shape[1]
+    diff = X - mu
+    L = np.linalg.cholesky(cov)
+    sol = np.linalg.solve(L, diff.T)
+    maha = np.sum(sol ** 2, axis=0)
+    log_det = 2.0 * np.sum(np.log(np.diag(L)))
+    return -0.5 * (d * np.log(2.0 * np.pi) + log_det + maha)
+
+
+def gmm_em(X, K=2, max_iter=60, reg=1e-5, seed=0):
+    """向量化 GMM-EM 算法（返回参数、软责任度矩阵与对数似然轨迹）。"""
+    rng = np.random.default_rng(seed)
+    n, d = X.shape
+    pi = np.full(K, 1.0 / K)
+    mu = X[rng.choice(n, K, replace=False)].copy()
+    covs = np.array([np.cov(X, rowvar=False) + reg * np.eye(d) for _ in range(K)])
+    ll_hist = []
+
+    for _ in range(max_iter):
+        # E 步：对数空间计算责任度避免下溢
+        log_joint = np.column_stack([
+            np.log(pi[k] + 1e-12) + log_gaussian_pdf(X, mu[k], covs[k])
+            for k in range(K)
+        ])
+        lse = logsumexp(log_joint, axis=1, keepdims=True)
+        ll = float(np.sum(lse))
+        ll_hist.append(ll)
+        gamma = np.exp(log_joint - lse)
+
+        # M 步：按责任度加权闭式更新
+        Nk = np.sum(gamma, axis=0) + 1e-12
+        pi = Nk / n
+        mu = (gamma.T @ X) / Nk[:, None]
+        for k in range(K):
+            diff = X - mu[k]
+            covs[k] = (diff.T * gamma[:, k]) @ diff / Nk[k] + reg * np.eye(d)
+
+        if len(ll_hist) &gt; 1 and abs(ll_hist[-1] - ll_hist[-2]) &lt; 1e-6:
+            break
+    return pi, mu, covs, gamma, np.array(ll_hist)
+
+
+if __name__ == "__main__":
+    rng = np.random.default_rng(7)
+
+    # 1. XGBoost 二阶精确分裂（含缺失值）
+    x_feat = np.array([1.0, 2.0, 3.0, np.nan, np.nan, 7.0, 8.0, 9.0])
+    y_bin = np.array([0, 0, 0, 1, 1, 1, 1, 1], dtype=float)
+    p0 = np.full_like(y_bin, 0.5)
+    g0, h0 = p0 - y_bin, p0 * (1.0 - p0)
+    gain, thresh, def_left, w_full = xgb_best_split_1d(x_feat, g0, h0, lam=1.0, gamma=0.1)
+    print(f"[1] XGB 分裂: gain={gain:.4f}, thresh={thresh}, 缺失值默认向左={def_left}")
+
+    # 2. 负例下采样（保留率 r=0.1）后的先验偏移修正验证
+    n_pos, n_neg, r = 500, 9500, 0.1
+    z_pos = rng.normal(1.2, 1.0, size=n_pos)
+    z_neg = rng.normal(-2.5, 1.0, size=n_neg)
+    y_true = np.concatenate([np.ones(n_pos), np.zeros(n_neg)])
+    # 理论最优采样后概率 p_s = sigmoid(logit(p_true) - log(r))
+    p_true_oracle = 1.0 / (1.0 + np.exp(-np.concatenate([z_pos, z_neg])))
+    p_sampled = 1.0 / (1.0 + np.exp(-(np.concatenate([z_pos, z_neg]) - np.log(r))))
+    p_fixed = correct_negative_downsampling(p_sampled, neg_keep_rate=r)
+    print(f"[2] AUC 未修正={roc_auc_mw(y_true, p_sampled):.4f}, 修正后={roc_auc_mw(y_true, p_fixed):.4f}（严格不变）")
+    b_raw, e_raw = brier_and_ece(y_true, p_sampled)
+    b_fix, e_fix = brier_and_ece(y_true, p_fixed)
+    print(f"    未修正 Brier={b_raw:.4f}, ECE={e_raw:.4f} | 修正后 Brier={b_fix:.4f}, ECE={e_fix:.4f}")
+
+    # 3. 向量化 GMM-EM 对数似然单调性检验
+    c1 = rng.multivariate_normal([0.0, 0.0], [[1.5, 0.9], [0.9, 1.0]], size=200)
+    c2 = rng.multivariate_normal([4.0, 3.0], [[1.0, -0.5], [-0.5, 1.8]], size=250)
+    X_gmm = np.vstack([c1, c2])
+    pi, mu, covs, gamma, ll_hist = gmm_em(X_gmm, K=2, seed=42)
+    monotone = np.all(np.diff(ll_hist) &gt;= -1e-9)
+    print(f"[3] GMM-EM 迭代 {len(ll_hist)} 轮, 单调不减={monotone}, 最终似然={ll_hist[-1]:.2f}, 权重={np.round(pi, 3)}")</code></pre>
+          </div>
+
+          <h3>思考题（Q1～Q8）</h3>
+          <p>建议先独立构思答案，再点击卡片展开参考解析核对直觉与推导细节。</p>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q1</span>在批量梯度下降中，为什么特征量纲差异会导致收敛缓慢甚至发散？使用正规方程（QR 分解）是否面临同样问题？</summary>
+            <div class="qa-body">
+              <p>量纲差异巨大的特征会使二次代价函数的 Hessian 矩阵 $H = \frac{1}{n}X^\top X$ 最大与最小特征值之比（条件数 $\kappa(H)$）急剧增大，参数等高线被压成<strong>狭长椭圆峡谷</strong>。负梯度正交于等高线，因此主要指向陡壁而非谷底，迫使学习率 $\alpha \lt 2/\lambda_{\max}$ 设得很小并在峡谷两侧来回之字形振荡。而直接对 $X$ 做 QR/SVD 分解求解正规方程不存在迭代步长，理论上对特征正定缩放具有不变性（数值上适当缩放仍有助于避免极端浮点上溢/下溢）。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q2</span>为什么逻辑回归采用二元交叉熵（Log-Loss）而不是“Sigmoid + 均方误差（MSE）”？从优化景观与梯度两方面解释。</summary>
+            <div class="qa-body">
+              <p><strong>① 优化景观：</strong>Sigmoid 与 MSE 复合后代价函数变为<strong>非凸曲面</strong>，存在大量虚假局部极小值；而由伯努利最大似然导出的二元交叉熵，其 Hessian 矩阵为 $H = \frac{1}{n}X^\top \operatorname{diag}(\hat{p}_i(1-\hat{p}_i))X \succeq 0$，<strong>严格全局凸</strong>。<br />
+              <strong>② 梯度行为：</strong>MSE 对 $z$ 的梯度含有额外因子 $\sigma'(z) = \hat{p}(1-\hat{p})$，当模型严重误判且落在饱和区（$\hat{p}\approx 0$ 或 $1$）时梯度反而接近 $0$、更新停滞；而交叉熵对 $z$ 的求导恰好把分母与 $\sigma'(z)$ 抵消，得到纯净的误差项 $\hat{p} - y$，错判越狠修正越有力。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q3</span>某团队训练的预测模型验证误差很高，老板提议“马上花预算再收集十倍的新训练数据”。你应该先画什么图？在什么情况下增加数据有用，什么情况下几乎没用？</summary>
+            <div class="qa-body">
+              <p>应该立即绘制<strong>学习曲线</strong>（$J_{\text{train}}(m)$ 与 $J_{\text{val}}(m)$ 随训练样本量 $m$ 变化的曲线，并标出期望基准误差线）。若两条曲线早早贴合在明显高于基准线的高误差平台上（间隙很窄），属于<strong>高偏差（欠拟合）</strong>，单独扩充十倍数据几乎毫无帮助，应当构造更强特征、增大模型容量或减小正则化 $\lambda$；若 $J_{\text{train}}$ 很低而 $J_{\text{val}}$ 显著偏高且二者之间存在宽阔间隙，属于<strong>高方差（过拟合）</strong>，此时扩充数据能有效收窄间隙并压低验证误差。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q4</span>从几何约束域、坐标下降法公式和贝叶斯先验三个角度，解释为什么 Lasso（L1）能产出精确为零的稀疏权重而 Ridge（L2）不能。</summary>
+            <div class="qa-body">
+              <p><strong>① 几何角度：</strong>L1 约束域是带尖角的菱形/超多面体，顶点恰好落在坐标轴上，椭圆形损失等高线外扩时大概率率先与顶点相切（对应某些权重严格为 $0$）；L2 约束域是光滑球面，切点几乎不会恰好落在坐标轴上。<br />
+              <strong>② 坐标下降公式：</strong>Lasso 的软阈值算子 $S_\lambda(\rho_j) = \operatorname{sign}(\rho_j)\max(|\rho_j|-\lambda, 0)$ 在 $|\rho_j| \le \lambda$ 时将权重<strong>精确截断为 $0$</strong>；Ridge 则是连续缩放因子 $a_j/(a_j+\lambda)$，只要相关度非零就不会归零。<br />
+              <strong>③ 先验角度：</strong>Lasso 对应零点处尖锐高耸的拉普拉斯先验 $\propto e^{-|w_j|/b}$，把大量概率质量集中于精确零附近；Ridge 对应零点处平缓光滑的高斯先验 $\propto e^{-w_j^2/(2\tau^2)}$。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q5</span>在核 SVM 中，为什么说“删掉所有非支持向量并重新训练，决策超平面完全不变”？核技巧又为何能在不显式升维时利用无穷维 RBF 特征？</summary>
+            <div class="qa-body">
+              <p>由 SVM 对偶问题与 KKT 互补松弛条件可知，所有位于间隔边界外且分类正确的样本（$y^{(i)}f(x^{(i)}) \gt 1$）均满足 $\xi_i = 0$ 且拉格朗日乘子 <strong>$\alpha_i = 0$</strong>。由于最优法向量 $w = \sum_i \alpha_i y^{(i)} x^{(i)}$ 与预测函数 $f(x) = \sum_i \alpha_i y^{(i)} K(x^{(i)}, x) + b$ 中这些样本系数全为 $0$，删除它们不破坏任何剩余约束与最优性条件。而 RBF 核之所以等价于无穷维映射，是因为在对偶形式中样本始终仅以内积出现；将 $e^{-\gamma(x-z)^2}$ 作指数泰勒展开可直接写成无穷级数内积 $\langle \phi(x), \phi(z)\rangle$，从而只需计算一个标量指数即可完成高维内积运算。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q6</span>随机森林和 XGBoost 都由决策树组成，它们降低泛化误差的侧重点有何本质不同？XGBoost 分裂增益中的 $\lambda$ 和 $\gamma$ 分别起到什么作用？</summary>
+            <div class="qa-body">
+              <p>随机森林对<strong>低偏差、高方差的深树</strong>进行并行自助采样与列随机采样，压低树间相关性 $\rho$，利用平均公式 $\rho\sigma^2 + \frac{1-\rho}{B}\sigma^2$ <strong>主要降低方差</strong>；XGBoost 对<strong>高偏差、低方差的浅树</strong>进行串行前向累加，每棵新树沿损失函数的负梯度与二阶曲率修正前序模型的误差，<strong>主要降低偏差</strong>。在 XGBoost 增益公式 $\text{Gain} = \frac{1}{2}\bigl[\frac{G_L^2}{H_L+\lambda}+\frac{G_R^2}{H_R+\lambda}-\frac{(G_L+G_R)^2}{H_L+H_R+\lambda}\bigr]-\gamma$ 中，<strong>$\lambda$</strong> 是叶权重 L2 正则系数（抑制小样本低 $H_j$ 叶子权重剧烈抖动），<strong>$\gamma$</strong> 是每新增一个叶子的结构复杂度阈值（仅当切分收益大于 $\gamma$ 时才允许分裂，相当于自动预剪枝）。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q7</span>某风控/广告模型在负例下采样（保留率 $r=0.1$）后训练完毕，直接把输出概率乘以收益金额得到严重亏损，但评估 ROC-AUC 依然很高。请解释原因并给出精确修正公式。</summary>
+            <div class="qa-body">
+              <p>根据贝叶斯推导，仅依赖标签的负例下采样使采样后分布的对数几率产生全局常数平移：$\operatorname{logit}(p_s(x)) = \operatorname{logit}(p_{\text{true}}(x)) - \ln r$。因为平移常数是<strong>严格单调递增变换</strong>，不改变任意两样本得分的相对排序，所以 <strong>ROC-AUC 完全不变</strong>。然而模型输出 $p_s$ 会大幅高估真实概率 $p_{\text{true}}$，导致期望价值估算虚高、错误定价或超额出价。精确修正公式为 $\hat{p}_{\text{true}} = \frac{p_s}{p_s + (1-p_s)/r}$（等价于 logit 加上 $\ln r$），之后还可在独立校准集上用 Brier Score 和 ECE 检验是否需要补充 Platt Scaling 或保序回归。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q8</span>为什么 GMM 不能直接对边际对数似然求导求解闭式解？EM 算法如何利用 ELBO 严格保证每次迭代似然不降？K-Means 与 GMM 之间存在怎样的退化联系？</summary>
+            <div class="qa-body">
+              <p>GMM 的边际对数似然 $\sum_i \ln \sum_k \pi_k \mathcal{N}(x^{(i)}\mid \mu_k, \Sigma_k)$ 中<strong>对数内部存在求和号</strong>，直接求导会把各分量参数耦合在一起而无闭式解。EM 通过引入分布 $q_i$ 与 Jensen 不等式构造下界 $\operatorname{ELBO}(q, \theta) = \ell(\theta) - \sum_i D_{\mathrm{KL}}(q_i \,\|\, p(\cdot\mid x^{(i)};\theta))$，把 $\ln$ 推入求和号内部。<strong>E 步</strong>令 $q_i^{(t)}$ 等于真实后验使 KL 散度归零、ELBO 紧贴当前 $\ell(\theta^{(t)})$；<strong>M 步</strong>最大化期望完整对数似然得到 $\theta^{(t+1)}$。由 $\ell(\theta^{(t+1)}) \ge \operatorname{ELBO}(q^{(t)}, \theta^{(t+1)}) \ge \operatorname{ELBO}(q^{(t)}, \theta^{(t)}) = \ell(\theta^{(t)})$ 保证对数似然单调不减。当固定 $\pi_k = 1/K$、$\Sigma_k = \sigma^2 I$ 且令 $\sigma^2 \to 0^+$ 时，GMM 的软责任度退化为独热硬分配、M 步退化为算术均值，精确还原为 K-Means。</p>
+            </div>
+          </details>
+        </section>
+
+        <!-- Module Footer Navigation -->
+        <nav class="module-footer" aria-label="模块导航">
+          <a href="05-abtest.html" class="footer-nav-link prev">
+            <span class="footer-nav-label">← 前一模块</span>
+            <span class="footer-nav-title">模块 05：实验设计与因果推断</span>
+          </a>
+          <a href="index.html" class="footer-nav-link home">返回总览</a>
+          <a href="07-deep-learning.html" class="footer-nav-link next">
+            <span class="footer-nav-label">下一模块 →</span>
+            <span class="footer-nav-title">模块 07：表示学习与神经网络</span>
+          </a>
+        </nav>
+
+      </div>
+    </main>
+  </div>
+</body>
+</html>

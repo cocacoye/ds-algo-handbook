@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="./assets/manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <title>第 4 章：指标体系与异动归因 — DS &amp; Algo 教科书讲义</title>
+  <link rel="stylesheet" href="./assets/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="./assets/app.js"></script>
+</head>
+<body>
+  <div class="reading-progress"></div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="sidebar-toggle" class="icon-btn sidebar-toggle" type="button" aria-label="切换目录">☰ 目录</button>
+      <a href="index.html" class="brand-link"><span class="brand-dot"></span>DS &amp; Algo 讲义</a>
+      <nav class="nav-links" aria-label="章节导航">
+        <a href="index.html">总览</a>
+        <a href="00-math-foundations.html">00 数学基础</a>
+        <a href="01-sql.html">01 SQL</a>
+        <a href="02-numpy.html">02 NumPy</a>
+        <a href="03-pandas.html">03 Pandas</a>
+        <a href="04-metrics-anomaly.html" class="active">04 指标与异动</a>
+        <a href="05-abtest.html">05 A/B 测试</a>
+        <a href="06-machine-learning.html">06 机器学习</a>
+        <a href="07-deep-learning.html">07 深度学习</a>
+        <a href="08-llm.html">08 大语言模型</a>
+        <a href="09-ai-work.html">09 AI 工程</a>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <div class="search-wrap">
+        <input id="page-search" type="search" placeholder="筛选本页主题…" aria-label="搜索" />
+      </div>
+      <button id="toggle-qa" class="icon-btn" type="button">展开问答</button>
+      <button id="theme-toggle" class="icon-btn" type="button">🌙 暗色</button>
+    </div>
+  </header>
+
+  <div class="page-layout">
+    <aside class="sidebar" aria-label="本章目录">
+      <p class="toc-title">第 4 章 目录</p>
+      <ul class="toc">
+        <li><a href="#sec-intro">本章导言与演进路线</a></li>
+        <li><a href="#sec-1">4.1 商业目标与分层指标体系</a></li>
+        <li class="toc-sub"><a href="#sec-1-1">OSM 与三大业务拆解模型</a></li>
+        <li class="toc-sub"><a href="#sec-1-2">北极星、三层金字塔与护栏</a></li>
+        <li class="toc-sub"><a href="#sec-1-3">五步设计法与冲突裁决</a></li>
+        <li class="toc-sub"><a href="#sec-1-4">典型业务场景案例对照</a></li>
+        <li><a href="#sec-2">4.2 识别真异动与鲁棒统计边界</a></li>
+        <li class="toc-sub"><a href="#sec-2-1">阶段一：低成本过滤假警报</a></li>
+        <li class="toc-sub"><a href="#sec-2-2">3σ 失灵与 MAD 鲁棒边界</a></li>
+        <li class="toc-sub"><a href="#sec-2-3">STL 剥离与 EWMA 控制图</a></li>
+        <li><a href="#sec-3">4.3 横纵下钻与贡献度分解</a></li>
+        <li class="toc-sub"><a href="#sec-3-1">横纵嵌套下钻与五类结构</a></li>
+        <li class="toc-sub"><a href="#sec-3-2">加法、LMDI/Shapley 与除法</a></li>
+        <li class="toc-sub"><a href="#sec-3-3">Kitagawa 与辛普森悖论</a></li>
+        <li class="toc-sub"><a href="#sec-3-4">去重计数型 DAU 与增长会计</a></li>
+        <li><a href="#sec-4">4.4 证据链、伪相关陷阱与准实验</a></li>
+        <li class="toc-sub"><a href="#sec-4-1">假设-证据矩阵与排他验证</a></li>
+        <li class="toc-sub"><a href="#sec-4-2">SIRS 反例：高拟合不等于因果</a></li>
+        <li class="toc-sub"><a href="#sec-4-3">准实验：PSM、DID 与 PSM-DID</a></li>
+        <li class="toc-sub"><a href="#sec-4-4">观测归因边界与方法选型</a></li>
+        <li><a href="#sec-5">4.5 Python 实验与思考题</a></li>
+        <li class="toc-sub"><a href="#sec-5-1">全结构贡献度与悖论预警</a></li>
+        <li class="toc-sub"><a href="#sec-5-2">3σ / MAD / EWMA 检测对照</a></li>
+        <li class="toc-sub"><a href="#sec-5-3">本章思考题（Q1～Q8）</a></li>
+      </ul>
+      <div class="sidebar-meta">
+        <strong>独立专题模块 · 商业度量与异动归因</strong><br />
+        数学参考：00 数学基础 #sec-1、#sec-5<br />
+        内容包含：指标体系、异常检测、贡献拆解、准实验与个人笔记全量收录
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="content-inner">
+        <header class="module-hero">
+          <span class="module-badge">MODULE 04 · METRICS &amp; ANOMALY ATTRIBUTION</span>
+          <h1>第 4 章：指标体系与异动归因</h1>
+          <p class="module-subtitle">
+            从商业目标出发搭建分层度量体系，在噪声与数据故障中识别真实波动，
+            用无残差数学分解定位结构与组内变化，并借助动力学反例与准实验审视归因边界。
+          </p>
+          <div class="meta-pills">
+            <span class="meta-pill">OSM / 北极星 / 护栏</span>
+            <span class="meta-pill">MAD / STL / EWMA</span>
+            <span class="meta-pill">LMDI / Shapley / Kitagawa</span>
+            <span class="meta-pill">SIRS 伪相关反例</span>
+            <span class="meta-pill">PSM / DID</span>
+          </div>
+          <div class="prerequisites">
+            <strong>阅读前提与数学参考：</strong>本模块可独立阅读，假定读者已熟悉基本的分组统计与业务报表指标概念。用到的局部泰勒近似与正态分位数/全概率公式可按需查阅 <a href="00-math-foundations.html#sec-1">00 数学基础 · 微积分</a> 与 <a href="00-math-foundations.html#sec-5">00 数学基础 · 概率统计</a>，正文集中阐述指标设计、分解恒等式与因果识别的核心逻辑。
+          </div>
+        </header>
+
+        <!-- ==================== 本章导言 ==================== -->
+        <section id="sec-intro">
+          <h2>本章导言：拿到干净数据之后，我们该衡量什么、又该如何追问原因？</h2>
+          <p>
+            面对每天数以亿计的用户行为记录，商业分析面临两道最根本的问题：第一，<strong>究竟该用哪些数字衡量一门生意的健康与成败？</strong>第二，<strong>当核心数字在某个早晨突然跌了 8%，我们该如何查清究竟发生了什么，又该如何判断原因是否可靠？</strong>
+          </p>
+          <p>
+            在真实业务中，这两类问题常常被草率处理：一方面，看板不断叠加指标，却缺乏统领目标，团队各自追逐局部数据甚至被虚荣指标误导；另一方面，每当曲线出现波动，分析者容易跳进回归模型或直接归咎于最近一次上线，忽略了口径变动、数据延迟、人群结构漂移与未观测混杂。本章希望建立一套克制、严密且可复用的度量与归因方法论，它沿着四个逐层递进的环节展开：
+          </p>
+          <ol>
+            <li><strong>定义度量（§4.1）</strong>：将抽象的商业目标转化为分层、可行动、有底线约束的指标体系。</li>
+            <li><strong>识别真异动（§4.2）</strong>：用低成本排查与鲁棒统计边界把“正常起伏”和“数据故障”先筛出去。</li>
+            <li><strong>拆解定位（§4.3）</strong>：通过横纵下钻与无残差贡献度分解，把整体变化公平地分配给各个维度、因子与结构效应。</li>
+            <li><strong>归因验证与边界（§4.4）</strong>：从假设-证据链走向伪相关警示与准实验，并清晰界定观测性归因的能力边界与方法选型。</li>
+          </ol>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 920 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="第 4 章内部逻辑路线图：定义度量、识别真异动、拆解定位、归因验证">
+              <defs>
+                <marker id="ch4ArrMain" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+                </marker>
+              </defs>
+              <rect x="8" y="8" width="904" height="184" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+              <!-- Step 1 -->
+              <rect x="34" y="42" width="194" height="92" rx="9" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+              <text x="131" y="65" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">§4.1 定义度量</text>
+              <text x="131" y="87" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">分层指标体系</text>
+              <text x="131" y="106" text-anchor="middle" font-size="10.2" fill="#334155">OSM · 拆解模型</text>
+              <text x="131" y="121" text-anchor="middle" font-size="10.2" fill="#334155">北极星 · 护栏与维度</text>
+
+              <!-- Step 2 -->
+              <rect x="253" y="42" width="194" height="92" rx="9" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+              <text x="350" y="65" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">§4.2 识别真异动</text>
+              <text x="350" y="87" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">过滤与监控边界</text>
+              <text x="350" y="106" text-anchor="middle" font-size="10.2" fill="#334155">口径 / 数据链路核查</text>
+              <text x="350" y="121" text-anchor="middle" font-size="10.2" fill="#334155">MAD · STL · EWMA</text>
+
+              <!-- Step 3 -->
+              <rect x="472" y="42" width="194" height="92" rx="9" fill="#eef2ff" stroke="#4338ca" stroke-width="1.8"/>
+              <text x="569" y="65" text-anchor="middle" font-size="11" font-weight="700" fill="#4338ca">§4.3 拆解定位</text>
+              <text x="569" y="87" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">贡献度数学分解</text>
+              <text x="569" y="106" text-anchor="middle" font-size="10.2" fill="#334155">横纵下钻 · LMDI/Shapley</text>
+              <text x="569" y="121" text-anchor="middle" font-size="10.2" fill="#334155">Kitagawa · 增长会计</text>
+
+              <!-- Step 4 -->
+              <rect x="691" y="42" width="194" height="92" rx="9" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.8"/>
+              <text x="788" y="65" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">§4.4 归因验证</text>
+              <text x="788" y="87" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">证据链与准实验</text>
+              <text x="788" y="106" text-anchor="middle" font-size="10.2" fill="#334155">假设矩阵 · SIRS 反例</text>
+              <text x="788" y="121" text-anchor="middle" font-size="10.2" fill="#334155">PSM · DID · 边界选型</text>
+
+              <!-- Arrows -->
+              <line x1="228" y1="88" x2="247" y2="88" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ch4ArrMain)"/>
+              <line x1="447" y1="88" x2="466" y2="88" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ch4ArrMain)"/>
+              <line x1="666" y1="88" x2="685" y2="88" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ch4ArrMain)"/>
+
+              <!-- Feedback Arc -->
+              <path d="M 788 134 L 788 166 L 131 166 L 131 140" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#ch4ArrMain)"/>
+              <rect x="305" y="154" width="310" height="22" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+              <text x="460" y="169" text-anchor="middle" font-size="10.5" fill="#475569">闭环复盘：修正策略或回补口径，持续监控指标变化</text>
+            </svg>
+            <figcaption><strong>图 4-0：</strong>本模块演进路线。每一步都回应上一步留下的具体问题：定义清楚指标才能监控异动，确认异动真实才能拆解定位，定位变化来源后仍需检验因果归因并明确观测性方法的边界。</figcaption>
+          </figure>
+        </section>
+
+        <!-- ==================== 4.1 指标体系 ==================== -->
+        <section id="sec-1">
+          <h2>4.1 如何用数字刻画一门生意：从商业目标到分层指标体系</h2>
+
+          <p>
+            <strong>先看一个常见困境：</strong>某电商团队的周报仪表盘上罗列了 60 余个数字——累计注册用户数、总页面浏览量、App 下载量、昨日订单量、客单价、售后工单数、各频道点击率……其中“累计注册用户数”每周都在漂亮地创新高，但业务却感觉增长乏力。与此同时，商品运营部门为了拉升成交额（GMV）加大低价劣质品补贴，短期 GMV 确实上涨了 15%，但两周后退货率与差评率飙升，老客复购率反而下滑。
+          </p>
+          <p>
+            这暴露了最朴素做法——“把能算出来的数字全部堆上看板”——的两大缺陷：第一，<strong>缺少目标锚点与筛选标准</strong>，累计注册用户数这类只增不减的指标被称为<strong>虚荣指标（Vanity Metric）</strong>，它无法区分新增用户是否留存、是否产生真实交易，也无法在下降时提醒我们采取什么动作；第二，<strong>缺少层次与制约</strong>，不同部门各自优化局部数字，却忽略了长期用户价值和业务健康度。因此，指标的本质不是统计罗列，而是<strong>围绕商业目标建立的可执行度量系统</strong>——它既是分析的起点，最终目的是指导决策与行动。
+          </p>
+
+          <h3 id="sec-1-1">OSM 总领框架与三大业务拆解模型</h3>
+          <p>
+            为了避免“拍脑袋选指标”，经典的起点是 <strong>OSM 模型</strong>，它强迫团队按因果顺序回答三个问题：
+          </p>
+          <ul>
+            <li><strong>O（Objective，业务目标）</strong>：产品或业务当前所处阶段（拉新扩张期、留存深耕期、还是商业化变现期）最核心想达成什么结果？</li>
+            <li><strong>S（Strategy，核心策略）</strong>：为了达成这一目标，业务准备采取哪些具体的产品、运营、供应链或渠道<strong>动作</strong>？（例如：发放新人首单补贴、优化搜索推荐排序、扩充高性价比核心品类、缩短履约时长等。）</li>
+            <li><strong>M（Measurement，度量指标）</strong>：用什么数字衡量<strong>目标是否达成（结果指标）</strong>，以及用什么数字衡量<strong>策略是否有效推进（过程指标）</strong>？</li>
+          </ul>
+          <p>
+            这里需要特别厘清一个常见混淆：<strong>UJM、AARRR 与人货场本身并不是“策略（S）”，而是横向铺开业务全链路的“拆解模型”。</strong>OSM 负责纵向的因果对齐（目标 → 具体动作 → 度量），而拆解模型负责横向查漏补缺——把业务拆成清晰的阶段或模块后，我们再逐个环节去盘点“该环节要做的具体动作（S）”与“衡量该环节效率的过程/执行指标（M）”。不同商业模式对应不同的拆解视角：
+          </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th style="width:18%;">拆解模型</th>
+                  <th style="width:28%;">核心环节</th>
+                  <th style="width:24%;">适用业务形态</th>
+                  <th style="width:30%;">建模直觉与关注重点</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>UJM（用户旅程图）</strong></td>
+                  <td>触达 → 注册/登录 → 核心行为 → 转化 → 复访/流失</td>
+                  <td>通用性最强，几乎适用于所有带用户交互的线上线下产品</td>
+                  <td>站在用户第一视角串联关键操作节点，适合发现体验断点与漏斗流失</td>
+                </tr>
+                <tr>
+                  <td><strong>AARRR 海盗模型</strong></td>
+                  <td>获取（Acquisition）、激活（Activation）、留存（Retention）、变现（Revenue）、推荐（Referral）</td>
+                  <td>用户增长、内容社区、短视频、工具类 App、SaaS</td>
+                  <td>刻画用户完整生命周期价值，区分“拉进来”与“留下来产生收益”</td>
+                </tr>
+                <tr>
+                  <td><strong>人货场模型</strong></td>
+                  <td><strong>人</strong>（谁在买？有什么需求？是否愿意持续复购？）<br /><strong>货</strong>（卖什么？供给是否匹配需求？商品是否有竞争力？）<br /><strong>场</strong>（用户在什么渠道、场景和路径中完成购买？转化是否顺畅？）</td>
+                  <td>电商、O2O、外卖、本地生活、双边零售交易平台</td>
+                  <td>同时刻画需求侧、供给侧与撮合效率，防止只看流量而忽视缺货或履约瓶颈</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="sec-1-2">北极星指标、三层金字塔、护栏指标与分析维度</h3>
+          <p>
+            环节铺开后，我们可能一下子得到几十个候选指标。如果每个指标权重相同，团队很快又会回到“各自优化”的老路。解决之道是引入<strong>层级结构与约束机制</strong>：
+          </p>
+          <ul>
+            <li><strong>唯一的北极星指标（一级 / 结果层）</strong>：在特定发展阶段，选出<strong>唯一</strong>最能代表用户长期价值与业务核心目标的指标，用来统一全公司方向。例如，内容社区常以“总有效消费时长”（可拆为 $\text{DAU} \times \text{人均有效消费时长}$）而非单看启动次数作为北极星，因为它兼顾规模与消费深度。</li>
+            <li><strong>二级指标（过程 / 拆解层）</strong>：面向各业务线负责人，承接北极星的数学拆解或业务模型环节（如人货场各侧的核心效率指标、AARRR 各阶段转化率），回答“哪个环节拖慢或拉动了北极星”。</li>
+            <li><strong>三级指标（执行 / 诊断层）</strong>：面向一线产品、运营与工程人员，直接对应具体页面、策略或渠道动作（如首页推荐位曝光点击率、某活动券核销率、支付接口成功率），变化后团队能立刻采取干预动作。</li>
+            <li><strong>护栏指标（Guardrail Metrics / 反向约束指标）</strong>：经济学中的 <em>Goodhart 定律</em>指出：“当一项度量成为考核目标时，它就不再是一个好的度量。”若只考核短期 GMV 或时长，团队可能通过低价劣质供给、标题党推荐或过度弹窗来刷高北极星。护栏指标（如退货率、差评率、负反馈率、毛利率、崩溃率）的作用正是设定底线，防止核心指标的增长以牺牲长期体验和商业健康为代价。</li>
+            <li><strong>分析维度（正交切片）</strong>：指标回答“数值是多少”，维度回答“从哪个角度看”。常用分析维度包括时间（工作日/周末/大促）、空间/地区（城市等级/区域）、用户（新老客、获客渠道、价值分层）、商品或内容（类目、价格带、垂类与作者层级）及设备端（iOS/Android/版本）。维度尽量保持正交且满足 <strong>MECE 原则</strong>（相互独立、完全穷尽），才能在后续异动排查中无遗漏地切片定位。</li>
+          </ul>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 920 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OSM 到北极星指标、三层指标金字塔与护栏维度体系图">
+              <defs>
+                <marker id="fig41Arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4338ca"/>
+                </marker>
+                <marker id="fig41Guard" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+                </marker>
+                <marker id="fig41Dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+                </marker>
+              </defs>
+              <rect x="8" y="8" width="904" height="334" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+              <!-- Left: OSM -->
+              <rect x="24" y="42" width="194" height="252" rx="10" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.6"/>
+              <text x="121" y="67" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">OSM 总领框架</text>
+
+              <rect x="40" y="82" width="162" height="52" rx="7" fill="#ffffff" stroke="#4338ca" stroke-width="1.4"/>
+              <text x="121" y="103" text-anchor="middle" font-size="12" font-weight="700" fill="#4338ca">O · 业务目标</text>
+              <text x="121" y="121" text-anchor="middle" font-size="10.2" fill="#334155">阶段重点：拉新/留存/变现</text>
+
+              <line x1="121" y1="134" x2="121" y2="152" stroke="#4338ca" stroke-width="1.6" marker-end="url(#fig41Arr)"/>
+
+              <rect x="40" y="156" width="162" height="52" rx="7" fill="#ffffff" stroke="#4338ca" stroke-width="1.4"/>
+              <text x="121" y="177" text-anchor="middle" font-size="12" font-weight="700" fill="#4338ca">S · 核心策略</text>
+              <text x="121" y="195" text-anchor="middle" font-size="10.2" fill="#334155">具体动作：补贴/推荐/供给等</text>
+
+              <line x1="121" y1="208" x2="121" y2="226" stroke="#4338ca" stroke-width="1.6" marker-end="url(#fig41Arr)"/>
+
+              <rect x="40" y="230" width="162" height="50" rx="7" fill="#ffffff" stroke="#4338ca" stroke-width="1.4"/>
+              <text x="121" y="251" text-anchor="middle" font-size="12" font-weight="700" fill="#4338ca">M · 度量体系</text>
+              <text x="121" y="268" text-anchor="middle" font-size="10.2" fill="#334155">结果指标 + 过程执行指标</text>
+
+              <!-- Arrow OSM -> Pyramid -->
+              <line x1="218" y1="168" x2="256" y2="168" stroke="#4338ca" stroke-width="2" marker-end="url(#fig41Arr)"/>
+              <!-- Decomposition Models Badge on Bridge to Tier 2/3 -->
+              <rect x="220" y="138" width="128" height="22" rx="11" fill="#eef2ff" stroke="#4338ca" stroke-width="1.1"/>
+              <text x="284" y="153" text-anchor="middle" font-size="9.4" font-weight="600" fill="#312e81">UJM / AARRR / 人货场</text>
+
+              <!-- Center: 3-tier Pyramid -->
+              <text x="466" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">三层指标金字塔（从战略共识到一线执行）</text>
+
+              <!-- Tier 1 -->
+              <polygon points="466,52 380,126 552,126" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+              <text x="466" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">一级 · 北极星</text>
+              <text x="466" y="109" text-anchor="middle" font-size="10" fill="#1e3a8a">唯一核心结果指标</text>
+              <text x="466" y="121" text-anchor="middle" font-size="9.5" fill="#475569">管理层对齐方向</text>
+
+              <!-- Tier 2 -->
+              <polygon points="374,134 558,134 612,208 320,208" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+              <text x="466" y="164" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">二级 · 过程与拆解层</text>
+              <text x="466" y="182" text-anchor="middle" font-size="10.2" fill="#134e4a">业务负责人关注：各链路转化、留存、ARPU、供给与履约效率</text>
+              <text x="466" y="198" text-anchor="middle" font-size="9.6" fill="#475569">衡量“北极星变化由哪一环驱动”</text>
+
+              <!-- Tier 3 -->
+              <polygon points="314,216 618,216 672,294 260,294" fill="#fffbeb" stroke="#b45309" stroke-width="1.8"/>
+              <text x="466" y="246" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">三级 · 执行与诊断层</text>
+              <text x="466" y="265" text-anchor="middle" font-size="10.2" fill="#78350f">一线运营 / 产品 / 工程：CTR、加购率、券核销率、缺货率、接口错误率</text>
+              <text x="466" y="282" text-anchor="middle" font-size="9.6" fill="#475569">直接绑定具体功能、素材与策略动作</text>
+
+              <!-- Right Top: Guardrails -->
+              <rect x="706" y="46" width="190" height="114" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.8"/>
+              <text x="801" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">护栏指标（底线约束）</text>
+              <text x="801" y="90" text-anchor="middle" font-size="10.2" fill="#7f1d1d">防范 Goodhart 效应与短视</text>
+              <text x="801" y="109" text-anchor="middle" font-size="10.2" fill="#334155">· 退货 / 退款率、客诉率</text>
+              <text x="801" y="126" text-anchor="middle" font-size="10.2" fill="#334155">· 负反馈率、低质曝光占比</text>
+              <text x="801" y="143" text-anchor="middle" font-size="10.2" fill="#334155">· 毛利率 / 补贴率、崩溃率</text>
+              <line x1="706" y1="103" x2="562" y2="103" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#fig41Guard)"/>
+
+              <!-- Right Bottom: Dimensions -->
+              <rect x="706" y="180" width="190" height="114" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+              <text x="801" y="204" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">正交分析维度（切片）</text>
+              <text x="801" y="224" text-anchor="middle" font-size="10.2" fill="#134e4a">MECE 互斥穷尽，支撑下钻</text>
+              <text x="801" y="243" text-anchor="middle" font-size="10.2" fill="#334155">· 时间（工作日 / 节假日）</text>
+              <text x="801" y="260" text-anchor="middle" font-size="10.2" fill="#334155">· 用户（新老 / 渠道 / 城市）</text>
+              <text x="801" y="277" text-anchor="middle" font-size="10.2" fill="#334155">· 供给与端（类目 / OS / 版本）</text>
+              <line x1="706" y1="238" x2="646" y2="238" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#fig41Dim)"/>
+
+              <!-- Bottom note -->
+              <rect x="200" y="308" width="520" height="24" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+              <text x="460" y="324" text-anchor="middle" font-size="10.4" fill="#334155">好指标的四条标尺：① 可量化口径明确 · ② 可行动与归因 · ③ 灵敏且稳健 · ④ 对齐长期用户价值</text>
+            </svg>
+            <figcaption><strong>图 4-1：</strong>指标体系全景结构。OSM 确保度量源自目标与具体业务动作；<strong>UJM / AARRR / 人货场</strong>作为横向拆解模型，用于在各业务环节上系统铺开过程与执行指标（二、三级）；护栏指标守住长期体验与利润底线；正交分析维度为后续 §4.3 的横纵拆解提供标准切片。</figcaption>
+          </figure>
+
+          <h3 id="sec-1-3">五步搭建法与指标冲突裁决</h3>
+          <p>
+            面对一个新业务从零搭建指标体系，只需按以下五步依次推进即可形成闭环：
+          </p>
+          <ol>
+            <li><strong>界定阶段、目标（O）与核心策略（S）</strong>：先弄清当前主矛盾是拉新、留存还是商业化，再明确主要抓手。</li>
+            <li><strong>确立唯一北极星指标（一级结果层）</strong>：检验它是否满足“可量化、可行动/可归因、灵敏且稳定、对齐长期价值”四条标尺，坚决剔除虚荣指标。</li>
+            <li><strong>按业务模型拆解二、三级指标</strong>：依据业务特性选用 UJM、AARRR 或人货场，将北极星逐级拆成可监控、可执行的过程与诊断指标，并写明精确计算口径（分子、分母、去重规则、时间窗口）。</li>
+            <li><strong>补充护栏指标与分析维度</strong>：至少配置体验、质量与商业健康三类护栏，同时登记支撑下钻的 MECE 维度字典。</li>
+            <li><strong>接入闭环应用</strong>：明确异动阈值、责任人与复盘节奏——例如订单量下降时，如何经由漏斗与维度切片快速指派到具体团队采取行动。</li>
+          </ol>
+
+          <div class="insight-box">
+            <div class="box-title">⚖️ 两个核心指标发生冲突时，如何裁决？</div>
+            <p>
+              业务中极常见“DAU 涨了但人均时长降了”“广告收入涨了但留存掉了”“短期转化升了但毛利率跌了”。遇到此类冲突，遵循三条递进原则裁决：
+            </p>
+            <ol>
+              <li><strong>合成更高维的唯一指标</strong>：若两指标互为乘积或权衡关系，直接合并为统一标尺。例如将 DAU 与人均时长合成为“总有效消费时长”，将点击率与单价合成为 eCPM。</li>
+              <li><strong>按业务阶段定主次</strong>：若无法自然合成，则在当前阶段指定其中一个为唯一北极星，另一个降级为<strong>护栏指标</strong>设定不可突破的下限（例如“总收入最大化，前提是 7 日留存不低于基线 0.3 个百分点”）。</li>
+              <li><strong>回归长期净收益</strong>：当短期与长期冲突无法靠阶段偏好化解时，统一折算到长期生命周期价值（LTV）与投入产出比（ROI）框架下进行定量比较。</li>
+            </ol>
+          </div>
+
+          <h3 id="sec-1-4">三类典型业务的指标体系落地对照</h3>
+          <p>
+            下面将电商/外卖、内容社区/短视频与 B2B SaaS 三种代表性业务并置对照，展示同一套方法论如何随商业本质自然迁移：
+          </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th style="width:14%;">业务类型与模型</th>
+                  <th style="width:16%;">核心目标 (O) 与北极星</th>
+                  <th style="width:32%;">二 / 三级核心拆解指标</th>
+                  <th style="width:20%;">护栏指标</th>
+                  <th style="width:18%;">常用分析维度</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>电商 / 外卖</strong><br />（人货场模型）</td>
+                  <td>扩大健康交易规模<br />北极星：<strong>GMV</strong>（或有效成交订单量）</td>
+                  <td>
+                    <strong>人</strong>：DAU/MAU、新客占比、下单转化率、复购率、ARPU / 客单价<br />
+                    <strong>货</strong>：动销 SKU 数、爆品占比、价格竞争力、缺货率 / 售罄率<br />
+                    <strong>场</strong>：渠道流量占比、CTR、加购率、支付成功率、履约准时率（外卖）
+                  </td>
+                  <td>退货 / 退款率、差评率、客诉率、毛利率 / 补贴率</td>
+                  <td>渠道来源、城市等级 / 区域、新老用户、类目 / 价格带、时间（工作日 / 大促）</td>
+                </tr>
+                <tr>
+                  <td><strong>内容社区 / 短视频</strong><br />（AARRR + UJM）</td>
+                  <td>提升规模、消费深度与长期留存<br />北极星：<strong>总有效消费时长</strong>（$\text{DAU}\times\text{人均时长}$）</td>
+                  <td>
+                    <strong>A 获取</strong>：新增下载 / 注册、各渠道 CAC<br />
+                    <strong>A 激活</strong>：首日有效播放/阅读率、关注/点赞完成率<br />
+                    <strong>R 留存</strong>：次日 / 7 日 / 30 日留存、启动频次、互动率<br />
+                    <strong>R 变现</strong>：广告曝光量与 eCPM、付费转化率、ARPU<br />
+                    <strong>R 推荐</strong>：分享率、裂变新增占比（K 因子）
+                  </td>
+                  <td>负反馈率（“不感兴趣”/举报）、低质内容曝光占比、崩溃率 / 首帧耗时</td>
+                  <td>新老用户、获客渠道、内容垂类 / 作者层级、设备系统、活跃时段</td>
+                </tr>
+                <tr>
+                  <td><strong>B2B SaaS</strong><br />（AARRR + 收入留存）</td>
+                  <td>提升可持续订阅收入<br />北极星：<strong>净收入留存率（NRR）</strong>或 ARR</td>
+                  <td>
+                    <strong>获客与转化</strong>：MQL → SQL 转化率、试用转付费率、获客回本周期（Payback）<br />
+                    <strong>使用深度</strong>：核心功能周活率、组织内席位渗透率<br />
+                    <strong>扩购与续约</strong>：续费率、增购 / 升级收入（Expansion）、流失率（Churn）
+                  </td>
+                  <td>客户流失率（Logo Churn）、工单平均响应时长、系统 SLA 可用性、获客成本比（LTV/CAC）</td>
+                  <td>客户规模（SMB / 中型 / 大客户）、所属行业、合同周期、销售区域与来源</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <strong>阶段小结与过渡：</strong>至此，我们已经把模糊的商业目标翻译成了一套层次清晰、带护栏与切片的指标体系。然而，体系搭好之后，看板很快就会开始闪烁告警——某个指标突然偏离了日常轨道。我们是否应该立刻召集各团队去猜业务原因？显然不行。在深入拆解之前，我们必须先确认眼前看到的是不是“假警报”。这就是下一节要解决的问题。
+          </p>
+        </section>
+
+        <!-- ==================== 4.2 识别真异动 ==================== -->
+        <section id="sec-2">
+          <h2>4.2 波动发生时：区分正常起伏、数据故障与真异动</h2>
+
+          <p>
+            业务看板某天早晨弹出红警：“昨日订单量环比下降 12%！”经验不足的分析者往往第一反应就开始猜测竞品大促或投放劣化。但一线经验告诉我们，相当比例的早期告警其实并非真实的业务恶化——可能是恰逢周一对比周日，可能是数仓任务延迟了两小时，也可能是某次发版漏传了埋点参数。<strong>面对疑似波动，正确的顺序是按排查成本从低到高先做过滤，确认这是“真异动”且“值得深挖”后，再投入拆解与归因成本。</strong>
+          </p>
+
+          <h3 id="sec-2-1">阶段一：三步低成本过滤假警报</h3>
+
+          <h4>第一步：对齐口径与可比基准，排除“伪异常”</h4>
+          <p>
+            统计意义上的“异常”，针对的是<strong>来自同一分布（或可变换至同一分布）、从而具备可比性的数据</strong>。核心原则只有一句话：<strong>拿“同周期、同场景、同量级”的历史正常数据去计算合理边界，再去衡量当前观测值。</strong>例如，国庆假期旅游 App 登录量陡增，不能简单拿它与普通工作日相比。实务中常用四类比较基准：
+          </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th style="width:24%;">比较基准</th>
+                  <th style="width:28%;">适用场景</th>
+                  <th style="width:48%;">局限与注意事项</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>环比（DoD / WoW）</strong></td>
+                  <td>短期变化、周期性弱的指标</td>
+                  <td>极易受星期效应干扰（如外卖/出行在周末与工作日差异显著）</td>
+                </tr>
+                <tr>
+                  <td><strong>同比（YoY / 同星期）</strong></td>
+                  <td>具有明显周周期或年周期的业务</td>
+                  <td>需对齐农历节日、大促错位与闰年，否则会出现“去年在大促、今年在平日”的假跌</td>
+                </tr>
+                <tr>
+                  <td><strong>近期历史分布</strong><br />（箱线图、$3\sigma$、MAD）</td>
+                  <td>业务体量相对平稳、无剧烈趋势</td>
+                  <td>长期增长趋势与历史突发极值会拉伸边界，需配合鲁棒统计量（见 §4.2.2）</td>
+                </tr>
+                <tr>
+                  <td><strong>趋势与周期预测残差</strong><br />（STL / 时间序列模型）</td>
+                  <td>兼具明显趋势、强季节性的业务</td>
+                  <td>须区分模型本身预测误差与真实业务偏离，避免过度拟合把真异动吸收进预测线</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4>第二步：核查数据链路，排除“数据故障”</h4>
+          <p>
+            在对齐口径与可比基准后若仍存在明显偏离，下一步是怀疑“尺子本身坏了”——即检查数据采集、传输、ETL 加工与统计口径是否有异常：
+          </p>
+          <ul>
+            <li><strong>多源交叉核对</strong>：将前端埋点日志与后端业务库、财务结算或支付网关的独立数据源进行核对。如果埋点显示支付量暴跌 30% 而银行流水完全正常，基本可以锁定是采集或上报故障。</li>
+            <li><strong>排查变更时间点</strong>：检查指标开始偏离的精确时刻，是否与客户端发版、服务端接口变更、数仓调度延迟或口径 SQL 修改重合。</li>
+          </ul>
+
+          <h4>第三步：评估业务价值，确定投入优先级</h4>
+          <p>
+            统计上显著异常，不一定在业务上重要（大样本下 0.05% 的波动也能做到 $p \lt 0.01$）；反之，小样本渠道里影响巨大的故障可能暂时达不到统计显著。因此，在确认数据可信且偏离合理边界后，应综合以下四个维度决定排查优先级：<strong>相对变化幅度</strong>、<strong>绝对影响规模</strong>（涉及多少订单、GMV 或核心用户）、<strong>持续时间</strong>（瞬时毛刺还是持续偏离）、<strong>影响范围</strong>（边缘渠道/旧版本还是全局主链路）。
+          </p>
+
+          <h3 id="sec-2-2">如何自动化界定正常边界？传统 $3\sigma$ 的失灵与鲁棒 MAD 边界</h3>
+          <p>
+            人工盯看板无法扩展到成百上千条指标，于是最朴素的自动化监控基线诞生了：取过去 $n$ 天的历史值 $x_1, \dots, x_n$，计算样本均值 $\bar{x}$ 与样本标准差 $s$，把超出 $[\bar{x} - 3s,\ \bar{x} + 3s]$ 的点标记为异常。依据正态分布性质（参见 <a href="00-math-foundations.html#sec-5">第 0 章 §5</a>），若数据服从正态分布，落在 $[\mu - 3\sigma, \mu + 3\sigma]$ 之外的概率仅约 $0.27\%$，误报率似乎很低。
+          </p>
+
+          <div class="pitfall-box">
+            <div class="box-title">⚠️ 基线的致命失效：历史极值引发的“掩盖效应（Masking Effect）”</div>
+            <p>
+              样本均值 $\bar{x}$ 和样本标准差 $s$ 的<strong>崩坏点（Breakdown Point）为 0%</strong>——哪怕历史窗口中仅仅掺入 <strong>1 个</strong>大促峰值或采集故障尖峰，就能把 $\bar{x}$ 与 $s$ 拉到任意大！例如，近 30 天某日均订单量稳定在 1000（波动约 $\pm 20$），其中仅有一天因“双 11”冲到 3000：
+            </p>
+            <ul>
+              <li>此时样本均值被拉高至 $\bar{x} \approx 1067$，样本标准差从 $20$ 激增至 $s \approx 365$。</li>
+              <li>$3\sigma$ 警戒区间膨胀为 $[1067 - 1095,\ 1067 + 1095] = [-28,\ 2162]$！</li>
+              <li>哪怕第二天业务真实腰斩跌到 500（下跌 50%），监控依然静默——这就是典型的<strong>掩盖效应导致漏报</strong>。</li>
+            </ul>
+          </div>
+
+          <p>
+            为了根除单个极值劫持统计边界的弱点，自然而然的改进是用<strong>崩坏点高达 50% 的中位数（Median）</strong>替代均值，用<strong>中位数绝对偏差（Median Absolute Deviation, MAD）</strong>替代标准差：
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">推导：MAD 鲁棒边界与正态一致性系数 $1.4826$ 的来源</div>
+            <p>给定窗口观测值 $x_1, \dots, x_n$，记样本中位数为 $\tilde{x} = \mathrm{median}(x_i)$，定义：</p>
+            $$
+            \mathrm{MAD} = \mathrm{median}\bigl(|x_i - \tilde{x}|\bigr).
+            $$
+            <p>
+              如果直接用 $\mathrm{MAD}$ 取代标准差 $\sigma$，尺度和正态分布不一致。为了在无异常的正态数据 $X \sim \mathcal{N}(\mu, \sigma^2)$ 下使修正后的尺度估计 $\hat{\sigma}_{\mathrm{MAD}} = k \cdot \mathrm{MAD}$ 保持<strong>一致性</strong>（即期望/极限恰好等于 $\sigma$），我们利用中位数定义求解：
+            </p>
+            $$
+            \Pr\bigl(|X - \mu| \le \mathrm{MAD}\bigr) = \frac{1}{2}
+            \;\Longleftrightarrow\;
+            \Pr\left(\frac{|X - \mu|}{\sigma} \le \frac{\mathrm{MAD}}{\sigma}\right) = \frac{1}{2}.
+            $$
+            <p>
+              设 $Z = (X-\mu)/\sigma \sim \mathcal{N}(0,1)$，由对称性可得 $\Phi(\mathrm{MAD}/\sigma) - \Phi(-\mathrm{MAD}/\sigma) = 2\Phi(\mathrm{MAD}/\sigma) - 1 = 0.5$，故 $\Phi(\mathrm{MAD}/\sigma) = 0.75$（查标准正态分位数，参见 <a href="00-math-foundations.html#sec-5">第 0 章 §5</a>）：
+            </p>
+            $$
+            \frac{\mathrm{MAD}}{\sigma} = \Phi^{-1}(0.75) \approx 0.67449
+            \;\Longrightarrow\;
+            k = \frac{1}{\Phi^{-1}(0.75)} \approx 1.4826.
+            $$
+            <p>据此定义<strong>修正 Z 分数（Modified Z-Score）</strong>与鲁棒警戒边界：</p>
+            $$
+            M_i = \frac{0.6745 \cdot (x_i - \tilde{x})}{\mathrm{MAD}} = \frac{x_i - \tilde{x}}{1.4826 \cdot \mathrm{MAD}},
+            \qquad
+            \text{正常区间} = \bigl[\tilde{x} - c \cdot \hat{\sigma}_{\mathrm{MAD}},\ \tilde{x} + c \cdot \hat{\sigma}_{\mathrm{MAD}}\bigr],
+            $$
+            <p>工程中常取阈值 $c = 3.0$ 或 $3.5$（Iglewicz 与 Hoaglin 建议 $3.5$ 作为稳健离群点阈值）。</p>
+            <div class="derivation-takeaway">
+              <strong>直觉对比：</strong>回到刚才 29 天约 1000、1 天 3000 的例子，中位数仍稳守 $\tilde{x} = 1000$，修正标准差 $\hat{\sigma}_{\mathrm{MAD}}$ 仍保持在约 $20$ 左右；哪怕历史里连续出现 3 天故障极值，正常区间依然紧紧贴合真实业务水位，绝不会被掩盖漏报。唯一需要注意的退化边界是：若超过半数观测值完全相等导致 $\mathrm{MAD} = 0$（常见于低频稀疏指标），需退回均值绝对偏差（MeanAD）或基于泊松/二项分布的精确置信区间。
+            </div>
+          </div>
+
+          <h3 id="sec-2-3">当数据自带趋势与周期：STL 分解与 EWMA 控制图</h3>
+          <p>
+            MAD 解决了“极值污染”问题，但它仍然隐含了一个假设：历史窗口内的观测值围绕同一个平稳水平上下波动。面对真实互联网指标，这一假设往往会在两个方向上被打破：
+          </p>
+          <ol>
+            <li><strong>强季节性与长期趋势</strong>：例如外卖订单每周五至周日固定高于周一，且平台处于稳步增长期。若直接把过去 30 天混在一起算 MAD，正常周末常被误报为飙升，正常周一常被误报为下跌。</li>
+            <li><strong>微小但持续的阶跃漂移</strong>：若支付成功率从 $98.0\%$ 悄悄下滑到 $97.2\%$（幅度不到 $2\sigma$，但每天持续存在），逐日点检测可能连续一周都不触发报警，累积损失却十分惊人。</li>
+          </ol>
+
+          <p>
+            <strong>对策一：STL 周期趋势剥离（Seasonal-Trend Decomposition using Loess）</strong>。先将原序列 $Y_t$ 加法分解为趋势项 $T_t$、周期项 $S_t$ 与残差项 $R_t$：
+          </p>
+          $$
+          Y_t = T_t + S_t + R_t.
+          $$
+          <p>
+            若波动幅度随业务量级成比例放大（例如大促与平时方差不同），则先对原序列取对数 $\ln Y_t$ 转为乘法分解 $Y_t = T_t \cdot S_t \cdot R_t$。STL 底层使用局部加权回归（LOESS）平滑提取 $T_t$ 与 $S_t$，且可启用鲁棒迭代降权防止异常值扭曲趋势线。剥离之后，<strong>真正应当喂给 $3\sigma$ 或 MAD 检测器的对象是残差项 $R_t$</strong>，而非原始序列 $Y_t$。
+          </p>
+
+          <p>
+            <strong>对策二：EWMA 控制图（指数加权移动平均）捕获微小持续漂移</strong>。为了把历史微弱偏离累积放大，引入平滑系数 $\lambda \in (0, 1]$，构造递推统计量：
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">推导：EWMA 控制图的递推形式与稳态方差公式</div>
+            <p>设初值 $Z_0 = \mu_0$（历史基线均值），每来一个新观测值 $X_t$（独立同分布、均值 $\mu_0$、方差 $\sigma^2$），更新：</p>
+            $$
+            Z_t = \lambda X_t + (1 - \lambda) Z_{t-1}, \qquad 0 \lt \lambda \le 1.
+            $$
+            <p>不断展开递推式，可以看到 $Z_t$ 是所有历史观测的几何衰减加权平均：</p>
+            $$
+            Z_t = \lambda \sum_{j=0}^{t-1} (1 - \lambda)^j X_{t-j} + (1 - \lambda)^t Z_0.
+            $$
+            <p>由于各期 $X_{t-j}$ 相互独立且方差均为 $\sigma^2$，求方差并利用等比数列求和公式 $\sum_{j=0}^{t-1} r^j = \frac{1 - r^t}{1 - r}$（其中 $r = (1 - \lambda)^2$）：</p>
+            $$
+            \mathrm{Var}(Z_t)
+            = \sigma^2 \lambda^2 \sum_{j=0}^{t-1} (1 - \lambda)^{2j}
+            = \sigma^2 \lambda^2 \cdot \frac{1 - (1 - \lambda)^{2t}}{1 - (1 - \lambda)^2}
+            = \sigma^2 \frac{\lambda}{2 - \lambda}\bigl[1 - (1 - \lambda)^{2t}\bigr].
+            $$
+            <p>于是，第 $t$ 期的时变控制限与 $t \to \infty$ 时的稳态控制限为：</p>
+            $$
+            \mathrm{UCL}_t / \mathrm{LCL}_t = \mu_0 \pm L \cdot \sigma \sqrt{\frac{\lambda}{2 - \lambda}\bigl[1 - (1 - \lambda)^{2t}\bigr]}
+            \;\xrightarrow{t \to \infty}\;
+            \mu_0 \pm L \cdot \sigma \sqrt{\frac{\lambda}{2 - \lambda}},
+            $$
+            <p>其中 $L$ 通常取 $2.7 \sim 3.0$，$\lambda$ 决定“记忆长度”：$\lambda$ 越小（如 $0.1 \sim 0.2$），对微小持续漂移越敏感；$\lambda = 1$ 时退化为普通逐点控制图（Shewhart 图）。</p>
+            <div class="derivation-takeaway">
+              <strong>实践组合建议：</strong>在生产监控中，往往先用 <strong>STL</strong>（对残差）消除周期趋势，再用 <strong>MAD 点检测</strong>抓突发大幅尖峰，同时并联 <strong>EWMA（$\lambda \approx 0.2$）</strong>抓持续 $0.5\sigma \sim 1.5\sigma$ 的温和滑坡，并将 $\sigma$ 替换为稳健的 $\hat{\sigma}_{\mathrm{MAD}}$，即可兼顾“不漏尖峰、不漏阴跌、不被大促掩盖”。
+            </div>
+          </div>
+
+          <p>
+            <strong>阶段小结与过渡：</strong>通过阶段一的口径/数据核查以及 STL + MAD + EWMA 的鲁棒统计边界，我们终于确认眼前的报警是一次货真价实的业务异动，且业务影响足以投入深挖。接下来面临的紧迫问题是：整体指标跌了这么多，究竟是哪一部分人群、哪一个渠道、还是哪一个转化环节造成的？下一节进入拆解与贡献度量化。
+          </p>
+        </section>
+
+        <!-- ==================== 4.3 横纵下钻与贡献度分解 ==================== -->
+        <section id="sec-3">
+          <h2>4.3 抽丝剥茧定位变化：横纵下钻与无残差贡献度分解</h2>
+
+          <p>
+            确认真异动之后，若只向团队报告“昨日整体支付转化率下降了 2.70 个百分点”，无人知道该修哪里。我们需要把一个宏观的整体变化量 $\Delta Y$，按业务路径切分并按数学结构<strong>不重不漏、无残差地</strong>分配到各个因子或群体身上，从而锁定真正的主要矛盾。
+          </p>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 920 326" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="异动分析四阶段排查与横纵嵌套下钻流程图">
+              <defs>
+                <marker id="fig42Arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+                </marker>
+                <marker id="fig42Teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+                </marker>
+                <marker id="fig42Ind" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4338ca"/>
+                </marker>
+              </defs>
+              <rect x="8" y="8" width="904" height="310" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+              <!-- Top Row: 4 Stages -->
+              <text x="460" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">异动分析四阶段标准排查主线</text>
+
+              <rect x="26" y="48" width="194" height="72" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+              <text x="123" y="70" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">阶段一 · 确认真实性与价值</text>
+              <text x="123" y="89" text-anchor="middle" font-size="10.2" fill="#334155">口径对齐 → 可比基准(STL/MAD)</text>
+              <text x="123" y="106" text-anchor="middle" font-size="10.2" fill="#334155">多源核验链路 → 四维价值评估</text>
+
+              <rect x="250" y="48" width="194" height="72" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.8"/>
+              <text x="347" y="70" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4338ca">阶段二 · 拆解定位范围</text>
+              <text x="347" y="89" text-anchor="middle" font-size="10.2" fill="#334155">横向切群体维度 × 纵向拆链路公式</text>
+              <text x="347" y="106" text-anchor="middle" font-size="10.2" fill="#334155">贡献度量化与结构效应识别</text>
+
+              <rect x="474" y="48" width="194" height="72" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.8"/>
+              <text x="571" y="70" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">阶段三 · 假设与归因验证</text>
+              <text x="571" y="89" text-anchor="middle" font-size="10.2" fill="#334155">内外因假设-证据矩阵排他验证</text>
+              <text x="571" y="106" text-anchor="middle" font-size="10.2" fill="#334155">警惕伪相关 · 准实验(PSM/DID)</text>
+
+              <rect x="698" y="48" width="196" height="72" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+              <text x="796" y="70" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">阶段四 · 行动与效果复盘</text>
+              <text x="796" y="89" text-anchor="middle" font-size="10.2" fill="#334155">回补/修复/调优策略落地</text>
+              <text x="796" y="106" text-anchor="middle" font-size="10.2" fill="#334155">检查目标与护栏是否同步恢复</text>
+
+              <line x1="220" y1="84" x2="244" y2="84" stroke="#1d4ed8" stroke-width="2" marker-end="url(#fig42Arr)"/>
+              <line x1="444" y1="84" x2="468" y2="84" stroke="#1d4ed8" stroke-width="2" marker-end="url(#fig42Arr)"/>
+              <line x1="668" y1="84" x2="692" y2="84" stroke="#1d4ed8" stroke-width="2" marker-end="url(#fig42Arr)"/>
+
+              <!-- Dashed zoom box from Stage 2 -->
+              <rect x="34" y="148" width="852" height="152" rx="10" fill="#ffffff" stroke="#4338ca" stroke-width="1.6" stroke-dasharray="5,3"/>
+              <line x1="347" y1="120" x2="347" y2="148" stroke="#4338ca" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#fig42Ind)"/>
+              <text x="460" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#312e81">阶段二放大：横纵嵌套下钻示例（分析方向 ≠ 底层数学结构）</text>
+
+              <!-- Drill chain nodes -->
+              <rect x="58" y="190" width="166" height="62" rx="7" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+              <text x="141" y="213" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">整体支付转化率下降</text>
+              <text x="141" y="232" text-anchor="middle" font-size="10" fill="#475569">宏观异常现象</text>
+              <text x="141" y="245" text-anchor="middle" font-size="9.5" fill="#64748b">（加权平均 / 比率型）</text>
+
+              <rect x="272" y="190" width="166" height="62" rx="7" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+              <text x="355" y="213" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">推荐渠道异动集中</text>
+              <text x="355" y="232" text-anchor="middle" font-size="10" fill="#334155">按渠道切片（MECE）</text>
+              <text x="355" y="245" text-anchor="middle" font-size="9.5" fill="#475569">Kitagawa 区分结构与组内</text>
+
+              <rect x="486" y="190" width="166" height="62" rx="7" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+              <text x="569" y="213" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">支付环节转化骤降</text>
+              <text x="569" y="232" text-anchor="middle" font-size="10" fill="#334155">按漏斗环节连乘拆解</text>
+              <text x="569" y="245" text-anchor="middle" font-size="9.5" fill="#475569">浏览→加购→下单→支付</text>
+
+              <rect x="700" y="190" width="166" height="62" rx="7" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.5"/>
+              <text x="783" y="213" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">特定 Android 版本报错</text>
+              <text x="783" y="232" text-anchor="middle" font-size="10" fill="#334155">再按端与版本切片</text>
+              <text x="783" y="245" text-anchor="middle" font-size="9.5" fill="#475569">直连错误日志与发版时间</text>
+
+              <!-- Labeled arrows between drill steps -->
+              <line x1="224" y1="221" x2="266" y2="221" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#fig42Arr)"/>
+              <text x="245" y="211" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d4ed8">横向</text>
+
+              <line x1="438" y1="221" x2="480" y2="221" stroke="#b45309" stroke-width="1.8" marker-end="url(#fig42Arr)"/>
+              <text x="459" y="211" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">纵向</text>
+
+              <line x1="652" y1="221" x2="694" y2="221" stroke="#b91c1c" stroke-width="1.8" marker-end="url(#fig42Arr)"/>
+              <text x="673" y="211" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b91c1c">再横向</text>
+
+              <text x="460" y="282" text-anchor="middle" font-size="10.4" fill="#475569">提示：横向（切群体）与纵向（拆公式/漏斗）是交替使用的业务排查方向；选择哪种贡献度算法，完全取决于当前节点的底层数学结构。</text>
+            </svg>
+            <figcaption><strong>图 4-2：</strong>异动分析四阶段排查主线及阶段二“横纵嵌套下钻”示意图。通过横向维度与纵向链路的交替收窄，可以将宏观异常迅速定位到可验证的具体人群与故障节点。</figcaption>
+          </figure>
+
+          <h3 id="sec-3-1">横纵下钻与五类指标的数学结构</h3>
+          <p>
+            在业务分析中，<strong>横向拆解</strong>回答“变化集中在哪些群体”（如渠道、地区、新老客、设备版本），<strong>纵向拆解</strong>回答“哪个构成因子或业务环节发生了变化”（如 $\text{GMV} = \text{订单数} \times \text{客单价}$，或转化漏斗各步转换率）。实际排查中往往多层嵌套交替使用。但要定量算出“每个部分对总变化贡献了多少”，必须先识别该指标在当前拆解下的<strong>底层数学结构</strong>。常见指标可归纳为五类：
+          </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th style="width:18%;">数学结构类型</th>
+                  <th style="width:22%;">代数形式</th>
+                  <th style="width:24%;">典型业务指标</th>
+                  <th style="width:36%;">推荐分解方法与核心注意点</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. 可加总量型</strong></td>
+                  <td>$Y = \sum_i X_i$</td>
+                  <td>总 GMV = 各渠道 GMV 之和；总订单量 = 各城市之和</td>
+                  <td>直接增量差 $\Delta X_i$；要求分组满足 MECE（互斥且完备）</td>
+                </tr>
+                <tr>
+                  <td><strong>2. 乘法型</strong></td>
+                  <td>$Y = A \cdot B$（或 $A \cdot B \cdot C$）</td>
+                  <td>$\text{GMV} = \text{UV} \times \text{转化率} \times \text{客单价}$</td>
+                  <td>LMDI 对数平均指数法 或 Shapley 对称分解法（处理交互项 $\Delta A\Delta B$）</td>
+                </tr>
+                <tr>
+                  <td><strong>3. 比率型</strong></td>
+                  <td>$Y = A / B$</td>
+                  <td>转化率 = 支付人数 / 访问人数；ROI = 收入 / 成本</td>
+                  <td>精确增速恒等式 + Log 贡献率分解（分母带负号）</td>
+                </tr>
+                <tr>
+                  <td><strong>4. 加权平均型</strong><br />（均值/比率按组拆）</td>
+                  <td>$R = \sum_i w_i r_i$<br />($\sum_i w_i = 1$)</td>
+                  <td>整体转化率、整体客单价、整体留存率按渠道/新老拆</td>
+                  <td><strong>Kitagawa 对称分解</strong>：拆为“结构效应 + 组内效应”；权重必须取<strong>分母占比</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>5. 去重计数型</strong></td>
+                  <td>$Y = |\bigcup_i U_i|$</td>
+                  <td>DAU、MAU、全局去重 UV</td>
+                  <td>跨组用户重叠无法直接相加；改用<strong>增长会计恒等式</strong>与 Quick Ratio</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="sec-3-2">加法、乘法（LMDI 与 Shapley）与除法型贡献度分解</h3>
+          <p>
+            以下统一用下标 $0$ 表示基期、$1$ 表示本期，记增量 $\Delta X = X_1 - X_0$，假设整体指标确实发生变化（$\Delta Y \ne 0$）。
+          </p>
+
+          <h4>① 可加总量型：直接差分</h4>
+          <p>对于 $Y = \sum_i X_i$，线性加总不存在交互项，每一组的绝对贡献量与相对贡献率为：</p>
+          $$
+          C_i = \Delta X_i = X_{i1} - X_{i0}, \qquad \text{贡献率}_i = \frac{\Delta X_i}{\Delta Y}.
+          $$
+          <p>例如总 GMV 增长 100 万元，华东大区增长 60 万元，华东的贡献率就是 $60\%$。若某组逆势下跌 20 万元，其贡献率为 $-20\%$，所有组贡献率之和严格等于 $100\%$。</p>
+
+          <h4>② 乘法型：交互项 $\Delta A \Delta B$ 难题与两种无残差解法</h4>
+          <p>
+            考虑最简单的两因子乘积 $Y = A \cdot B$（如 $\text{GMV} = \text{订单数} \times \text{客单价}$）。如果沿用最朴素的“连环替代法”（固定 $B_0$ 先改 $A$，再固定 $A_1$ 改 $B$），展开恒等式可见：
+          </p>
+          $$
+          \Delta Y = A_1 B_1 - A_0 B_0 = \underbrace{(A_1 - A_0) B_0}_{\text{纯 } A \text{ 项}} + \underbrace{(B_1 - B_0) A_0}_{\text{纯 } B \text{ 项}} + \underbrace{\Delta A \cdot \Delta B}_{\text{联合交互项}}.
+          $$
+          <p>
+            朴素连环替代的问题在于<strong>依赖替换顺序</strong>：若先改 $A$ 再改 $B$，交互项 $\Delta A \Delta B$ 被全部划给 $B$；若先改 $B$ 再改 $A$，它又被全部划给 $A$。当两个因子同时大幅波动时，顺序不同会得出截然不同的归因报告。为此，统计学与指数理论给出了两种满足<strong>顺序无关（对称性）且零残差</strong>的标准解法：
+          </p>
+
+          <div class="derivation-box">
+            <div class="box-title">推导：乘法型的 LMDI 对数平均指数法与 Shapley 对称分解法</div>
+            <p><strong>方法 A：LMDI（Logarithmic Mean Divisia Index，对数平均指数法）</strong></p>
+            <p>要求所有因子在基期与本期均严格为正（$A_0, A_1, B_0, B_1 \gt 0$）。引入<strong>对数平均函数</strong> $L(a, b) = \frac{b - a}{\ln b - \ln a}$（当 $a = b$ 时连续延拓为 $L(a, a) = a$）。注意到 $\Delta Y = Y_1 - Y_0 = L(Y_0, Y_1)\ln(Y_1/Y_0)$，而对数能把乘法精确转化为加法：</p>
+            $$
+            \ln\left(\frac{Y_1}{Y_0}\right) = \ln\left(\frac{A_1}{A_0}\right) + \ln\left(\frac{B_1}{B_0}\right).
+            $$
+            <p>两侧同乘 $L(Y_0, Y_1)$，便得到严格无残差、且天然推广到任意 $K$ 个因子的绝对贡献量与贡献率：</p>
+            $$
+            C_A^{\mathrm{LMDI}} = L(Y_0, Y_1)\ln\!\left(\frac{A_1}{A_0}\right) = \Delta Y \cdot \frac{\ln(A_1/A_0)}{\ln(Y_1/Y_0)},
+            \qquad
+            \text{贡献率}_A = \frac{\ln(A_1/A_0)}{\ln(Y_1/Y_0)}.
+            $$
+            <p>对于 $Y = \prod_{k=1}^K X_k$，通式完全相同：$C_k^{\mathrm{LMDI}} = L(Y_0, Y_1)\ln(X_{k1}/X_{k0})$，且 $\sum_{k=1}^K C_k^{\mathrm{LMDI}} = \Delta Y$ 恒成立。</p>
+
+            <hr style="margin:1.1em 0;border-top:1px dashed var(--border);" />
+
+            <p><strong>方法 B：Shapley 对称分解法（对所有替换排列取平均）</strong></p>
+            <p>来源于合作博弈论。把每个因子的“从 $0$ 变到 $1$”看作玩家加入联盟，计算其在全部 $K!$ 种替换顺序中的边际增量平均值。该方法<strong>允许因子取零或负值</strong>（如利润率、净增项）。</p>
+            <ul>
+              <li><strong>二因子封闭形式（$Y = A \cdot B$，$2! = 2$ 种顺序，恰好将交互项 $\Delta A\Delta B$ 平分）</strong>：</li>
+            </ul>
+            $$
+            C_A^{\mathrm{Shap}} = \Delta A \cdot \frac{B_0 + B_1}{2},
+            \qquad
+            C_B^{\mathrm{Shap}} = \Delta B \cdot \frac{A_0 + A_1}{2}.
+            $$
+            <ul>
+              <li><strong>三因子封闭形式（$Y = A \cdot B \cdot C$，$3! = 6$ 种顺序）</strong>：以 $A$ 为例，它在 6 种排列中有 2 次排第一（乘 $B_0 C_0$）、2 次排最后（乘 $B_1 C_1$）、1 次位于 $B$ 后 $C$ 前（乘 $B_1 C_0$）、1 次位于 $C$ 后 $B$ 前（乘 $B_0 C_1$），平均后得到：</li>
+            </ul>
+            $$
+            C_A^{\mathrm{Shap}} = \Delta A \left[\frac{1}{3}\bigl(B_0 C_0 + B_1 C_1\bigr) + \frac{1}{6}\bigl(B_0 C_1 + B_1 C_0\bigr)\right],
+            $$
+            <p>$C_B^{\mathrm{Shap}}$ 与 $C_C^{\mathrm{Shap}}$ 按字母轮换对称写出，三者之和严格等于 $A_1 B_1 C_1 - A_0 B_0 C_0$。</p>
+            <div class="derivation-takeaway">
+              <strong>如何选用？</strong>两种方法均为无残差、顺序无关的合理分配，但数值上存在微小差异，输出报告时应明确注明所用方法。一般规则：若所有因子恒为正且因子数较多（如多级转化漏斗 $K \ge 4$），<strong>LMDI</strong> 计算仅需 $O(K)$ 且具有乘积一致性（拆得越细结果越自洽）；若涉及零值或负值因子（如净利润、补贴率），选用 <strong>Shapley 对称分解</strong>。
+            </div>
+          </div>
+
+          <h4>③ 比率型（除法型）：精确增速恒等式与分母负号</h4>
+          <p>对于 $Y = A / B$（如转化率 = 支付人数 / 访问人数），记分子与分母各自的增速为 $g_A = A_1/A_0 - 1$ 与 $g_B = B_1/B_0 - 1$，则整体增速满足精确恒等式：</p>
+          $$
+          g_Y = \frac{Y_1}{Y_0} - 1 = \frac{1 + g_A}{1 + g_B} - 1 = \frac{g_A - g_B}{1 + g_B}.
+          $$
+          <p>
+            利用 <a href="00-math-foundations.html#sec-1">第 0 章 §1</a> 的一阶泰勒展开，当分母波动较小（$|g_B| \ll 1$）时，上式近似退化为直观的 $g_Y \approx g_A - g_B$。若要精确量化分子与分母各自的贡献率（零残差），则将除法视作 $Y = A \cdot B^{-1}$ 直接套用 LMDI：
+          </p>
+          $$
+          \text{贡献率}_A = \frac{\ln(A_1 / A_0)}{\ln(Y_1 / Y_0)},
+          \qquad
+          \text{贡献率}_B = \frac{-\ln(B_1 / B_0)}{\ln(Y_1 / Y_0)}.
+          $$
+          <p>
+            注意<strong>分母贡献项自带负号</strong>：在其他条件不变时，分母（如访问人数）扩大反而会稀释拉低整体比率；若整体转化率下降，且分子保持不变、分母翻倍，则分母项贡献率为 $+100\%$，说明“下降完全源于分母膨胀”。
+          </p>
+
+          <h3 id="sec-3-3">加权平均型：Kitagawa“结构效应 + 组内效应”与辛普森悖论</h3>
+          <p>
+            在业务复盘中，最具迷惑性的陷阱出现在把比率或均值指标按渠道、地区或新老客拆分时。此时整体指标 $R$ 并非各组指标的简单平均，而是按<strong>分母占比</strong>加权的平均数：
+          </p>
+          $$
+          R = \sum_i w_i r_i, \qquad \text{其中 } w_i = \frac{B_i}{\sum_j B_j},\quad \sum_i w_i = 1.
+          $$
+          <p>
+            例如，整体转化率按各组<strong>访问人数占比</strong>加权，整体客单价按各组<strong>订单数占比</strong>加权。拆解时可分为两步视角：<strong>① 若仅看各组整体贡献多少</strong>，直接把每个乘积项 $w_i r_i$ 视为一个加法项，计算第 $i$ 组总贡献量 $w_{i1} r_{i1} - w_{i0} r_{i0}$；<strong>② 若要进一步区分“流量结构变了”还是“该组本身转化变了”</strong>，则采用 <strong>Kitagawa 对称分解</strong>（对每组乘积 $w_i r_i$ 执行二因子 Shapley 对称分解）：
+          </p>
+          $$
+          \Delta R = \sum_i \bigl(w_{i1} r_{i1} - w_{i0} r_{i0}\bigr)
+          = \underbrace{\sum_i \Delta w_i \cdot \frac{r_{i0} + r_{i1}}{2}}_{\text{结构效应（Mix Effect）}}
+          + \underbrace{\sum_i \Delta r_i \cdot \frac{w_{i0} + w_{i1}}{2}}_{\text{组内效应（Within / Rate Effect）}}.
+          $$
+          <p>
+            每一组都能清楚读出两个数：<strong>结构效应</strong>回答“如果该组转化率维持平均水平，仅因流量占比变化带来了多少拉动”；<strong>组内效应</strong>回答“如果流量占比不变，仅因该组自身转化水平提升或恶化带来了多少拉动”。两类效应加总严格等于整体变化 $\Delta R$，毫无残差。
+          </p>
+
+          <p><strong>经典数值算例：当每个渠道都在进步，整体转化率却从 8.40% 跌到 5.70%</strong></p>
+          <p>
+            假设某电商平台只有两个流量渠道：<strong>渠道 A（搜索/老渠道）</strong>与<strong>渠道 B（信息流/新投放）</strong>。本期两个渠道的页面体验同时优化，转化率各提升了 <strong>+0.9 个百分点</strong>；但同期品牌加大了低意向信息流的拉新预算，使渠道 B 的流量占比从 $40\%$ 升至 $80\%$。数据如下：
+          </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>渠道分组</th>
+                  <th>基期权重 $w_{i0}$</th>
+                  <th>本期权重 $w_{i1}$</th>
+                  <th>基期转化 $r_{i0}$</th>
+                  <th>本期转化 $r_{i1}$</th>
+                  <th>结构效应 $\Delta w_i \bar{r}_i$</th>
+                  <th>组内效应 $\Delta r_i \bar{w}_i$</th>
+                  <th>合计贡献</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>渠道 A（搜索）</strong></td>
+                  <td>$60\%$</td>
+                  <td>$20\%$</td>
+                  <td>$12.0\%$</td>
+                  <td>$12.9\%$</td>
+                  <td>$-0.40 \times 12.45\% = \mathbf{-4.98\text{ pp}}$</td>
+                  <td>$+0.90\% \times 0.40 = \mathbf{+0.36\text{ pp}}$</td>
+                  <td>$-4.62\text{ pp}$</td>
+                </tr>
+                <tr>
+                  <td><strong>渠道 B（信息流）</strong></td>
+                  <td>$40\%$</td>
+                  <td>$80\%$</td>
+                  <td>$3.0\%$</td>
+                  <td>$3.9\%$</td>
+                  <td>$+0.40 \times 3.45\% = \mathbf{+1.38\text{ pp}}$</td>
+                  <td>$+0.90\% \times 0.60 = \mathbf{+0.54\text{ pp}}$</td>
+                  <td>$+1.92\text{ pp}$</td>
+                </tr>
+                <tr>
+                  <td><strong>整体汇总</strong></td>
+                  <td>$100\%$</td>
+                  <td>$100\%$</td>
+                  <td><strong>$8.40\%$</strong></td>
+                  <td><strong>$5.70\%$</strong></td>
+                  <td><strong>$-3.60\text{ pp}$</strong><br />（贡献率 $+133.3\%$）</td>
+                  <td><strong>$+0.90\text{ pp}$</strong><br />（贡献率 $-33.3\%$）</td>
+                  <td><strong>$-2.70\text{ pp}$</strong><br />（$=100\%$）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 920 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="加权平均结构效应与组内效应拆解及辛普森悖论反转示意图">
+              <defs>
+                <marker id="fig43Arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+                </marker>
+              </defs>
+              <rect x="8" y="8" width="904" height="314" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+              <text x="236" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">① 瀑布分解：整体 8.40% → 5.70%（-2.70 pp）</text>
+              <text x="684" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">② 流量占比切换引发的辛普森悖论几何直觉</text>
+
+              <!-- Divider -->
+              <line x1="464" y1="26" x2="464" y2="300" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4,3"/>
+
+              <!-- Left: Waterfall chart (y scale: 0% -> y=268, 10% -> y=68, 20px per 1%) -->
+              <line x1="56" y1="268" x2="442" y2="268" stroke="#64748b" stroke-width="1.5"/>
+              <line x1="56" y1="68" x2="56" y2="268" stroke="#64748b" stroke-width="1.2"/>
+              <text x="48" y="272" text-anchor="end" font-size="10" fill="#64748b">0%</text>
+              <line x1="56" y1="168" x2="442" y2="168" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+              <text x="48" y="172" text-anchor="end" font-size="10" fill="#64748b">5%</text>
+              <line x1="56" y1="68" x2="442" y2="68" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+              <text x="48" y="72" text-anchor="end" font-size="10" fill="#64748b">10%</text>
+
+              <!-- Bar 1: Baseline 8.40% -> height 168, y=100 -->
+              <rect x="82" y="100" width="66" height="168" rx="4" fill="#1d4ed8"/>
+              <text x="115" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">8.40%</text>
+              <text x="115" y="286" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">基期整体</text>
+
+              <!-- Connector 1-2 -->
+              <line x1="148" y1="100" x2="178" y2="100" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,2"/>
+
+              <!-- Bar 2: Within effect +0.90 pp (8.40 -> 9.30, y=82 to 100, h=18) -->
+              <rect x="178" y="82" width="66" height="18" rx="3" fill="#0f766e"/>
+              <text x="211" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">+0.90 pp</text>
+              <text x="211" y="286" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">组内效应</text>
+              <text x="211" y="300" text-anchor="middle" font-size="9.5" fill="#475569">A、B 均涨 0.9pp</text>
+
+              <!-- Connector 2-3 -->
+              <line x1="244" y1="82" x2="274" y2="82" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,2"/>
+
+              <!-- Bar 3: Mix effect -3.60 pp (9.30 -> 5.70, y=82 to 154, h=72) -->
+              <rect x="274" y="82" width="66" height="72" rx="3" fill="#b91c1c"/>
+              <text x="307" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">-3.60 pp</text>
+              <text x="307" y="286" text-anchor="middle" font-size="10.5" font-weight="600" fill="#b91c1c">结构效应</text>
+              <text x="307" y="300" text-anchor="middle" font-size="9.5" fill="#475569">低转化 B 占比翻倍</text>
+
+              <!-- Connector 3-4 -->
+              <line x1="340" y1="154" x2="364" y2="154" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,2"/>
+
+              <!-- Bar 4: Current 5.70% -> y=154, h=114 -->
+              <rect x="364" y="154" width="66" height="114" rx="4" fill="#4338ca"/>
+              <text x="397" y="146" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4338ca">5.70%</text>
+              <text x="397" y="286" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">本期整体</text>
+
+              <!-- Right: Lever / Line diagram showing weight shift -->
+              <!-- x axis: weight of Channel B from 0% (x=510) to 100% (x=860); width=350 -->
+              <!-- y axis: rate from 0% (y=268) to 14% (y=72), 14px per 1% -->
+              <line x1="510" y1="268" x2="866" y2="268" stroke="#64748b" stroke-width="1.5"/>
+              <line x1="510" y1="68" x2="510" y2="268" stroke="#64748b" stroke-width="1.2"/>
+              <text x="504" y="272" text-anchor="end" font-size="10" fill="#64748b">0%</text>
+              <text x="504" y="198" text-anchor="end" font-size="10" fill="#64748b">5%</text>
+              <text x="504" y="128" text-anchor="end" font-size="10" fill="#64748b">10%</text>
+              <text x="504" y="80" text-anchor="end" font-size="10" fill="#64748b">13%</text>
+
+              <text x="510" y="286" text-anchor="middle" font-size="10" fill="#334155">w_B = 0%</text>
+              <text x="650" y="286" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">40%</text>
+              <text x="790" y="286" text-anchor="middle" font-size="10" font-weight="700" fill="#4338ca">80%</text>
+              <text x="860" y="286" text-anchor="middle" font-size="10" fill="#334155">100%</text>
+              <text x="685" y="304" text-anchor="middle" font-size="10.2" fill="#475569">低转化渠道 B 的流量占比（权重 w_B）</text>
+
+              <!-- Baseline line: (0%, 12.0%) -> (510, 100) to (100%, 3.0%) -> (860, 226) -->
+              <line x1="510" y1="100" x2="860" y2="226" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5,3"/>
+              <!-- Current line (shifted UP by +0.9pp = -12.6px): (0%, 12.9%) -> (510, 87.4) to (100%, 3.9%) -> (860, 213.4) -->
+              <line x1="510" y1="87" x2="860" y2="213" stroke="#0f766e" stroke-width="2.4"/>
+
+              <!-- Labels for the two lines -->
+              <text x="520" y="79" font-size="9.8" font-weight="700" fill="#0f766e">本期线（整体上移 +0.9 pp）</text>
+              <text x="518" y="117" font-size="9.6" fill="#1d4ed8">基期线</text>
+
+              <!-- Point 0: w_B=40% (x=650), rate=8.40% (y=150.4) -->
+              <circle cx="650" cy="150" r="6" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+              <text x="650" y="136" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">基期 8.40%</text>
+
+              <!-- Vertical guide for w_B=40% and 80% -->
+              <line x1="650" y1="150" x2="650" y2="268" stroke="#bfdbfe" stroke-width="1.2" stroke-dasharray="3,2"/>
+              <line x1="790" y1="188" x2="790" y2="268" stroke="#c7d2fe" stroke-width="1.2" stroke-dasharray="3,2"/>
+
+              <!-- Point 1: w_B=80% (x=790), rate=5.70% (y=188.2) -->
+              <circle cx="790" cy="188" r="6" fill="#4338ca" stroke="#ffffff" stroke-width="2"/>
+              <text x="812" y="176" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4338ca">本期 5.70%</text>
+
+              <!-- Arrow showing actual move downward despite curve shifting UP -->
+              <line x1="657" y1="153" x2="783" y2="185" stroke="#b91c1c" stroke-width="2.2" marker-end="url(#fig43Arr)"/>
+              <text x="720" y="159" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b91c1c">表观下跌</text>
+
+              <!-- Endpoint markers -->
+              <text x="862" y="216" font-size="9" fill="#0f766e">r_B1</text>
+              <text x="862" y="232" font-size="9" fill="#1d4ed8">r_B0</text>
+            </svg>
+            <figcaption><strong>图 4-3：</strong>Kitagawa 分解与辛普森悖论反转的几何本质。右图中“本期直线”整体位于“基期直线”上方（代表 A、B 两组各自转化率全部提升 +0.9 pp）；但工作点沿横轴从 $w_B = 40\%$ 大幅右移至 $80\%$，沿着负斜率滑落，导致整体均值反而跌去 2.70 pp。左图瀑布分解清晰揭示：结构效应（$-3.60$ pp）完全淹没了真实的组内进步（$+0.90$ pp）。</figcaption>
+          </figure>
+
+          <p>
+            利用两渠道下 $\Delta w_A = -\Delta w_B$ 的约束，结构效应可以进一步化简为极具解释力的代数形式：
+          </p>
+          $$
+          \text{结构效应} = \Delta w_B \bigl(\bar{r}_B - \bar{r}_A\bigr),
+          \qquad
+          \bar{r}_i = \frac{r_{i0} + r_{i1}}{2}, \quad \bar{w}_i = \frac{w_{i0} + w_{i1}}{2}.
+          $$
+          <p>
+            由此立刻得到<strong>两群体辛普森悖论反转的精确充要条件</strong>：当两个群体同时变好（$\Delta r_A \gt 0,\ \Delta r_B \gt 0$）却出现整体指标下跌（$\Delta R \lt 0$），当且仅当流量从高转化组 $A$ 流向低转化组 $B$（即 $\bar{r}_A \gt \bar{r}_B$ 且 $\Delta w_B \gt 0$），并且结构拖累的绝对值严格压过组内提升的加权平均：
+          </p>
+          $$
+          \Delta w_B \bigl(\bar{r}_A - \bar{r}_B\bigr) \;\gt\; \bar{w}_A \Delta r_A + \bar{w}_B \Delta r_B.
+          $$
+          <p>
+            代入本例验证：左边 $0.40 \times (12.45\% - 3.45\%) = 3.60\text{ pp}$，严格大于右边 $0.40 \times 0.90\% + 0.60 \times 0.90\% = 0.90\text{ pp}$，反转必然发生！这也警示我们在业务复盘中，切忌仅凭整体转化率下滑就贸然关停低转化的新渠道（详见 §4.4.1）。
+          </p>
+
+          <h3 id="sec-3-4">去重计数型 DAU 的破局：增长会计恒等式与 Quick Ratio</h3>
+          <p>
+            对于 <strong>DAU、MAU 等去重计数型指标</strong>，前面的加法拆解立刻碰壁：一个用户可能同时使用过 iOS 与 Android、同时访问过推荐与搜索频道，导致各渠道 DAU 之和大于全局去重 DAU（存在集合交集）。强行用各渠道 DAU 差分相加会出现“总贡献超过 100%”且无法消除重叠。
+          </p>
+          <p>
+            破局思路是不再按有重叠的业务入口硬拆，而是按用户在时间维度上<strong>严格互斥的状态转移</strong>构建<strong>增长会计恒等式（Growth Accounting Identity）</strong>：
+          </p>
+          $$
+          \mathrm{DAU}_t = \underbrace{\mathrm{New}_t}_{\text{首次新增}} + \underbrace{\mathrm{Retained}_t}_{\text{留存（}t-1\text{也活跃）}} + \underbrace{\mathrm{Resurrected}_t}_{\text{回流（曾活跃但}t-1\text{未活）}},
+          $$
+          $$
+          \mathrm{DAU}_{t-1} = \mathrm{Retained}_t + \underbrace{\mathrm{Churned}_t}_{\text{流失（}t-1\text{活但}t\text{未活）}}.
+          $$
+          <p>两式相减，共同项 $\mathrm{Retained}_t$ 恰好抵消，得到严格无重叠、零残差的净增量分解：</p>
+          $$
+          \Delta \mathrm{DAU}_t = \mathrm{DAU}_t - \mathrm{DAU}_{t-1} = \mathrm{New}_t + \mathrm{Resurrected}_t - \mathrm{Churned}_t.
+          $$
+          <p>
+            工程与增长团队还常配套一个无量纲的健康度比值——<strong>速动比率（Quick Ratio）</strong>：
+          </p>
+          $$
+          \text{Quick Ratio}_t = \frac{\mathrm{New}_t + \mathrm{Resurrected}_t}{\mathrm{Churned}_t}.
+          $$
+          <p>
+            当 $\text{Quick Ratio} \gt 1$ 时用户盘子净扩张；但若它仅靠高额补贴拉动 $\mathrm{New}_t$ 维持在 $1$ 以上、同时 $\mathrm{Churned}_t$ 同步攀升，则提示存在“漏桶效应”（拉新快、流失也快），必须结合次日/7 日留存护栏共同审视。
+          </p>
+
+          <p>
+            <strong>阶段小结与过渡：</strong>通过横纵下钻与五类数学结构的无残差分解，我们已经能非常精确地回答<strong>“数值变化发生在哪里”</strong>。但请特别注意一个容易被混淆的边界：<strong>贡献度分解只是代数恒等式，它告诉我们算术账本上谁占了大头，却并没有证明“是谁导致了这一切”</strong>。接下来 §4.4 将迈出从“定位变化”到“验证因果”的关键一步。
+          </p>
+        </section>
+
+        <!-- ==================== 4.4 证据链、伪相关陷阱与准实验 ==================== -->
+        <section id="sec-4">
+          <h2>4.4 从“哪里变了”到“为什么变了”：证据链、伪相关陷阱与准实验</h2>
+
+          <p>
+            假设我们在 §4.3 已经把转化率下跌定位到“Android 某版本支付环节”。此时很容易产生一种冲动：“刚才查到周二上了新版支付弹窗，一定是它害的！”然而，在复杂的线上系统中，同一天往往同时发生着版本发布、投放调价、竞品促销与自然周期变化。要从<strong>“哪里变了”</strong>跨越到<strong>“为什么变了”</strong>，我们需要严谨的证据链、对统计伪相关的清醒警惕，以及在无法随机实验时评估净效应的准实验工具。
+          </p>
+
+          <h3 id="sec-4-1">阶段三与阶段四：内外因假设-证据矩阵与排他验证</h3>
+          <p>
+            在定位到异常群体与环节后，先从<strong>外因</strong>（竞品动作、节假日、社会与行业事件）和<strong>内因</strong>（产品改版、技术接口故障与延迟、运营优惠券与库存、渠道投放素材与人群）两个维度列出竞争性假设。关键纪律是：<strong>每条假设必须预先写明“如果它为真，应当在哪些独立观测指标上看到什么证据”</strong>，否则就只是事后编故事。
+          </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th style="width:22%;">竞争性业务假设</th>
+                  <th style="width:46%;">应当同步观测到的可验证证据</th>
+                  <th style="width:32%;">可用于排除该假设的反证</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>广告流量质量变差</strong></td>
+                  <td>新增来源占比显著变化；进入后的浏览、加购、下单等下游环节同步走低</td>
+                  <td>老客或自然流量出现同等幅度恶化，或仅末端支付环节掉点</td>
+                </tr>
+                <tr>
+                  <td><strong>支付功能故障</strong></td>
+                  <td>支付发起量相对正常，但支付成功率骤降；相关接口错误日志与耗时明显飙升</td>
+                  <td>错误日志无异常，或旧版客户端未发版却同步下跌</td>
+                </tr>
+                <tr>
+                  <td><strong>优惠券规则变更</strong></td>
+                  <td>异常高度集中在适用该券的商品或人群；核销失败/不可用提示曝光上升</td>
+                  <td>无券订单与非活动类目出现相同比例的转化滑坡</td>
+                </tr>
+                <tr>
+                  <td><strong>核心商品缺货</strong></td>
+                  <td>热销 SKU 库存水位骤降；缺货提示曝光或提交订单失败率同步上升</td>
+                  <td>库存充足的标品类目或服务类目同样下滑</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            一条站得住脚的归因需要形成<strong>排他性闭环证据链</strong>。例如确认“新版本支付故障”时，必须同时满足：① 下降时刻与灰度放量时刻高度吻合；② 新版本产生大量特定支付报错日志且可稳定复现；③ 对照同期未升级的旧版本指标保持平稳；④ 回滚或热修上线后，报错清零且支付成功率随之恢复。单一的“改版后下降”远不足以定论。
+          </p>
+
+          <div class="pitfall-box">
+            <div class="box-title">⚠️ 阶段四行动复盘警示：优化局部指标可能损害全局目标</div>
+            <p>
+              行动落地后，必须回到最初的北极星与护栏指标检验“是否真的恢复健康”。例如面对 §4.3.3 的双渠道辛普森悖论案例，若某团队为了把整体转化率从 $5.70\%$ 拉回 $8.40\%$ 而粗暴关停低转化的信息流渠道 B，整体转化率确实会立刻飙升至 $12.9\%$——但<strong>总订单量、新客规模与总利润反而可能大幅萎缩</strong>。因为商业目标从来不是最大化单一比率，而是在利润与留存护栏下最大化长期净收益。
+            </p>
+          </div>
+
+          <h3 id="sec-4-2">伪相关警示：为什么“预测拟合极高”仍会给出完全错误的归因？</h3>
+          <p>
+            当证据链不明显时，很多分析师习惯求助于回归模型或黑盒机器学习：“把所有可能的外部因素和内部特征放进去拟合指标，看哪个变量的回归系数显著、或者哪个特征重要性最高，而且只要 $R^2$ 够高，结论应该就可靠吧？”
+          </p>
+          <p>
+            下面通过一个来自传染病动力学仿真的经典反例，定量展示<strong>当模型忽略底层系统状态耦合（未观测状态/反馈机制）时，即便拟合度达到 $R^2 = 0.913$，依然可能以 100% 的统计显著性得出完全反向的归因结论</strong>。
+          </p>
+
+          <p>
+            在传染病动力学（SIRS 模型）中，气象变量（温度 $T_t$、相对湿度 $H_t$）并不直接决定当日病例数 $Y_t$，而是先影响基础传播率 $\beta_t$，再与当前未观测的易感者 $S_t$ 和感染者 $I_t$ 发生非线性乘积耦合，共同生成新增感染：
+          </p>
+          $$
+          \beta_t = \beta_0 \exp\!\bigl[\theta_T (T_t^* - 1) + \theta_H (H_t^* - 1)\bigr],
+          \qquad
+          \text{新增感染}_t \propto \beta_t \frac{S_t I_t}{N}.
+          $$
+          <p>
+            然而在真实观测数据中，我们通常无法直接测得真实的 $S_t$ 和 $I_t$，于是常见做法是用灵活的时间平滑项 $s(t)$（约 50 个样条基函数）去“近似吸收”未观测状态，建立如下回归模型：
+          </p>
+          $$
+          \log \mathbb{E}[Y_t] = a + \theta_T T_{t-1}^* + \theta_H H_{t-1}^* + s(t).
+          $$
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 920 278" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SIRS 真实动力学因果链与省略状态变量的误设回归对照图">
+              <defs>
+                <marker id="fig44Teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+                </marker>
+                <marker id="fig44Red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+                </marker>
+                <marker id="fig44Gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+                </marker>
+              </defs>
+              <rect x="8" y="8" width="904" height="262" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+              <!-- Top Panel: True SIRS Mechanism -->
+              <rect x="26" y="24" width="868" height="106" rx="9" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
+              <text x="44" y="47" font-size="12" font-weight="700" fill="#0f766e">A. 真实数据生成机制（SIRS 动力学）：气候通过状态耦合非线性决定新增感染</text>
+
+              <rect x="46" y="64" width="142" height="48" rx="7" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+              <text x="117" y="84" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">气候变量 (T*, H*)</text>
+              <text x="117" y="101" text-anchor="middle" font-size="9.8" fill="#0f766e">真实效应 θ = -0.2</text>
+
+              <rect x="234" y="64" width="122" height="48" rx="7" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+              <text x="295" y="84" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">传播率 β_t</text>
+              <text x="295" y="101" text-anchor="middle" font-size="9.8" fill="#475569">指数调制</text>
+
+              <rect x="402" y="64" width="154" height="48" rx="7" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+              <text x="479" y="84" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">β_t · (S_t · I_t / N)</text>
+              <text x="479" y="101" text-anchor="middle" font-size="9.8" fill="#0f766e">与未观测状态强耦合</text>
+
+              <rect x="602" y="64" width="118" height="48" rx="7" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+              <text x="661" y="92" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">新增感染</text>
+
+              <rect x="766" y="64" width="110" height="48" rx="7" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+              <text x="821" y="84" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">观测病例 Y_t</text>
+              <text x="821" y="101" text-anchor="middle" font-size="9.8" fill="#475569">负二项噪声</text>
+
+              <line x1="188" y1="88" x2="228" y2="88" stroke="#0f766e" stroke-width="2" marker-end="url(#fig44Teal)"/>
+              <line x1="356" y1="88" x2="396" y2="88" stroke="#0f766e" stroke-width="2" marker-end="url(#fig44Teal)"/>
+              <line x1="556" y1="88" x2="596" y2="88" stroke="#0f766e" stroke-width="2" marker-end="url(#fig44Teal)"/>
+              <line x1="720" y1="88" x2="760" y2="88" stroke="#0f766e" stroke-width="2" marker-end="url(#fig44Teal)"/>
+
+              <!-- Feedback loop hint -->
+              <path d="M 661 112 L 661 124 L 479 124 L 479 116" fill="none" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="3,2" marker-end="url(#fig44Teal)"/>
+              <text x="570" y="122" text-anchor="middle" font-size="9" fill="#0f766e">耗竭易感池 S_t → 免疫回流</text>
+
+              <!-- Bottom Panel: Misspecified Regression -->
+              <rect x="26" y="148" width="868" height="106" rx="9" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.6"/>
+              <text x="44" y="171" font-size="12" font-weight="700" fill="#b91c1c">B. 误设回归模型：用平滑时间项 s(t) 替代未观测状态 (S_t, I_t)，直接回归病例数</text>
+
+              <rect x="46" y="188" width="178" height="48" rx="7" fill="#ffffff" stroke="#b91c1c" stroke-width="1.5"/>
+              <text x="135" y="208" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">滞后气象 T_{t-1}*, H_{t-1}*</text>
+              <text x="135" y="225" text-anchor="middle" font-size="9.8" fill="#b91c1c">R₀=5 时估计为 +1.080</text>
+
+              <rect x="282" y="188" width="194" height="48" rx="7" fill="#ffffff" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/>
+              <text x="379" y="208" text-anchor="middle" font-size="11.2" font-weight="700" fill="#475569">平滑时间项 s(t)</text>
+              <text x="379" y="225" text-anchor="middle" font-size="9.8" fill="#64748b">试图吸收 S_t, I_t 与季节共线性</text>
+
+              <rect x="536" y="188" width="136" height="48" rx="7" fill="#ffffff" stroke="#b91c1c" stroke-width="1.5"/>
+              <text x="604" y="208" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">log E[Y_t]</text>
+              <text x="604" y="225" text-anchor="middle" font-size="9.8" fill="#b91c1c">高拟合 R² = 0.913</text>
+
+              <rect x="720" y="188" width="156" height="48" rx="7" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/>
+              <text x="798" y="208" text-anchor="middle" font-size="11" font-weight="700" fill="#991c1c">归因完全失真</text>
+              <text x="798" y="225" text-anchor="middle" font-size="9.6" fill="#7f1d1d">符号反转 + 假阳性变量</text>
+
+              <path d="M 224 202 Q 380 176 530 202" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#fig44Red)"/>
+              <line x1="476" y1="212" x2="530" y2="212" stroke="#64748b" stroke-width="1.8" marker-end="url(#fig44Gray)"/>
+              <line x1="672" y1="212" x2="714" y2="212" stroke="#b91c1c" stroke-width="2" marker-end="url(#fig44Red)"/>
+
+              <!-- Missing link cross-warning -->
+              <path d="M 379 188 L 379 134" fill="none" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2"/>
+              <text x="295" y="142" font-size="9.2" font-weight="700" fill="#b91c1c">丢失状态耦合与相位滞后信息</text>
+            </svg>
+            <figcaption><strong>图 4-4：</strong>SIRS 真实动力学因果链（上）与省略状态变量的误设回归（下）对照。因为易感池 $S_t$ 耗竭周期与气象季节周期高度纠缠，仅靠平滑时间项 $s(t)$ 虽能把预测曲线贴合得非常漂亮，却把内部动力学反相波动错误归因给了滞后气象变量。</figcaption>
+          </figure>
+
+          <p>
+            <strong>实验一（方向反转——德国 Rostock 仿真）：</strong>使用德国 Rostock 气象站真实 10 年周度气象序列，在 $R_0 \in \{1.25, 2.5, 5\}$ 三种情景下各生成 100 条带负二项观测噪声的 SIRS 仿真序列。<strong>在所有情景中，温度和湿度的真实效应都严格固定为 $-0.2$</strong>。用上述带时间平滑项 $s(t)$ 的模型回归后，得到如下令人警醒的结果：
+          </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>$R_0$</th>
+                  <th>变量</th>
+                  <th>真实效应</th>
+                  <th>平均估计</th>
+                  <th>平均绝对偏差</th>
+                  <th>方向估错比例</th>
+                  <th>错误方向且显著</th>
+                  <th>正确负向且显著</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>$1.25$</td>
+                  <td>温度</td>
+                  <td>$-0.200$</td>
+                  <td>$-0.133$</td>
+                  <td>$0.079$</td>
+                  <td>$6\%$</td>
+                  <td>$0\%$</td>
+                  <td>$47\%$</td>
+                </tr>
+                <tr>
+                  <td>$1.25$</td>
+                  <td>湿度</td>
+                  <td>$-0.200$</td>
+                  <td>$-0.085$</td>
+                  <td>$0.180$</td>
+                  <td>$30\%$</td>
+                  <td>$0\%$</td>
+                  <td>$3\%$</td>
+                </tr>
+                <tr>
+                  <td>$2.5$</td>
+                  <td>温度</td>
+                  <td>$-0.200$</td>
+                  <td>$-0.039$</td>
+                  <td>$0.161$</td>
+                  <td>$27\%$</td>
+                  <td>$0\%$</td>
+                  <td>$0\%$</td>
+                </tr>
+                <tr>
+                  <td>$2.5$</td>
+                  <td>湿度</td>
+                  <td>$-0.200$</td>
+                  <td>$-0.940$</td>
+                  <td>$0.740$</td>
+                  <td>$0\%$</td>
+                  <td>$0\%$</td>
+                  <td>$89\%$</td>
+                </tr>
+                <tr>
+                  <td><strong>$5$</strong></td>
+                  <td>温度</td>
+                  <td>$-0.200$</td>
+                  <td><strong>$+0.020$</strong></td>
+                  <td>$0.220$</td>
+                  <td><strong>$79\%$</strong></td>
+                  <td>$0\%$</td>
+                  <td>$0\%$</td>
+                </tr>
+                <tr>
+                  <td><strong>$5$</strong></td>
+                  <td><strong>湿度</strong></td>
+                  <td><strong>$-0.200$</strong></td>
+                  <td><strong>$+1.080$</strong></td>
+                  <td><strong>$1.280$</strong></td>
+                  <td><strong>$100\%$</strong></td>
+                  <td><strong>$100\%$</strong></td>
+                  <td><strong>$0\%$</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            随着 $R_0$ 升高，系统自身的内生振荡（易感者耗竭与恢复）越发强烈，与气候季节性的相位关系发生错位。到了 $R_0 = 5$ 时，<strong>湿度的真实效应明明是 $-0.2$，回归却给出平均估计 $+1.080$，100% 的仿真都判反了方向，且 100% 达到统计显著</strong>！
+          </p>
+
+          <p>
+            <strong>实验二（高拟合假阳性——西安 1,447 天仿真）：</strong>进一步用西安真实气象数据驱动 SIRS 生成仿真（真实致病气象因子仅有<strong>气温与湿度</strong>两项），分别用 GAM（广义加性模型）与 DLNM（分布滞后非线性模型）在无时间项与加时间项两种设定下拟合 1,447 天数据：
+          </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>拟合模型</th>
+                  <th>RMSE</th>
+                  <th>MAPE</th>
+                  <th>$R^2$</th>
+                  <th>判定显著的气象变量</th>
+                  <th>假阳性（误选变量）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>GAM，无时间项</td>
+                  <td>$94.47$</td>
+                  <td>$153.57\%$</td>
+                  <td>$0.426$</td>
+                  <td>气温、湿度、气压、辐射</td>
+                  <td>气压、辐射（2 项）</td>
+                </tr>
+                <tr>
+                  <td>DLNM，无时间项</td>
+                  <td>$97.97$</td>
+                  <td>$104.76\%$</td>
+                  <td>$0.383$</td>
+                  <td>六变量全部显著</td>
+                  <td>4 项</td>
+                </tr>
+                <tr>
+                  <td>GAM + 时间项</td>
+                  <td>$40.19$</td>
+                  <td>$21.53\%$</td>
+                  <td>$0.896$</td>
+                  <td>气温、湿度、气压</td>
+                  <td>气压（1 项）</td>
+                </tr>
+                <tr>
+                  <td><strong>DLNM + 时间项</strong></td>
+                  <td><strong>$36.84$</strong></td>
+                  <td><strong>$19.93\%$</strong></td>
+                  <td><strong>$0.913$</strong></td>
+                  <td>气温、湿度、气压、辐射</td>
+                  <td><strong>气压、辐射（2 项）</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="insight-box">
+            <div class="box-title">💡 从 SIRS 反例映射到商业归因的核心铁律</div>
+            <p>
+              <strong>预测拟合度高（$R^2 = 0.913$、RMSE $= 36.84$）与统计显著性（$p \lt 0.05$）均不能替代因果结构识别。</strong>在商业分析中，用户疲劳度、库存水位、竞品反应与自然季节性同样构成未观测的动态状态：直接把“补贴金额、广告曝光、气温、促销天数”扔进多元回归或 GBDT 看系数/特征重要性，极可能把内部自然周期或共线变量（如同“气压、辐射”）当成核心驱动因子，甚至得出“加补贴反而抑制订单”这类完全反向的归因。
+            </p>
+          </div>
+
+          <h4 id="sec-4-2-pf">延伸研究笔记：结合领域动力学与历史相似约束的贝叶斯预测（mPF 与 90 天评分粒子滤波）</h4>
+          <p>
+            既然忽略状态变量的纯统计回归容易失真，在时间序列中长期预测（如疾病预警或强周期业务基线预测）中，一种正向破局思路是在保留动力学机理（状态转移）的同时，于<strong>贝叶斯更新中引入相似历史作为约束</strong>（参考历史同期约束粒子滤波 mPF）。
+          </p>
+          <p>
+            具体权重与约束规则如下：
+          </p>
+          <ol>
+            <li><strong>历史相似度权重：</strong>计算过去 90 天内，每个历史年份同期实际病例与本年病例的 MSE，取倒数并归一化作为各年份的历史权重。</li>
+            <li><strong>随机游走衰减因子 $\gamma_t$：</strong>比较过去 90 天内模型单日预测病例与真实病例的 MSE，定义历史相对于当前随机游走（RW）的优势：
+              $$\gamma_t = \frac{\max_j S_{j,t}}{S_{\mathrm{RW},t}} = \frac{\mathrm{MSE}_{\mathrm{RW},t} + 1}{\min_j \mathrm{MSE}_{j,t} + 1}.$$
+              它决定预测期越往后，纯随机游走权重衰减的速度。
+            </li>
+            <li><strong>双重约束机制：</strong>
+              <ul>
+                <li><em>转移概率约束：</em>以一定概率继续随机游走（在 $t+1$ 时刻为 $1$，后续衰减速度由 $\gamma_t$ 控制）；否则按历史权重抽取历史拟合的传播率 $\beta$，并在其基础上叠加随机游走。</li>
+                <li><em>似然约束：</em>根据加权后的历史同期病例共同参与似然计算，抑制长程预测发散。</li>
+              </ul>
+            </li>
+          </ol>
+
+          <p>以下为三座城市在不同预测步长下的实验结果对比（西安报告 MAE，渭南与咸阳报告 MAE / RMSE）：</p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>城市与方法</th>
+                  <th>提前 1 天</th>
+                  <th>提前 14 天</th>
+                  <th>提前 28 天</th>
+                  <th>提前 60 天</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>西安</strong> · RW（MAE）</td><td>4.84</td><td>25.68</td><td>72.36</td><td>726.10</td></tr>
+                <tr><td><strong>西安</strong> · 原 mPF</td><td>4.82</td><td>21.96</td><td>31.29</td><td><strong>29.40</strong></td></tr>
+                <tr><td><strong>西安</strong> · 90 天评分 PF</td><td>4.84</td><td><strong>15.11</strong></td><td>21.16</td><td>44.77</td></tr>
+                <tr><td><strong>西安</strong> · 90 天评分 + 加权病例约束 PF</td><td>4.80</td><td>15.89</td><td><strong>19.83</strong></td><td>32.27</td></tr>
+                <tr><td><strong>西安</strong> · SARIMA</td><td><strong>2.13</strong></td><td>18.27</td><td>28.89</td><td>43.19</td></tr>
+                <tr><td><strong>渭南</strong> · 随机游走 PF（MAE / RMSE）</td><td>2.75 / 3.90</td><td>11.15 / 19.63</td><td>35.85 / 91.32</td><td>600.40 / 2865.25</td></tr>
+                <tr><td><strong>渭南</strong> · 原历史同期 mPF</td><td>2.64 / 3.71</td><td>10.67 / 16.96</td><td>13.44 / 21.54</td><td><strong>12.58</strong> / 19.28</td></tr>
+                <tr><td><strong>渭南</strong> · 90 天评分 PF</td><td>2.75 / 3.90</td><td>8.01 / 17.99</td><td>14.31 / 42.20</td><td>29.69 / 89.07</td></tr>
+                <tr><td><strong>渭南</strong> · 加权约束 PF</td><td>2.61 / 3.68</td><td>6.55 / 10.01</td><td><strong>8.72 / 13.57</strong></td><td>13.28 / 20.86</td></tr>
+                <tr><td><strong>渭南</strong> · SARIMA</td><td><strong>1.05 / 1.56</strong></td><td><strong>6.46 / 9.39</strong></td><td>9.81 / 14.23</td><td>13.12 / <strong>18.67</strong></td></tr>
+                <tr><td><strong>咸阳</strong> · 随机游走 PF（MAE / RMSE）</td><td>2.10 / 3.24</td><td>10.76 / 35.63</td><td>76.82 / 634.73</td><td>927.68 / 6203.88</td></tr>
+                <tr><td><strong>咸阳</strong> · 原历史同期 mPF</td><td>2.03 / 3.10</td><td>6.86 / 12.07</td><td>8.73 / 14.86</td><td>9.60 / 16.27</td></tr>
+                <tr><td><strong>咸阳</strong> · 90 天评分 PF</td><td>2.10 / 3.24</td><td>6.58 / 20.71</td><td>10.25 / 32.77</td><td>17.61 / 49.62</td></tr>
+                <tr><td><strong>咸阳</strong> · 加权约束 PF</td><td>1.99 / 3.01</td><td><strong>4.33 / 7.03</strong></td><td><strong>6.05 / 10.08</strong></td><td><strong>8.83 / 14.71</strong></td></tr>
+                <tr><td><strong>咸阳</strong> · SARIMA</td><td><strong>0.81 / 1.17</strong></td><td>4.92 / 7.16</td><td>7.49 / 10.77</td><td>10.55 / 14.75</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <strong>规律小结：</strong>纯随机游走在 28～60 天中长期步长上误差急剧发散（如咸阳 60 天 RMSE 高达 6203.88）；<strong>SARIMA</strong> 在 1 天超短期预测上凭借强自回归惯性占优；而<strong>90 天评分 + 加权病例约束 PF</strong> 在 14～60 天中长期预测中兼顾了近期动态与历史相似周期，三座城市上均展现出显著的稳定性优势。这也与 §4.2 异动基线预测的设计思路一致——不同预测步长应选用匹配不同信息来源的模型。
+          </p>
+
+          <h3 id="sec-4-3">无法随机实验时的净效应评估：PSM、DID 与 PSM-DID</h3>
+          <p>
+            那么，当某项策略已经历史全量或定向执行（例如只给高价值人群发了优惠券），或发生了一次突发外部事件，我们无法重来一遍随机实验，却仍希望尽量剔除偏差、量化真实净效应时，该怎么办？计量经济学提供了三类常用的<strong>准实验（Quasi-Experimental）</strong>方法：
+          </p>
+
+          <h4>1. PSM（Propensity Score Matching，倾向得分匹配）</h4>
+          <p>
+            直接对比“发券用户”和“未发券用户”存在明显的<strong>选择偏差</strong>——运营往往偏向给本来就爱买的高消费人群发券。PSM 的思路是“在非实验数据中找一批干预前条件几乎一样的人来比较”：
+          </p>
+          <ol>
+            <li>收集<strong>干预之前</strong>的用户协变量 $X$（如历史消费额、购买频次、活跃度、注册时长；<strong>严禁混入受干预影响的事后变量</strong>）。</li>
+            <li>训练分类模型（如逻辑回归）估计每个样本接受干预的条件概率——即<strong>倾向得分</strong> $e(X) = \Pr(T = 1 \mid X)$。</li>
+            <li>检验<strong>共同支撑假设</strong>（两组得分分布存在充分重叠区域），在重叠区内为处理组样本匹配得分相近的对照组样本。</li>
+            <li>进行<strong>平衡性检验</strong>（如检查各特征标准化均值差 SMD 是否明显缩小至 $\lt 0.1$ 级别），确认可观测特征平衡后再比较结果均值差。</li>
+          </ol>
+          <p><strong>核心局限：</strong>PSM 只能消除<strong>已观测特征</strong>引起的偏差；如果存在未观测混杂（例如用户当期突发的购买意图），匹配后依然有偏。</p>
+
+          <h4>2. DID（Difference-in-Differences，双重差分）</h4>
+          <p>
+            当拥有干预前后的多期面板数据时，DID 通过两次做差，同时消除<strong>“两组固有的基线差异”</strong>与<strong>“共同的外部时间趋势”</strong>：
+          </p>
+          $$
+          \widehat{\tau}_{\mathrm{DID}} = \bigl(\bar{Y}_{T,\text{后}} - \bar{Y}_{T,\text{前}}\bigr) - \bigl(\bar{Y}_{C,\text{后}} - \bar{Y}_{C,\text{前}}\bigr).
+          $$
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>分组</th>
+                  <th>发券前均值</th>
+                  <th>发券后均值</th>
+                  <th>组内前后变化</th>
+                  <th>反事实推演与说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>发券组（处理组 $T$）</strong></td>
+                  <td>100 元</td>
+                  <td>150 元</td>
+                  <td><strong>$+50$ 元</strong></td>
+                  <td>若无发券，预计沿大盘趋势涨至 $100 + 20 = 120$ 元</td>
+                </tr>
+                <tr>
+                  <td><strong>未发券组（对照组 $C$）</strong></td>
+                  <td>80 元</td>
+                  <td>100 元</td>
+                  <td><strong>$+20$ 元</strong></td>
+                  <td>反映节假日/行业旺季等共同外部自然增长</td>
+                </tr>
+                <tr>
+                  <td><strong>双重差分（净效应）</strong></td>
+                  <td>基线差 $+20$ 元</td>
+                  <td>事后差 $+50$ 元</td>
+                  <td><strong>$\mathbf{+30}$ 元</strong></td>
+                  <td>$(150 - 100) - (100 - 80) = 30$ 元（多出的部分归因于券）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            只看发券组前后对比会高估为 50 元；只看发券后两组对比也会误判为 50 元。DID 的关键前提是<strong>平行趋势假设（Parallel Trends Assumption）</strong>：即如果没有发券，处理组与对照组的结果指标平均变化趋势应当保持一致（允许基线水平不同，如 100 元与 80 元）。实操中会检验干预前多期的趋势是否平行，但<strong>事前平行并不能绝对保证事后平行</strong>——若处理组在干预期间独享了另一项活动，或优惠券对对照组产生了替代/溢出效应，DID 估计依然会失真。
+          </p>
+
+          <h4>3. PSM-DID：两者优势互补</h4>
+          <p>
+            当处理组与对照组的初始特征差异过大、很难令人信服地满足平行趋势假设时，实务中常采用两阶段组合策略：<strong>先用干预前特征执行 PSM</strong>，筛选出可比的对照组样本，再在匹配后的共同支撑子集上运行 <strong>DID</strong>。这样便能同时控制“可观测特征的选择偏差”与“不随时间变化的个体固定效应”。
+          </p>
+
+          <h3 id="sec-4-4">观测性归因的能力边界与方法选型对照</h3>
+          <p>
+            回顾整节，无论是基于业务日志的假设-证据链、带平滑项的回归建模，还是 PSM、DID 与 PSM-DID，它们都属于<strong>观测性归因（Observational Attribution）</strong>——在数据生成之后，我们试图通过统计调整或历史对比去反推反事实。这类方法始终存在一道无法从根本上彻底消除的固有边界：<strong>未观测混杂（Unobserved Confounding）</strong>与事后平行趋势假设均无法被观测数据本身完全证伪。
+          </p>
+          <p>
+            在实际工作中，面对不同阶段和成本约束的决策问题，可以按下面的证据强度梯度选择方法：<strong>描述性贡献拆解</strong>（回答“变了多少、哪里变了”，无因果保证）→ <strong>多维证据链与排除法</strong>（排查口径、故障与已知外部事件）→ <strong>准实验 PSM/DID</strong>（适合已全量上线、无法随机分流的回顾性评估，需明确假设前提并做敏感性检验）→ <strong>随机对照实验</strong>（当重要策略值得付出事前设计成本时，通过随机化切断已观测及未观测混杂因子与处理分配之间的关联，提供最强的因果证据）。
+          </p>
+        </section>
+
+        <!-- ==================== 4.5 Python 实验与思考题 ==================== -->
+        <section id="sec-5">
+          <h2>4.5 Python 贡献度分解与异常检测实验</h2>
+          <p>
+            本节提供两个独立可运行的纯净 Python 脚本，把前文的数学恒等式与鲁棒统计边界落到工程代码中。两个脚本均只依赖标准库与 NumPy，复制到本地即可直接复现全部数值结论。
+          </p>
+
+          <h3 id="sec-5-1">实验一：全结构贡献度分解与辛普森悖论预警器</h3>
+          <p>
+            该脚本实现五类核心分解：可加总量差分、乘法型 LMDI 与二/三因子 Shapley 对称分解、比率型精确增速与 Log 分解、加权平均 Kitagawa 分解（自动检测是否出现辛普森悖论反转），以及去重计数型 DAU 增长会计与 Quick Ratio。
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>python · ch04_decomposition_lab.py</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">import math
+from typing import Dict, List, Tuple
+
+
+def log_mean(a: float, b: float) -&gt; float:
+    """对数平均函数 L(a, b) = (b - a) / (ln b - ln a)，a == b 时返回 a。"""
+    if a &lt;= 0 or b &lt;= 0:
+        raise ValueError("LMDI 要求基期与本期因子均严格为正。")
+    if math.isclose(a, b, rel_tol=1e-12, abs_tol=1e-15):
+        return a
+    return (b - a) / (math.log(b) - math.log(a))
+
+
+def decompose_additive(items: Dict[str, Tuple[float, float]]) -&gt; Dict[str, dict]:
+    """可加总量型 Y = sum(X_i) 的贡献量与贡献率。"""
+    y0 = sum(v[0] for v in items.values())
+    y1 = sum(v[1] for v in items.values())
+    dy = y1 - y0
+    return {
+        k: {
+            "delta": v1 - v0,
+            "share": (v1 - v0) / dy if dy != 0 else float("nan"),
+        }
+        for k, (v0, v1) in items.items()
+    }
+
+
+def decompose_lmdi(factors: Dict[str, Tuple[float, float]]) -&gt; Dict[str, dict]:
+    """乘法型 Y = prod(X_k) 的 LMDI 对数平均指数分解（零残差、顺序无关）。"""
+    y0 = math.prod(v[0] for v in factors.values())
+    y1 = math.prod(v[1] for v in factors.values())
+    dy = y1 - y0
+    l_y = log_mean(y0, y1)
+    out = {}
+    for k, (x0, x1) in factors.items():
+        if x0 &lt;= 0 or x1 &lt;= 0:
+            raise ValueError(f"因子 {k} 非正，请改用 Shapley 对称分解。")
+        contrib = l_y * math.log(x1 / x0)
+        out[k] = {
+            "delta": contrib,
+            "share": contrib / dy if dy != 0 else float("nan"),
+        }
+    return out
+
+
+def decompose_shapley_product(
+    a: Tuple[float, float],
+    b: Tuple[float, float],
+    c: Tuple[float, float] | None = None,
+) -&gt; Dict[str, float]:
+    """二因子或三因子乘积的 Shapley 对称分解（允许零值与负值）。"""
+    a0, a1 = a
+    b0, b1 = b
+    if c is None:
+        return {
+            "A": (a1 - a0) * 0.5 * (b0 + b1),
+            "B": (b1 - b0) * 0.5 * (a0 + a1),
+        }
+    c0, c1 = c
+    ca = (a1 - a0) * ((b0 * c0 + b1 * c1) / 3.0 + (b0 * c1 + b1 * c0) / 6.0)
+    cb = (b1 - b0) * ((a0 * c0 + a1 * c1) / 3.0 + (a0 * c1 + a1 * c0) / 6.0)
+    cc = (c1 - c0) * ((a0 * b0 + a1 * b1) / 3.0 + (a0 * b1 + a1 * b0) / 6.0)
+    return {"A": ca, "B": cb, "C": cc}
+
+
+def decompose_ratio(a0: float, a1: float, b0: float, b1: float) -&gt; dict:
+    """比率型 Y = A / B：精确增速恒等式 + LMDI 对数分解（分母带负号）。"""
+    y0, y1 = a0 / b0, a1 / b1
+    ga, gb, gy = a1 / a0 - 1.0, b1 / b0 - 1.0, y1 / y0 - 1.0
+    l_y = log_mean(y0, y1)
+    num_contrib = l_y * math.log(a1 / a0)
+    den_contrib = -l_y * math.log(b1 / b0)
+    dy = y1 - y0
+    return {
+        "y0": y0,
+        "y1": y1,
+        "g_exact": gy,
+        "g_identity_check": (1.0 + ga) / (1.0 + gb) - 1.0,
+        "g_approx": ga - gb,
+        "num_share": num_contrib / dy if dy != 0 else float("nan"),
+        "den_share": den_contrib / dy if dy != 0 else float("nan"),
+    }
+
+
+def kitagawa_decomposition(
+    groups: List[Tuple[str, float, float, float, float]]
+) -&gt; dict:
+    """
+    加权平均型 R = sum(w_i * r_i) 的 Kitagawa 对称分解与辛普森悖论预警。
+    每项元组为: (组名, w0, w1, r0, r1)，其中 w 为分母占比权重。
+    """
+    r0_total = sum(w0 * r0 for _, w0, _, r0, _ in groups)
+    r1_total = sum(w1 * r1 for _, _, w1, _, r1 in groups)
+    dr_total = r1_total - r0_total
+
+    details = []
+    mix_sum, within_sum = 0.0, 0.0
+    signs = set()
+    for name, w0, w1, r0, r1 in groups:
+        mix = (w1 - w0) * 0.5 * (r0 + r1)
+        within = (r1 - r0) * 0.5 * (w0 + w1)
+        mix_sum += mix
+        within_sum += within
+        if not math.isclose(r1, r0, abs_tol=1e-12):
+            signs.add(1 if r1 &gt; r0 else -1)
+        details.append(
+            {"group": name, "mix": mix, "within": within, "total": mix + within}
+        )
+
+    # 若所有分组变化方向一致，且与整体变化方向相反，触发辛普森悖论预警
+    overall_sign = 1 if dr_total &gt; 0 else (-1 if dr_total &lt; 0 else 0)
+    paradox = (len(signs) == 1) and (overall_sign != 0) and (next(iter(signs)) != overall_sign)
+
+    return {
+        "R0": r0_total,
+        "R1": r1_total,
+        "dR": dr_total,
+        "mix_effect": mix_sum,
+        "within_effect": within_sum,
+        "residual": dr_total - (mix_sum + within_sum),
+        "simpson_paradox": paradox,
+        "details": details,
+    }
+
+
+def dau_growth_accounting(new_u: int, resurrected: int, retained: int, churned: int) -&gt; dict:
+    """去重计数型 DAU 的增长会计恒等式与 Quick Ratio。"""
+    dau_prev = retained + churned
+    dau_curr = new_u + retained + resurrected
+    quick_ratio = (new_u + resurrected) / churned if churned &gt; 0 else float("inf")
+    return {
+        "dau_prev": dau_prev,
+        "dau_curr": dau_curr,
+        "net_change": dau_curr - dau_prev,
+        "quick_ratio": quick_ratio,
+    }
+
+
+if __name__ == "__main__":
+    # 1) 复现 §4.3.3 双渠道辛普森悖论算例 (8.40% -&gt; 5.70%)
+    res_k = kitagawa_decomposition([
+        ("渠道A_搜索", 0.60, 0.20, 0.120, 0.129),
+        ("渠道B_信息流", 0.40, 0.80, 0.030, 0.039),
+    ])
+    print("[Kitagawa 双渠道算例]")
+    print(f"整体: {res_k['R0']:.2%} -&gt; {res_k['R1']:.2%} (变化 {res_k['dR']:+.2%})")
+    print(f"结构效应: {res_k['mix_effect']:+.2%} | 组内效应: {res_k['within_effect']:+.2%}")
+    print(f"残差: {res_k['residual']:.2e} | 辛普森悖论预警: {res_k['simpson_paradox']}\n")
+
+    # 2) 乘法型三因子 GMV = UV * CVR * AOV
+    gmv_factors = {
+        "UV": (100000.0, 120000.0),
+        "CVR": (0.084, 0.057),
+        "AOV": (150.0, 165.0),
+    }
+    lmdi = decompose_lmdi(gmv_factors)
+    shap = decompose_shapley_product(*gmv_factors.values())
+    print("[三因子 GMV 拆解对比: LMDI vs Shapley]")
+    for k, s_key in zip(gmv_factors.keys(), ["A", "B", "C"]):
+        print(f"  {k:3s}: LMDI = {lmdi[k]['delta']:+10.2f} ({lmdi[k]['share']:+6.1%}) | Shapley = {shap[s_key]:+10.2f}")
+
+    # 3) 比率型转化率分解
+    r = decompose_ratio(a0=8400, a1=6840, b0=100000, b1=120000)
+    print(f"\n[比率型] 精准增速={r['g_exact']:+.2%}, 近似={r['g_approx']:+.2%}, "
+          f"分子贡献率={r['num_share']:+.1%}, 分母贡献率={r['den_share']:+.1%}")
+
+    # 4) 去重计数型 DAU 增长会计
+    ga = dau_growth_accounting(new_u=1800, resurrected=700, retained=9500, churned=2000)
+    print(f"\n[DAU 增长会计] {ga['dau_prev']} -&gt; {ga['dau_curr']} (净增 {ga['net_change']:+d}), "
+          f"Quick Ratio = {ga['quick_ratio']:.2f}")</code></pre>
+          </div>
+
+          <h3 id="sec-5-2">实验二：$3\sigma$ / MAD / EWMA 异常检测对照实验室</h3>
+          <p>
+            该脚本构造两类典型故障场景：① 在平稳序列中混入 1 个历史大促极值（3000），观察传统 $3\sigma$ 如何因“掩盖效应”漏报后续真实腰斩（500），而 MAD 稳健捕获；② 注入幅度仅 $-1.2\sigma$ 的微小持续滑坡，观察逐点检测失灵而 EWMA 控制图及时发出预警。
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>python · ch04_anomaly_detection_lab.py</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">import numpy as np
+
+
+def detect_3sigma(history: np.ndarray, x_new: float, k: float = 3.0) -&gt; tuple[bool, float, float]:
+    """传统均值/标准差 3-sigma 边界（0% 崩坏点）。"""
+    mu = float(np.mean(history))
+    sd = float(np.std(history, ddof=1))
+    lo, hi = mu - k * sd, mu + k * sd
+    return (x_new &lt; lo or x_new &gt; hi), lo, hi
+
+
+def detect_mad(history: np.ndarray, x_new: float, k: float = 3.5) -&gt; tuple[bool, float, float]:
+    """鲁棒 MAD 中位数绝对偏差边界（50% 崩坏点，正态一致系数 1.4826）。"""
+    med = float(np.median(history))
+    mad = float(np.median(np.abs(history - med)))
+    sigma_hat = 1.4826 * mad
+    if sigma_hat == 0.0:
+        raise ValueError("MAD 为 0（过半数据相同），请改用均值绝对偏差或泊松边界。")
+    lo, hi = med - k * sigma_hat, med + k * sigma_hat
+    return (x_new &lt; lo or x_new &gt; hi), lo, hi
+
+
+def monitor_ewma(
+    series: np.ndarray,
+    mu0: float,
+    sigma0: float,
+    lam: float = 0.2,
+    L: float = 3.0,
+) -&gt; list[dict]:
+    """EWMA 控制图：使用精确时变方差 sigma^2 * (lam / (2 - lam)) * (1 - (1 - lam)^(2t))。"""
+    z = mu0
+    records = []
+    for t, x in enumerate(series, start=1):
+        z = lam * float(x) + (1.0 - lam) * z
+        var_factor = (lam / (2.0 - lam)) * (1.0 - (1.0 - lam) ** (2 * t))
+        half_width = L * sigma0 * np.sqrt(var_factor)
+        lo, hi = mu0 - half_width, mu0 + half_width
+        records.append({
+            "t": t,
+            "x": float(x),
+            "z": z,
+            "lo": float(lo),
+            "hi": float(hi),
+            "alarm": bool(z &lt; lo or z &gt; hi),
+        })
+    return records
+
+
+if __name__ == "__main__":
+    rng = np.random.default_rng(42)
+
+    # 场景 1：历史 30 天均值 1000，标准差 20，但混入 1 天大促峰值 3000
+    hist = rng.normal(loc=1000.0, scale=20.0, size=30)
+    hist[10] = 3000.0
+    crash_point = 500.0  # 次日业务真实腰斩 50%
+
+    flag_3s, lo_3s, hi_3s = detect_3sigma(hist, crash_point, k=3.0)
+    flag_mad, lo_mad, hi_mad = detect_mad(hist, crash_point, k=3.5)
+    print("[场景 1：历史大促极值下的掩盖效应测试]")
+    print(f"  3-sigma 区间: [{lo_3s:7.1f}, {hi_3s:7.1f}] -&gt; 对 x=500 报警: {flag_3s}")
+    print(f"  MAD     区间: [{lo_mad:7.1f}, {hi_mad:7.1f}] -&gt; 对 x=500 报警: {flag_mad}")
+
+    # 场景 2：从第 6 天起出现 -1.2 sigma (-24) 的温和持续阴跌
+    normal_part = rng.normal(loc=1000.0, scale=20.0, size=5)
+    drift_part = rng.normal(loc=976.0, scale=20.0, size=10)
+    stream = np.concatenate([normal_part, drift_part])
+
+    ewma_res = monitor_ewma(stream, mu0=1000.0, sigma0=20.0, lam=0.2, L=3.0)
+    first_3sigma = next((i + 1 for i, v in enumerate(stream) if abs(v - 1000.0) &gt; 60.0), None)
+    first_ewma = next((r["t"] for r in ewma_res if r["alarm"]), None)
+    print("\n[场景 2：-1.2 sigma 微小持续漂移检出速度]")
+    print(f"  逐点 3-sigma 首次报警日: {first_3sigma}")
+    print(f"  EWMA(lam=0.2) 首次报警日: {first_ewma}")
+    print(f"  稳态半宽 vs 逐点半宽: {3.0 * 20.0 * np.sqrt(0.2 / 1.8):.2f} vs {3.0 * 20.0:.2f}")</code></pre>
+          </div>
+
+          <h3 id="sec-5-3">本章思考题（Q1～Q8）</h3>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q1</span>为什么“累计注册用户数”被称为虚荣指标，而“总有效消费时长”通常更适合做内容社区的北极星指标？</summary>
+            <div class="qa-body">
+              <p>
+                虚荣指标的特征是<strong>只增不减、脱离用户真实价值且无法指导行动</strong>：累计注册用户数既不反映用户是否仍在活跃，也不区分渠道质量，即便产品体验严重恶化它依然稳步上升。相比之下，“总有效消费时长”等于 $\text{DAU} \times \text{人均有效消费时长}$，一方面同时覆盖规模与留存粘性，另一方面加入了“有效”口径过滤误触与挂机刷量；当它上升或下降时，团队能顺着乘积结构迅速拆解到获取、激活、留存或推荐质量等可执行动作上。当然，它仍须配合负反馈率、低质曝光占比等护栏指标，防止标题党拉高短期时长。
+              </p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q2</span>当业务中“短期变现收入上升”与“7 日留存率下降”发生冲突时，应当如何裁决？</summary>
+            <div class="qa-body">
+              <p>
+                可按三条递进原则处理：① <strong>合成更高维的唯一指标</strong>（例如折算为包含留存折现的长期 LTV 或净收益指标）；② 若短期难以精确估计 LTV 参数，则<strong>按当前业务阶段定主次</strong>——例如成长期以留存为唯一北极星、变现为副目标，或以变现为北极星同时将“7 日留存降幅不超过 0.3 个百分点”设为硬性护栏；③ <strong>回归长期净收益</strong>，通过实验评估短期多赚的钱能否覆盖未来流失导致的生命周期收入损失。
+              </p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q3</span>为什么 MAD 估计标准差时需要乘以常数 $1.4826$？若历史窗口内超过半数天数指标完全相等（如低频商品销量多为 0），MAD 会遇到什么问题？</summary>
+            <div class="qa-body">
+              <p>
+                在无污染的正态分布 $X \sim \mathcal{N}(\mu, \sigma^2)$ 下，$\mathrm{MAD}$ 对应的是 $|X - \mu|$ 的中位数，满足 $\Pr(|X-\mu| \le \mathrm{MAD}) = 0.5$，即 $\Phi(\mathrm{MAD}/\sigma) = 0.75$，从而 $\mathrm{MAD}/\sigma = \Phi^{-1}(0.75) \approx 0.67449$。乘以其倒数 $1/0.67449 \approx 1.4826$，才能使 $1.4826 \cdot \mathrm{MAD}$ 与正态标准差 $\sigma$ 在同一尺度上保持一致。
+              </p>
+              <p>
+                当超过 50% 的观测值完全相等（例如等于 0）时，样本中位数为 0，且超过一半的 $|x_i - \tilde{x}|$ 也为 0，导致 $\mathrm{MAD} = 0$，修正 Z 分数出现除零退化。此时应改用<strong>均值绝对偏差（MeanAD）</strong>（系数 $1.253314$）或针对计数型数据采用泊松分布置信边界。
+              </p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q4</span>为什么在监控强周期指标时应将 STL 残差送入 MAD / EWMA，而非直接监控原始序列？EWMA 的平滑系数 $\lambda$ 越小意味着什么？</summary>
+            <div class="qa-body">
+              <p>
+                原始序列混合了长期增长趋势 $T_t$ 与固定周/年季节性 $S_t$，这会导致“正常周末偏高”与“正常周一偏低”反复触发误报，甚至让正常边界被季节方差撑宽而漏报工作日故障。STL 先用局部加权回归剥离可预期的 $T_t$ 和 $S_t$，使残差 $R_t$ 近似平稳，满足异常检测的同分布可比前提。
+              </p>
+              <p>
+                EWMA 的稳态方差为 $\sigma^2 \frac{\lambda}{2 - \lambda}$。$\lambda$ 越小，赋予过去观测的记忆权重越长，平滑后随机噪声方差收缩得越剧烈（如 $\lambda = 0.2$ 时标准差缩至原本的 $1/3$），因此对<strong>幅度微小但持续多日的阶跃漂移</strong>极其敏感；代价是对单点骤变尖峰的响应幅度会有所稀释，所以实务中常与 MAD 点检测并联使用。
+              </p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q5</span>对乘法型指标 $Y = A \cdot B$ 做归因时，LMDI 与 Shapley 对称分解相比朴素连环替代法解决了什么核心缺陷？两者各自适用什么场景？</summary>
+            <div class="qa-body">
+              <p>
+                朴素连环替代法（如 $\Delta A \cdot B_0 + A_1 \cdot \Delta B$）把交互项 $\Delta A \Delta B$ 全部强加给了后替换的因子，导致<strong>替换顺序不同、归因结论不同</strong>。LMDI 与 Shapley 都满足<strong>零残差</strong>与<strong>对称性（顺序无关）</strong>，彻底消除了顺序依赖。
+              </p>
+              <p>
+                选择上：当所有因子严格为正（尤其是多级转化漏斗 $K \ge 4$）时，<strong>LMDI</strong> 只需 $O(K)$ 计算且满足乘积一致性；当存在零值或负值因子（如补贴净额、利润率）导致对数无定义时，应选用 <strong>Shapley 对称分解</strong>。
+              </p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q6</span>在 §4.3.3 的双渠道算例中，若业务方看到整体转化率从 $8.40\%$ 跌到 $5.70\%$ 就打算立刻关停信息流渠道 B，你该如何用数据回应？</summary>
+            <div class="qa-body">
+              <p>
+                应先展示 Kitagawa 分解结果：渠道 A 和渠道 B 各自的转化率其实<strong>都提升了 +0.90 个百分点</strong>（组内效应合计 $+0.90\text{ pp}$），整体下跌完全源于低意向渠道 B 的流量占比从 $40\%$ 升至 $80\%$ 带来的<strong>结构效应（$-3.60\text{ pp}$）</strong>，这是典型的辛普森悖论。关停渠道 B 确实能让表观整体转化率跳回 $12.9\%$，但同时会丢掉该渠道贡献的全部新增订单与潜在复购用户。正确决策应基于渠道 B 的边际 ROI、获客成本（CAC）与长期 LTV，而非只看全局加权平均转化率。
+              </p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q7</span>在德国 Rostock 与西安的 SIRS 仿真反例中，模型明明加入了约 50 个基函数的时间平滑项、$R^2$ 达到 $0.913$，为什么依然出现 100% 方向误判和假阳性变量？</summary>
+            <div class="qa-body">
+              <p>
+                根本原因在于<strong>模型结构误设与未观测状态耦合</strong>。真实因果链中，气象先调制传播率 $\beta_t$，再与未观测的易感者 $S_t$ 和感染者 $I_t$ 乘积耦合产生感染，且感染消耗易感池形成强烈非线性反馈。时间平滑项 $s(t)$ 虽能灵活拟合病例曲线外观（制造高 $R^2$ 与低 RMSE），但无法还原 $\beta_t \cdot S_t I_t / N$ 的乘积相位关系；当 $R_0$ 较高引发强内生周期时，滞后气象变量与未观测状态的周期残差高度共线，回归便把内部免疫回落误归因为湿度的反向作用（$-0.2 \to +1.080$），并把同期相关的气压、辐射误选为显著变量。
+              </p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q8</span>DID 双重差分已经消除了“两组固有的基线差异”和“共同的外部时间趋势”，为什么它仍不能完全替代第 5 章的随机对照 A/B 测试？</summary>
+            <div class="qa-body">
+              <p>
+                DID 的无偏性高度依赖<strong>平行趋势假设</strong>以及<strong>无同期特异性混杂/溢出效应</strong>。然而，① 历史事前趋势平行并不能从逻辑上保证干预后依然平行；② 如果处理组在干预期间恰好叠加了另一项未记录的运营动作或外部冲击，两次做差也无法把它剔除；③ 像 PSM 与 DID 都无法根除随时间变化的<strong>未观测混杂</strong>。相比之下，随机对照 A/B 测试在事前通过随机分配从机制上让两组在一切已观测与未观测特征上同分布，从而为因果效应提供最可靠的无偏估计基准。
+              </p>
+            </div>
+          </details>
+        </section>
+
+        <!-- ==================== 模块底栏导航 ==================== -->
+        <footer class="module-footer">
+          <a href="03-pandas.html" class="footer-nav-link prev">
+            <span class="footer-nav-label">← 前一模块</span>
+            <span class="footer-nav-title">03 Pandas 数据工程</span>
+          </a>
+          <a href="index.html" class="footer-nav-link home">总览目录</a>
+          <a href="05-abtest.html" class="footer-nav-link next">
+            <span class="footer-nav-label">下一模块 →</span>
+            <span class="footer-nav-title">05 A/B 测试与因果推断</span>
+          </a>
+        </footer>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
