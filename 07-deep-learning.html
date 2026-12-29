@@ -49,33 +49,34 @@
     <aside class="sidebar" aria-label="本模块目录">
       <div class="toc-title">模块 07 · 深度学习</div>
       <ul class="toc">
-        <li><a href="#sec-intro">模块导言与演化路线</a></li>
-        <li><a href="#sec-1">7.1 单神经元、MLP 与反向传播</a></li>
-        <li class="toc-sub"><a href="#sec-1-0">单神经元与标量计算图</a></li>
-        <li class="toc-sub"><a href="#sec-1-1">从线性困局到空间折叠</a></li>
-        <li class="toc-sub"><a href="#sec-1-2">向量化反传与自动微分</a></li>
-        <li><a href="#sec-2">7.2 攻克深层网络的训练危机</a></li>
-        <li class="toc-sub"><a href="#sec-2-1">雅可比连乘与激活/初始化</a></li>
-        <li class="toc-sub"><a href="#sec-2-2">归一化层与归约轴选择</a></li>
-        <li class="toc-sub"><a href="#sec-2-3">残差连接与 Pre-LN/Post-LN</a></li>
-        <li><a href="#sec-3">7.3 现代优化器演化链与泛化</a></li>
-        <li class="toc-sub"><a href="#sec-3-1">从 SGD 到 AdamW 的演进</a></li>
-        <li class="toc-sub"><a href="#sec-3-2">调度、梯度裁剪与泛化正则</a></li>
-        <li><a href="#sec-4">7.4 模态归纳偏置与架构演进</a></li>
-        <li class="toc-sub"><a href="#sec-4-1">空间局部性：CNN 与轻量化</a></li>
-        <li class="toc-sub"><a href="#sec-4-2">时序记忆：RNN 到 LSTM</a></li>
-        <li class="toc-sub"><a href="#sec-4-3">全局并行交互：Transformer</a></li>
-        <li><a href="#sec-5">7.5 大规模训练工程与实现</a></li>
-        <li class="toc-sub"><a href="#sec-5-1">混合精度：FP16 与 BF16</a></li>
-        <li class="toc-sub"><a href="#sec-5-2">显存精算与激活重计算</a></li>
-        <li class="toc-sub"><a href="#sec-5-3">分布式并行：DDP/ZeRO/TP/PP</a></li>
-        <li class="toc-sub"><a href="#sec-5-4">PyTorch 实现与核算器</a></li>
-        <li><a href="#sec-qa">思考题（Q1～Q8）</a></li>
+        <li><a href="#sec-intro">模块导言：何时用 DL</a></li>
+        <li><a href="#sec-1">7.1 计算图与反向传播</a></li>
+        <li class="toc-sub"><a href="#sec-1-1">单神经元与标量计算图</a></li>
+        <li class="toc-sub"><a href="#sec-1-2">向量化反传与 Softmax+CE</a></li>
+        <li class="toc-sub"><a href="#sec-1-3">PyTorch Autograd 高频踩坑</a></li>
+        <li><a href="#sec-2">7.2 深层稳定训练三件套</a></li>
+        <li class="toc-sub"><a href="#sec-2-1">激活函数与初始化选型</a></li>
+        <li class="toc-sub"><a href="#sec-2-2">归一化选型与 eval 事故</a></li>
+        <li class="toc-sub"><a href="#sec-2-3">残差连接与梯度高速路</a></li>
+        <li><a href="#sec-3">7.3 优化器、配方与排错</a></li>
+        <li class="toc-sub"><a href="#sec-3-1">SGD → Adam → AdamW</a></li>
+        <li class="toc-sub"><a href="#sec-3-2">现代默认起步配方</a></li>
+        <li class="toc-sub"><a href="#sec-3-3">深度模型训练排错清单</a></li>
+        <li><a href="#sec-4">7.4 主流架构与归纳偏置</a></li>
+        <li class="toc-sub"><a href="#sec-4-1">CNN 与轻量化卷积</a></li>
+        <li class="toc-sub"><a href="#sec-4-2">RNN 与 LSTM 门控</a></li>
+        <li class="toc-sub"><a href="#sec-4-3">Transformer 与自注意力</a></li>
+        <li><a href="#sec-5">7.5 显存、OOM 与分布式</a></li>
+        <li class="toc-sub"><a href="#sec-5-1">混合精度 BF16 vs FP16</a></li>
+        <li class="toc-sub"><a href="#sec-5-2">显存估算与 OOM 急救箱</a></li>
+        <li class="toc-sub"><a href="#sec-5-3">分布式并行选型表</a></li>
+        <li class="toc-sub"><a href="#sec-5-4">PyTorch 实战训练模板</a></li>
+        <li><a href="#sec-qa">思考题与实战自检（Q1～Q8）</a></li>
       </ul>
       <div class="sidebar-meta">
-        <div><strong>模块定位：</strong>独立完整课程（零跨章依赖）</div>
-        <div><strong>数学参考：</strong><a href="00-math-foundations.html">00 数学基础</a>（微积分、线代、数值分析、优化）</div>
-        <div><strong>核心范围：</strong>单神经元 → MLP 反传 → 深层稳定 → 优化泛化 → 现代架构 → 大规模训练</div>
+        <div><strong>模块定位：</strong>工程实战与面试速查</div>
+        <div><strong>数学参考：</strong><a href="00-math-foundations.html#sec-1">00-1 微积分</a> · <a href="00-math-foundations.html#sec-3">00-3 数值稳定</a> · <a href="00-math-foundations.html#sec-4">00-4 最优化</a></div>
+        <div><strong>核心主线：</strong>计算图 → 稳定训练 → 调参排错 → 架构选型 → 显存与并行</div>
       </div>
     </aside>
 
@@ -83,1815 +84,1486 @@
       <div class="content-inner">
         <header class="module-hero">
           <span class="module-badge">MODULE 07 · DEEP LEARNING</span>
-          <h1>深度学习：从单神经元、表示学习到优化动力学与 Transformer</h1>
+          <h1>深度学习：实用原理、训练排错与工程落地</h1>
           <p class="module-subtitle">
-            面对原始图像像素、声学波形与自然语言序列等高维感知信号，单个坐标往往缺乏独立语义，手工设计特征规则迅速触及表达上限。本模块作为完全独立的深度学习课程，沿着“单神经元与链式求导 → 深层可训练性 → 非凸曲面优化与泛化 → 模态归纳偏置 → 大规模训练工程”五阶段路径，系统建立现代深度学习的直觉、数学推导与工程算账能力。
+            深度学习在日常工作中的核心难点往往不在公式推导，而在于：<strong>什么时候该选神经网络而不是树模型、默认超参配方怎么起手、loss 不降或变成 NaN 时先查哪里、选 CNN 还是 Transformer、以及爆显存时按什么顺序急救</strong>。本模块围绕真实建模工作流和面试高频考点，用最少的数学抓住直觉，把篇幅集中给可直接照着做的选型表、排错清单和 PyTorch 模板。
           </p>
           <div class="meta-pills">
-            <span class="meta-pill">计算图与反向传播</span>
-            <span class="meta-pill">Xavier &amp; Kaiming</span>
-            <span class="meta-pill">Norm 与残差流</span>
-            <span class="meta-pill">AdamW 解耦衰减</span>
+            <span class="meta-pill">计算图与 Autograd</span>
+            <span class="meta-pill">BN / LN / 残差</span>
+            <span class="meta-pill">AdamW 默认配方</span>
+            <span class="meta-pill">训练排错 Checklist</span>
             <span class="meta-pill">CNN / LSTM / Transformer</span>
-            <span class="meta-pill">16Φ 显存与并行</span>
+            <span class="meta-pill">16Φ 显存与 OOM 急救</span>
           </div>
           <div class="prerequisites">
-            <strong>可选数学索引：</strong>涉及矩阵求导法则、奇异值分解、条件数与光滑凸优化基础定理时，可按需查阅
-            <a href="00-math-foundations.html#sec-1">00-1 微积分与矩阵微积分</a>、
-            <a href="00-math-foundations.html#sec-2">00-2 线性代数与 SVD</a>、
-            <a href="00-math-foundations.html#sec-3">00-3 数值分析与条件数</a> 与
-            <a href="00-math-foundations.html#sec-4">00-4 最优化与 KKT</a>。
+            <strong>按需数学索引：</strong>本模块不要求先读完推导；若想回查链式求导、log-sum-exp 数值稳定或优化基础，可按需查阅
+            <a href="00-math-foundations.html#sec-1">00-1 微积分与矩阵求导</a>、
+            <a href="00-math-foundations.html#sec-3">00-3 数值计算常识</a> 与
+            <a href="00-math-foundations.html#sec-4">00-4 最优化基础</a>。
           </div>
         </header>
 
         <!-- ==================== 导言 ==================== -->
         <section id="sec-intro">
-          <h2>模块导言：从原始感知信号到分层表示学习</h2>
+          <h2>模块导言：什么时候用深度学习而不是树模型？</h2>
           <p>
-            在传统的统计建模工作流中，人类专家通常先依据领域知识构造出具有判别力的结构化特征（例如用户近 7 日点击率、商品价格分位、订单间隔天数），再交由逻辑回归、支持向量机或梯度提升决策树等模型学习从特征空间到标签空间的映射。在维度适中、每个维度本身携带清晰物理或业务含义的数据表上，这一范式兼具精度、鲁棒性与可解释性。
+            刚接触深度学习时最容易犯的选型错误，是把所有预测任务都丢给神经网络。在真实业务中，<strong>决策树集成（LightGBM / XGBoost / CatBoost）依然是绝大多数结构化表格数据的首选基线</strong>：训练快、对缺失值和量纲不敏感、调参成本低、解释性清楚。
           </p>
           <p>
-            然而，一旦输入变成<strong>原始感知或序列信号</strong>——一张 $224 \times 224 \times 3$ 的 RGB 图像包含约 $1.5 \times 10^5$ 个像素灰度值，一段语音是每秒上万次的振幅采样，一句话是离散 token 的变长组合——单个原始坐标几乎不包含语义。把图中一只猫向右平移两个像素，几乎所有坐标的数值都会剧烈改变，而类别标签保持不变。若仍依赖人工编写边缘、纹理、词袋规则，或在原始坐标上逐轴切分，特征工程成本会迅速失控。
+            深度学习真正拉开差距的地方，在于<strong>输入不是整齐的少量手工特征，而是需要端到端学习表示的高维原始信号或复杂交互</strong>——典型场景包括图像像素、自然语言文本、语音波形、长用户行为序列、多模态联合输入，以及千万级高基数 ID 的 Embedding 交叉（推荐、搜索、广告粗排/精排）。
           </p>
-          <p>
-            深度学习的核心思想十分清晰：<strong>将“特征提取”与“预测决策”合并为同一个可微分的参数化复合函数，通过端到端梯度优化直接从数据中学习分层表示（hierarchical representation）</strong>。循着由简入繁的学习路径，本模块依次解决五道关键问题：
-          </p>
-          <ol>
-            <li><strong>表达与求导</strong>（<a href="#sec-1">7.1 节</a>）：如何突破线性模型的表达边界，并在数百万参数上以与一次前向传播同量级的代价精确算出梯度？</li>
-            <li><strong>深层稳定性</strong>（<a href="#sec-2">7.2 节</a>）：当网络叠到数十乃至数百层时，雅可比矩阵连乘会导致信号爆炸或消失，如何用初始化、归一化与残差结构稳住梯度通道？</li>
-            <li><strong>非凸寻优与泛化</strong>（<a href="#sec-3">7.3 节</a>）：有了稳定梯度后，如何在高维病态峡谷曲面上兼顾收敛速度、训练稳定性与测试集泛化？</li>
-            <li><strong>模态归纳偏置</strong>（<a href="#sec-4">7.4 节</a>）：全连接网络忽略数据几何结构，如何针对图像空间局部性、文本时序依赖和全局长程交互设计 CNN、LSTM 与 Transformer？</li>
-            <li><strong>大规模工程算账</strong>（<a href="#sec-5">7.5 节</a>）：当参数量扩至十亿、百亿级别，单卡显存和算力早已耗尽，如何通过混合精度、激活重计算与分布式并行完成实际训练？</li>
-          </ol>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>评估维度</th>
+                  <th>梯度提升树（GBDT）</th>
+                  <th>深度学习（Neural Network）</th>
+                  <th>工程选型建议</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>典型数据模态</strong></td>
+                  <td>中小规模结构化表格（数字/低基数类别）</td>
+                  <td>图像、文本、语音、视频、长序列、多模态</td>
+                  <td>非结构化信号直接上 DL（优先微调预训练模型）</td>
+                </tr>
+                <tr>
+                  <td><strong>高基数稀疏特征</strong></td>
+                  <td>需手工统计 CTR / 目标编码，容易过拟合或泄漏</td>
+                  <td>天然支持 Embedding Table 与端到端特征交互</td>
+                  <td>亿级 ID / 行为序列场景优先 DL 或 GBDT+Embedding 混合</td>
+                </tr>
+                <tr>
+                  <td><strong>数据量与算力</strong></td>
+                  <td>几千到百万行，CPU 几分钟出强基线</td>
+                  <td>数据量大或有预训练底座时占优，通常需 GPU</td>
+                  <td>表格任务样本 &lt; 10 万行时，先跑 GBDT 基线</td>
+                </tr>
+                <tr>
+                  <td><strong>缺失值与特征缩放</strong></td>
+                  <td>原生处理缺失值，对单调变换/量纲不敏感</td>
+                  <td>必须清洗 NaN/Inf、做归一化或分箱编码</td>
+                  <td>表格直接喂 NN 前一定要排查极端值与缩放</td>
+                </tr>
+                <tr>
+                  <td><strong>迁移学习与增量</strong></td>
+                  <td>难跨任务复用，新数据通常需重训</td>
+                  <td>强迁移能力（预训练 Backbone + 微调），支持在线增量更新</td>
+                  <td>业务有历史文本/图像资产或实时流更新时选 DL</td>
+                </tr>
+                <tr>
+                  <td><strong>部署与排错成本</strong></td>
+                  <td>推理延迟极低、超参少、极少出现梯度崩溃</td>
+                  <td>需关注显存、精度、<code>eval()</code>、服务化量化加速</td>
+                  <td>能用简单模型达标就不要强上重模型</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="intuition-box">
+            <div class="box-title">💡 实战判断口诀</div>
+            <p>拿到一个新任务先问三个问题：<strong>(1) 单个特征本身有没有清晰语义？</strong> 有（如订单金额、用户账龄、7 日转化率）→ 先用 GBDT；没有（如像素 RGB、token ID、采样点振幅）→ 用 DL。<strong>(2) 有没有可复用的预训练底座？</strong> 有图像/文本/语音预训练权重时，即使只有几百条标注样本，微调 DL 也常常远胜手工特征。<strong>(3) 推理延迟和算力预算允许吗？</strong> 线上 QPS 极高、特征是表格型时，先确认 DL 的离线增益能覆盖服务化成本。</p>
+          </div>
 
           <figure class="figure-box">
-            <svg viewBox="0 0 980 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="深度学习五阶段演化路线图">
+            <svg viewBox="0 0 980 268" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 7-0 深度学习实用学习与工程路线图">
               <defs>
-                <marker id="dlArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <marker id="fig0-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
                 </marker>
-                <marker id="dlArrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <marker id="fig0-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
                 </marker>
               </defs>
-              <rect x="10" y="10" width="960" height="260" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-              <text x="490" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">图 7-1 深度学习知识演化主线：每一个模块都源自上一阶段的真实瓶颈</text>
+              <rect x="8" y="8" width="964" height="252" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+              <text x="490" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">图 7-0 深度学习工程实用路线图：从理解梯度到稳定上线</text>
 
-              <!-- Step 0: Bottleneck -->
-              <rect x="26" y="72" width="128" height="118" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="1.8"/>
-              <text x="90" y="96" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">起点瓶颈</text>
-              <text x="90" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">手工特征局限</text>
-              <line x1="42" y1="126" x2="138" y2="126" stroke="#fed7aa" stroke-width="1.2"/>
-              <text x="90" y="146" text-anchor="middle" font-size="10.2" fill="#334155">原始像素 / 波形 /</text>
-              <text x="90" y="162" text-anchor="middle" font-size="10.2" fill="#334155">文本难靠树切分</text>
-              <text x="90" y="178" text-anchor="middle" font-size="9.8" fill="#78350f">需要端到端表示</text>
+              <!-- Node 1: 7.1 -->
+              <rect x="28" y="64" width="166" height="122" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+              <text x="111" y="88" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">7.1 计算图与反传</text>
+              <text x="111" y="109" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">梯度怎么流动</text>
+              <line x1="44" y1="119" x2="178" y2="119" stroke="#bfdbfe" stroke-width="1.2"/>
+              <text x="111" y="139" text-anchor="middle" font-size="10.2" fill="#334155">标量计算图与 XOR</text>
+              <text x="111" y="156" text-anchor="middle" font-size="10.2" fill="#334155">Softmax+CE 合并梯度</text>
+              <text x="111" y="173" text-anchor="middle" font-size="10.2" fill="#1e3a8a">Autograd 四大踩坑</text>
 
-              <line x1="154" y1="131" x2="177" y2="131" stroke="#1d4ed8" stroke-width="2" marker-end="url(#dlArr)"/>
+              <line x1="194" y1="125" x2="215" y2="125" stroke="#1d4ed8" stroke-width="2" marker-end="url(#fig0-arr)"/>
 
-              <!-- Step 1: 7.1 -->
-              <rect x="182" y="72" width="136" height="118" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
-              <text x="250" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">7.1 表达与求导</text>
-              <text x="250" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">MLP 与反传</text>
-              <line x1="198" y1="126" x2="302" y2="126" stroke="#bfdbfe" stroke-width="1.2"/>
-              <text x="250" y="146" text-anchor="middle" font-size="10.2" fill="#334155">XOR → 空间折叠</text>
-              <text x="250" y="162" text-anchor="middle" font-size="10.2" fill="#334155">反向 AD (VJP)</text>
-              <text x="250" y="178" text-anchor="middle" font-size="9.8" fill="#1e3a8a">留隐患：叠深失效</text>
+              <!-- Node 2: 7.2 -->
+              <rect x="220" y="64" width="166" height="122" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+              <text x="303" y="88" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">7.2 稳定训练三件套</text>
+              <text x="303" y="109" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">让深层能训动</text>
+              <line x1="236" y1="119" x2="370" y2="119" stroke="#99f6e4" stroke-width="1.2"/>
+              <text x="303" y="139" text-anchor="middle" font-size="10.2" fill="#334155">激活与 Xavier/Kaiming</text>
+              <text x="303" y="156" text-anchor="middle" font-size="10.2" fill="#334155">BN / LN / RMSNorm</text>
+              <text x="303" y="173" text-anchor="middle" font-size="10.2" fill="#115e59">残差高速路 + eval()</text>
 
-              <line x1="318" y1="131" x2="341" y2="131" stroke="#1d4ed8" stroke-width="2" marker-end="url(#dlArr)"/>
+              <line x1="386" y1="125" x2="407" y2="125" stroke="#1d4ed8" stroke-width="2" marker-end="url(#fig0-arr)"/>
 
-              <!-- Step 2: 7.2 -->
-              <rect x="346" y="72" width="142" height="118" rx="10" fill="#eef2ff" stroke="#4338ca" stroke-width="1.8"/>
-              <text x="417" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#4338ca">7.2 稳定深层训练</text>
-              <text x="417" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">梯度危机的解</text>
-              <line x1="362" y1="126" x2="472" y2="126" stroke="#c7d2fe" stroke-width="1.2"/>
-              <text x="417" y="146" text-anchor="middle" font-size="10.2" fill="#334155">Kaiming / GELU</text>
-              <text x="417" y="162" text-anchor="middle" font-size="10.2" fill="#334155">BN / LN / RMSNorm</text>
-              <text x="417" y="178" text-anchor="middle" font-size="9.8" fill="#312e81">ResNet Pre/Post-LN</text>
+              <!-- Node 3: 7.3 (Highlighted Core) -->
+              <rect x="412" y="56" width="174" height="138" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2.4"/>
+              <rect x="454" y="45" width="90" height="19" rx="9" fill="#b45309"/>
+              <text x="499" y="58" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">日常高频核心</text>
+              <text x="499" y="88" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">7.3 优化与排错</text>
+              <text x="499" y="109" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">默认配方与 Debug</text>
+              <line x1="428" y1="119" x2="570" y2="119" stroke="#fde68a" stroke-width="1.2"/>
+              <text x="499" y="139" text-anchor="middle" font-size="10.2" fill="#334155">AdamW 解耦衰减</text>
+              <text x="499" y="156" text-anchor="middle" font-size="10.2" fill="#334155">Warmup + Cosine + Clip</text>
+              <text x="499" y="173" text-anchor="middle" font-size="10.2" fill="#92400e">单 batch 过拟合与 NaN 表</text>
 
-              <line x1="488" y1="131" x2="511" y2="131" stroke="#1d4ed8" stroke-width="2" marker-end="url(#dlArr)"/>
+              <line x1="586" y1="125" x2="607" y2="125" stroke="#1d4ed8" stroke-width="2" marker-end="url(#fig0-arr)"/>
 
-              <!-- Step 3: 7.3 -->
-              <rect x="516" y="72" width="136" height="118" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
-              <text x="584" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">7.3 寻优与泛化</text>
-              <text x="584" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">现代优化器链</text>
-              <line x1="532" y1="126" x2="636" y2="126" stroke="#99f6e4" stroke-width="1.2"/>
-              <text x="584" y="146" text-anchor="middle" font-size="10.2" fill="#334155">SGD → Momentum</text>
-              <text x="584" y="162" text-anchor="middle" font-size="10.2" fill="#334155">RMSProp → Adam</text>
-              <text x="584" y="178" text-anchor="middle" font-size="9.8" fill="#115e59">AdamW 解耦衰减</text>
+              <!-- Node 4: 7.4 -->
+              <rect x="612" y="64" width="166" height="122" rx="10" fill="#eef2ff" stroke="#4338ca" stroke-width="1.8"/>
+              <text x="695" y="88" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4338ca">7.4 主流架构选型</text>
+              <text x="695" y="109" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">按结构选网络</text>
+              <line x1="628" y1="119" x2="762" y2="119" stroke="#c7d2fe" stroke-width="1.2"/>
+              <text x="695" y="139" text-anchor="middle" font-size="10.2" fill="#334155">CNN 空间局部共享</text>
+              <text x="695" y="156" text-anchor="middle" font-size="10.2" fill="#334155">RNN/LSTM 串行门控</text>
+              <text x="695" y="173" text-anchor="middle" font-size="10.2" fill="#3730a3">Transformer 全局并行</text>
 
-              <line x1="652" y1="131" x2="675" y2="131" stroke="#1d4ed8" stroke-width="2" marker-end="url(#dlArr)"/>
+              <line x1="778" y1="125" x2="799" y2="125" stroke="#1d4ed8" stroke-width="2" marker-end="url(#fig0-arr)"/>
 
-              <!-- Step 4: 7.4 -->
-              <rect x="680" y="72" width="138" height="118" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
-              <text x="749" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">7.4 模态归纳偏置</text>
-              <text x="749" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">结构演进史</text>
-              <line x1="696" y1="126" x2="802" y2="126" stroke="#bfdbfe" stroke-width="1.2"/>
-              <text x="749" y="146" text-anchor="middle" font-size="10.2" fill="#334155">CNN 局部等变</text>
-              <text x="749" y="162" text-anchor="middle" font-size="10.2" fill="#334155">LSTM 加法记忆</text>
-              <text x="749" y="178" text-anchor="middle" font-size="9.8" fill="#1e3a8a">Transformer 并行</text>
+              <!-- Node 5: 7.5 -->
+              <rect x="804" y="64" width="150" height="122" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.8"/>
+              <text x="879" y="88" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">7.5 工程与规模化</text>
+              <text x="879" y="109" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">显存与多卡训练</text>
+              <line x1="820" y1="119" x2="938" y2="119" stroke="#fecaca" stroke-width="1.2"/>
+              <text x="879" y="139" text-anchor="middle" font-size="10.2" fill="#334155">BF16 vs FP16 混精</text>
+              <text x="879" y="156" text-anchor="middle" font-size="10.2" fill="#334155">16Φ 显存与 OOM 急救</text>
+              <text x="879" y="173" text-anchor="middle" font-size="10.2" fill="#991b1b">DDP / ZeRO / 训练模板</text>
 
-              <line x1="818" y1="131" x2="841" y2="131" stroke="#0f766e" stroke-width="2" marker-end="url(#dlArrTeal)"/>
-
-              <!-- Step 5: 7.5 -->
-              <rect x="846" y="72" width="108" height="118" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.8"/>
-              <text x="900" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">7.5 大规模工程</text>
-              <text x="900" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">训练算账</text>
-              <line x1="858" y1="126" x2="942" y2="126" stroke="#fecaca" stroke-width="1.2"/>
-              <text x="900" y="146" text-anchor="middle" font-size="10.2" fill="#334155">FP16 / BF16</text>
-              <text x="900" y="162" text-anchor="middle" font-size="10.2" fill="#334155">16Φ 显存核算</text>
-              <text x="900" y="178" text-anchor="middle" font-size="9.8" fill="#991b1b">DDP/ZeRO/TP/PP</text>
-
-              <!-- Bottom synthesis bar -->
-              <rect x="26" y="212" width="928" height="40" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5,3"/>
-              <text x="490" y="230" text-anchor="middle" font-size="11.2" font-weight="600" fill="#334155">
-                核心脉络：可微复合函数（7.1）→ 让梯度稳传百层（7.2）→ 在病态高维曲面有效更新（7.3）→ 贴合数据几何结构（7.4）→ 跨越单卡显存算力上限（7.5）
-              </text>
-              <text x="490" y="245" text-anchor="middle" font-size="10.2" fill="#64748b">
-                五阶段闭环：单神经元与计算图基础 → 深层数值稳定 → 自适应寻优与正则 → CNN/LSTM/Transformer 架构 → 分布式训练显存与通信精算
-              </text>
+              <!-- Bottom practical loop bar -->
+              <path d="M 879 186 L 879 224 L 499 224 L 499 199" fill="none" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#fig0-arr-teal)"/>
+              <rect x="28" y="208" width="420" height="32" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+              <text x="238" y="228" text-anchor="middle" font-size="10.8" fill="#334155">落地原则：先跑通最小基线（单 batch 过拟合）→ 套默认配方 → 按指标定位瓶颈</text>
+              <rect x="524" y="208" width="336" height="32" rx="6" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+              <text x="692" y="228" text-anchor="middle" font-size="10.5" fill="#0f766e">OOM / 慢训练 / NaN 异常会反复回溯到 7.3 与 7.5 排查表</text>
             </svg>
-            <figcaption><strong>图 7-1：</strong>深度学习五阶段演进路线图。比起孤立记忆组件名词，更有效的视角是追踪每个技术究竟修复了前一阶段的哪一个失效模式。</figcaption>
+            <figcaption><strong>图 7-0</strong>：全章按工程使用顺序组织。7.1～7.2 建立梯度与稳定训练直觉，7.3 给出日常训练最常用的默认配方与排错清单，7.4 解决架构选型，7.5 负责显存估算、OOM 急救、多卡并行与可直接复用的训练脚本。</figcaption>
           </figure>
         </section>
 
         <!-- ==================== 7.1 ==================== -->
         <section id="sec-1">
-          <h2>7.1 从单神经元、多层感知机（MLP）到反向传播</h2>
+          <h2>7.1 神经元、计算图与反向传播核心直觉</h2>
           <p>
-            任何深层神经网络，都可以拆解为最基础的“线性加权 + 非线性激活”计算单元，再通过可微分的复合图连接起来。本节遵循由简入繁的路径：先从<strong>单个神经元</strong>与<strong>标量计算图</strong>建立链式法则的直观手感，再通过异或（XOR）问题观察隐藏层“空间折叠”的几何力量，最后完成<strong>小批量向量化前向/反向传播</strong>与<strong>自动微分（VJP vs JVP）</strong>的完整推演。
+            日常写 PyTorch 时你不需要手推反向传播，但你必须清楚<strong>梯度是怎么一步步往回传的、哪里会截断、哪里会数值溢出</strong>。否则遇到梯度为 <code>None</code>、<code>loss = NaN</code> 或显存莫名暴涨时，只能盲目猜。
           </p>
 
-          <h3 id="sec-1-0">单神经元模型、标量计算图与局部导数</h3>
+          <h3 id="sec-1-1">单神经元、标量计算图与为什么必须有非线性</h3>
           <p>
-            给定单个样本的特征向量 $x \in \mathbb{R}^{n}$ 与二分类标签 $y \in \{0,1\}$，最简单的神经元就是<strong>逻辑回归单元</strong>：先做仿射变换得到 logit，再经非线性激活函数输出预测概率 $a = \hat{y} \in (0, 1)$，最后用二元交叉熵度量预测误差：
+            一个单神经元只做两步：先做线性加权求和 $z = w^\top x + b$，再套一个非线性激活函数 $a = \sigma(z)$。为什么不能省掉 $\sigma$？最直观的反例是 <strong>XOR（异或）</strong>：四个点 $(0,0)\to 0$、$(1,1)\to 0$、$(0,1)\to 1$、$(1,0)\to 1$ 在二维平面上无法用任何一条直线分开。哪怕你把 100 层纯线性层叠在一起，复合结果依然只是一个矩阵乘法：
           </p>
-          $$
-          z = w^\top x + b, \qquad a = g(z) = \sigma(z) = \frac{1}{1 + e^{-z}}, \qquad \mathcal{L}(a, y) = -\big[y\ln a + (1-y)\ln(1-a)\big].
-          $$
           <p>
-            在训练时，我们需要回答一个朴素问题：“若将参数 $w_j$ 或 $b$ 微微调大一点，损失 $\mathcal{L}$ 会变大还是变小、变化多快？”在直接面对高维矩阵之前，先看一个只含标量加乘的<strong>计算图（Computation Graph）</strong>例子，就能彻底掌握反向传播的本质：每步只算一个节点的<strong>局部导数</strong>，再用链式法则把上游灵敏度乘回来。
+            $$W_L (\cdots W_2 (W_1 x)) = (W_L \cdots W_2 W_1) x = W_{\text{eff}} x$$
+          </p>
+          <p>
+            表达能力与单层线性回归完全等价。只有每层之间插入非线性激活（如 ReLU），网络才能把输入空间逐段“折弯”，用两层隐藏神经元就能轻松分开 XOR（例如第一层分别检测 $x_1+x_2$ 与 $x_1-x_2$ 并用 ReLU 截断负半轴，第二层再线性组合）。
           </p>
 
-          <div class="intuition-box">
-            <div class="box-title">标量计算图热身：前向求值与反向局部导数（$J(a, b, c) = 3(a + bc)$）</div>
-            <p>
-              将函数拆解为三个基本节点：$u = bc$、$v = a + u$、$J = 3v$。取具体数值 $a=5, b=3, c=2$：
-            </p>
-            <svg viewBox="0 0 880 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="标量计算图 J(a,b,c)=3(a+bc) 前向与反向局部导数示意">
+          <p>
+            反向传播的本质就是<strong>在计算图上从终点到起点应用链式法则，并且缓存前向中间值避免重复计算</strong>。以最简单的标量神经元损失 $L = \frac{1}{2}(\sigma(w x + b) - y)^2$（设 $z = wx+b,\ a=\sigma(z),\ e=a-y$）为例，图 7-1 展示了前向求值与反向回传的完整对称结构：
+          </p>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 980 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 7-1 单神经元标量计算图的前向与反向传播">
               <defs>
-                <marker id="scFwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <marker id="fig1-fwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
                 </marker>
-                <marker id="scBwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <marker id="fig1-bwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
                 </marker>
               </defs>
-              <rect x="6" y="6" width="868" height="143" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+              <rect x="8" y="8" width="964" height="234" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+              <text x="490" y="34" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">图 7-1 标量计算图：蓝线前向缓存中间值，红线反向按「上游梯度 × 局部导数」回传</text>
+
               <!-- Inputs -->
-              <rect x="28" y="24" width="110" height="40" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.4"/>
-              <text x="83" y="42" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">a = 5</text>
-              <text x="83" y="57" text-anchor="middle" font-size="9.8" fill="#b91c1c">dJ/da = 3×1 = 3</text>
+              <rect x="30" y="72" width="68" height="36" rx="7" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+              <text x="64" y="95" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">w, x</text>
+              <rect x="30" y="138" width="68" height="36" rx="7" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+              <text x="64" y="161" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">b</text>
 
-              <rect x="28" y="88" width="110" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.4"/>
-              <text x="83" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">b = 3, c = 2</text>
-              <text x="83" y="123" text-anchor="middle" font-size="9.8" fill="#b91c1c">dJ/db = 6, dJ/dc = 9</text>
+              <!-- Mul node -->
+              <circle cx="195" cy="90" r="26" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+              <text x="195" y="95" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">×</text>
+              <text x="195" y="54" text-anchor="middle" font-size="10.2" fill="#334155">u = wx</text>
 
-              <!-- u = bc -->
-              <rect x="220" y="86" width="140" height="48" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
-              <text x="290" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">u = b · c = 6</text>
-              <text x="290" y="123" text-anchor="middle" font-size="9.8" fill="#b91c1c">dJ/du = 3</text>
+              <!-- Add node -->
+              <circle cx="340" cy="118" r="26" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+              <text x="340" y="123" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">+</text>
+              <text x="340" y="82" text-anchor="middle" font-size="10.2" fill="#334155">z = u + b</text>
 
-              <!-- v = a + u -->
-              <rect x="448" y="52" width="150" height="52" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.5"/>
-              <text x="523" y="73" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">v = a + u = 11</text>
-              <text x="523" y="91" text-anchor="middle" font-size="9.8" fill="#b91c1c">dJ/dv = 3</text>
+              <!-- Act node -->
+              <rect x="456" y="92" width="96" height="52" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+              <text x="504" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">σ(z)</text>
+              <text x="504" y="134" text-anchor="middle" font-size="9.8" fill="#115e59">局部 σ'(z)</text>
 
-              <!-- J = 3v -->
-              <rect x="688" y="52" width="156" height="52" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.6"/>
-              <text x="766" y="73" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">J = 3v = 33</text>
-              <text x="766" y="91" text-anchor="middle" font-size="9.8" fill="#7f1d1d">终点：dJ/dJ = 1</text>
+              <!-- Sub node -->
+              <circle cx="646" cy="118" r="26" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+              <text x="646" y="123" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">−</text>
+              <text x="646" y="82" text-anchor="middle" font-size="10.2" fill="#334155">e = a − y</text>
+              <rect x="614" y="176" width="64" height="32" rx="7" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+              <text x="646" y="197" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">y</text>
+
+              <!-- Loss node -->
+              <rect x="760" y="90" width="110" height="56" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.8"/>
+              <text x="815" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">L = ½ e²</text>
+              <text x="815" y="133" text-anchor="middle" font-size="9.8" fill="#991b1b">终点 dL/dL = 1</text>
 
               <!-- Forward arrows -->
-              <line x1="138" y1="44" x2="444" y2="66" stroke="#1d4ed8" stroke-width="1.7" marker-end="url(#scFwd)"/>
-              <text x="292" y="45" text-anchor="middle" font-size="9.6" fill="#1e3a8a">∂v/∂a = 1</text>
-              <line x1="138" y1="106" x2="216" y2="106" stroke="#1d4ed8" stroke-width="1.7" marker-end="url(#scFwd)"/>
-              <text x="177" y="99" text-anchor="middle" font-size="9.4" fill="#1e3a8a">∂u/∂b=c, ∂u/∂c=b</text>
-              <line x1="360" y1="106" x2="444" y2="85" stroke="#1d4ed8" stroke-width="1.7" marker-end="url(#scFwd)"/>
-              <text x="400" y="88" text-anchor="middle" font-size="9.6" fill="#1e3a8a">∂v/∂u = 1</text>
-              <line x1="598" y1="72" x2="684" y2="72" stroke="#1d4ed8" stroke-width="1.7" marker-end="url(#scFwd)"/>
-              <text x="641" y="65" text-anchor="middle" font-size="9.6" fill="#1e3a8a">∂J/∂v = 3</text>
+              <line x1="98" y1="90" x2="164" y2="90" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#fig1-fwd)"/>
+              <line x1="221" y1="95" x2="310" y2="112" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#fig1-fwd)"/>
+              <line x1="98" y1="156" x2="311" y2="125" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#fig1-fwd)"/>
+              <line x1="366" y1="118" x2="451" y2="118" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#fig1-fwd)"/>
+              <line x1="552" y1="118" x2="615" y2="118" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#fig1-fwd)"/>
+              <line x1="646" y1="176" x2="646" y2="148" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#fig1-fwd)"/>
+              <line x1="672" y1="118" x2="755" y2="118" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#fig1-fwd)"/>
 
-              <!-- Backward arrows -->
-              <line x1="684" y1="88" x2="602" y2="88" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#scBwd)"/>
-              <line x1="444" y1="95" x2="364" y2="118" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#scBwd)"/>
-              <line x1="216" y1="118" x2="142" y2="118" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#scBwd)"/>
-              <line x1="444" y1="74" x2="142" y2="52" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#scBwd)"/>
+              <!-- Backward arrows (below) -->
+              <line x1="760" y1="152" x2="672" y2="152" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#fig1-bwd)"/>
+              <text x="716" y="167" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">δ_e = e</text>
+
+              <line x1="615" y1="152" x2="552" y2="152" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#fig1-bwd)"/>
+              <text x="584" y="167" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">δ_a = e</text>
+
+              <line x1="456" y1="152" x2="366" y2="152" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#fig1-bwd)"/>
+              <text x="411" y="167" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">δ_z = e·σ'(z)</text>
+
+              <line x1="312" y1="142" x2="218" y2="122" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#fig1-bwd)"/>
+              <text x="262" y="150" text-anchor="middle" font-size="9.8" font-weight="700" fill="#b91c1c">δ_u = δ_z</text>
+
+              <line x1="168" y1="112" x2="98" y2="112" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#fig1-bwd)"/>
+              <text x="134" y="128" text-anchor="middle" font-size="9.8" font-weight="700" fill="#b91c1c">∂L/∂w = δ_z·x</text>
+
+              <line x1="315" y1="140" x2="103" y2="180" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#fig1-bwd)"/>
+              <text x="220" y="190" text-anchor="middle" font-size="9.8" font-weight="700" fill="#b91c1c">∂L/∂b = δ_z</text>
+
+              <!-- Summary badge -->
+              <rect x="886" y="76" width="70" height="84" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+              <text x="921" y="99" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">算子口诀</text>
+              <text x="921" y="117" text-anchor="middle" font-size="9.3" fill="#334155">+ 原样分发</text>
+              <text x="921" y="133" text-anchor="middle" font-size="9.3" fill="#334155">× 互换输入</text>
+              <text x="921" y="149" text-anchor="middle" font-size="9.3" fill="#334155">f 乘 f'(x)</text>
+              <text x="490" y="226" text-anchor="middle" font-size="10.5" fill="#475569">关键工程含义：前向算子必须保存输入/输出激活值（如 x、z）供反向使用——这就是训练比推理更吃显存的根本原因。</text>
             </svg>
-            <p>
-              <strong>数值校验（直观理解导数）：</strong>从右向左只需一步步相乘——$\frac{dJ}{dv} = 3$，$\frac{dJ}{da} = 3 \times 1 = 3$，$\frac{dJ}{du} = 3 \times 1 = 3$，$\frac{dJ}{db} = \frac{dJ}{du}\frac{\partial u}{\partial b} = 3 \times c = 6$，$\frac{dJ}{dc} = \frac{dJ}{du}\frac{\partial u}{\partial c} = 3 \times b = 9$。若将 $b$ 从 $3$ 增大到 $3.001$，则 $u$ 增至 $6.002$、$v$ 增至 $11.002$、$J$ 增至 $33.006$，增量比恰好为 $0.006/0.001 = 6$。
-            </p>
-          </div>
+            <figcaption><strong>图 7-1</strong>：标量计算图前反向传播。每个节点只做局部求导，反向传播只需遍历一次图（复杂度与一次前向同量级，约 2 倍 FLOPs）。如果前向使用了某个张量，PyTorch 默认会把它缓存在显存里直到 <code>backward()</code> 结束。</figcaption>
+          </figure>
 
+          <h3 id="sec-1-2">小批量向量化反传总结与 Softmax+CE 合并数值稳定</h3>
           <p>
-            把同一套局部导数规则套用到刚才的<strong>单样本逻辑回归神经元</strong>上，每一步依然只是一元求导：
-          </p>
-          $$
-          da \equiv \frac{\partial \mathcal{L}}{\partial a} = -\frac{y}{a} + \frac{1-y}{1-a} = \frac{a - y}{a(1-a)}, \qquad
-          \frac{da}{dz} = \sigma'(z) = a(1-a),
-          $$
-          $$
-          dz \equiv \frac{\partial \mathcal{L}}{\partial z} = da \cdot \frac{da}{dz} = a - y, \qquad
-          dw_j \equiv \frac{\partial \mathcal{L}}{\partial w_j} = x_j \cdot dz, \qquad
-          db \equiv \frac{\partial \mathcal{L}}{\partial b} = dz.
-          $$
-          <p>
-            可以看到，$a(1-a)$ 在分子与分母中精确抵消，留下极其简洁的误差项 $dz = a - y$；参数更新只需沿着负梯度方向走一小步：$w \leftarrow w - \alpha\, dw$、$b \leftarrow b - \alpha\, db$（其中 $\alpha$ 为学习率）。理解了这个单节点闭环，就已经抓住了深度学习反向传播的灵魂。
+            实际训练永远按 mini-batch 矩阵运算执行（设批次大小 $B$，输入 $X \in \mathbb{R}^{B \times d_{\text{in}}}$，权重 $W \in \mathbb{R}^{d_{\text{in}} \times d_{\text{out}}}$，偏置 $b \in \mathbb{R}^{d_{\text{out}}}$，损失 $L$ 为标量）。工程中你只要记住下面这张“反向公式速查表”，形状永远不会对齐错（矩阵求导约定见 <a href="00-math-foundations.html#sec-1">00-1 微积分与矩阵求导</a>）：
           </p>
 
-          <h3 id="sec-1-1">从线性困局到隐藏层与“空间折叠”</h3>
-          <p>
-            考虑最简单的二元布尔函数——<strong>异或（XOR）</strong>：输入 $x = (x_1, x_2) \in \{0, 1\}^2$，当 $(0,0)$ 和 $(1,1)$ 时输出 $0$，当 $(0,1)$ 和 $(1,0)$ 时输出 $1$。一个单层感知机（或逻辑回归）计算 $f(x) = \mathbf{1}(w_1 x_1 + w_2 x_2 + b \gt 0)$，其决策边界是平面上的一条直线。然而在平面几何中，找不到任何一条直线能把对角的 $(0,0),(1,1)$ 与 $(0,1),(1,0)$ 彻底分开。
-          </p>
-          <p>
-            一个直观的补救念头是：既然一层线性映射表达力不足，我们把两层线性变换叠起来，即 $f(x) = W^{(2)}(W^{(1)} x + b^{(1)}) + b^{(2)}$，能否增强表达力？答案是否定的。矩阵乘法满足结合律，上述复合函数等价于：
-          </p>
-          $$
-          f(x) = \underbrace{\big(W^{(2)} W^{(1)}\big)}_{W_{\text{eff}}} x + \underbrace{\big(W^{(2)} b^{(1)} + b^{(2)}\big)}_{b_{\text{eff}}}
-          $$
-          <p>
-            无论叠加多少层，只要缺少<strong>非线性激活函数</strong>，整个网络依然坍缩为单一仿射变换，决策边界仍是一条直线。解决异或困局的钥匙非常简单：在隐藏层后施加逐元素非线性映射（例如 $\mathrm{ReLU}(z) = \max(0, z)$），构成<strong>多层感知机（MLP）</strong>：
-          </p>
-          $$
-          h = \mathrm{ReLU}(W^{(1)} x + b^{(1)}), \qquad \hat{y} = W^{(2)} h + b^{(2)}
-          $$
-
-          <div class="intuition-box">
-            <div class="box-title">具体构造：两个 ReLU 神经元如何解开 XOR</div>
-            <p>
-              令隐藏层参数为
-              $W^{(1)} = \begin{bmatrix} 1 &amp; 1 \\ 1 &amp; 1 \end{bmatrix}$、
-              $b^{(1)} = \begin{bmatrix} 0 \\ -1 \end{bmatrix}$，
-              输出层参数为 $W^{(2)} = \begin{bmatrix} 1 &amp; -2 \end{bmatrix}$、$b^{(2)} = 0$。
-              代入四个输入点即可直接验证：
-            </p>
-            <ul>
-              <li>$(0, 0) \mapsto z^{(1)} = (0, -1)^T \xrightarrow{\mathrm{ReLU}} h = (0, 0)^T \mapsto \hat{y} = 0$；</li>
-              <li>$(0, 1) \mapsto z^{(1)} = (1, 0)^T \xrightarrow{\mathrm{ReLU}} h = (1, 0)^T \mapsto \hat{y} = 1$；</li>
-              <li>$(1, 0) \mapsto z^{(1)} = (1, 0)^T \xrightarrow{\mathrm{ReLU}} h = (1, 0)^T \mapsto \hat{y} = 1$；</li>
-              <li>$(1, 1) \mapsto z^{(1)} = (2, 1)^T \xrightarrow{\mathrm{ReLU}} h = (2, 1)^T \mapsto \hat{y} = 2 - 2 = 0$。</li>
-            </ul>
-            <p>
-              观察隐藏表示 $h$：两个原本位于不同对角线上的点 $(0,1)$ 与 $(1,0)$ 被非线性映射<strong>折叠并重合</strong>到了同一点 $(1,0)$，此时三个点 $(0,0),(1,0),(2,1)$ 在新空间中已完全线性可分。
-            </p>
-          </div>
-
-          <p>
-            将这个几何图像推广到高维空间，就能准确理解“深度”究竟带来了什么。理论上有著名的<strong>万能逼近定理（Universal Approximation Theorem）</strong>：只要隐藏层宽度足够大，一个含非常数、有界连续激活函数（后续亦推广至 ReLU）的单隐层前馈网络，即可在紧集 $K \subset \mathbb{R}^d$ 上以任意精度逼近任意连续函数。然而，在教科书视角下必须清醒地指出该定理的<strong>三条边界</strong>：
-          </p>
-          <ul>
-            <li>它仅是一个<strong>存在性定理</strong>，并不保证所需神经元数量可控——逼近某些高度振荡的复合函数时，浅层网络的宽度可能随输入维度 $d$ 呈指数级增长；</li>
-            <li>它不保证有限样本下能够<strong>泛化</strong>；</li>
-            <li>它更不保证基于梯度下降的优化算法能<strong>找到</strong>那组理论权重。</li>
-          </ul>
-          <p>
-            相比之下，用 <strong>ReLU 分段线性“空间折叠”</strong>（Montúfar 等人，2014）可以更直观地解释深层网络的参数效率：每一层 ReLU 网络实质上都在把输入空间沿若干超平面折叠，后续层再对已经折叠好的区域继续切分。对于深度为 $L$、每层宽度为 $n \ge d$ 的 ReLU 网络，其能够切分出的独立线性区域数下界可达：
-          </p>
-          $$
-          N_{\text{regions}} \ge \left(\prod_{\ell=1}^{L-1} \left\lfloor \frac{n}{d} \right\rfloor^{d}\right) \sum_{j=0}^{d} \binom{n}{j}
-          $$
-          <p>
-            可见线性区域数随<strong>深度 $L$ 呈指数级增长</strong>，而随同参数预算下的浅层宽度仅呈多项式级增长（$O(n^d)$）。这正是深度学习之所以“深”的几何根源：每一层都在复用前一层折叠出的对称结构，以远低于浅层宽网络的参数量表达复杂的分层特征。
-          </p>
-
-          <h3 id="sec-1-2">向量化前向/反向传播与自动微分（AD）</h3>
-          <p>
-            一旦我们构造了含数百万参数 $\theta \in \mathbb{R}^P$ 的深层网络并定义了标量损失 $L(\theta)$，下一个紧迫问题便是：<strong>如何算出梯度 $\nabla_\theta L \in \mathbb{R}^P$？</strong>
-          </p>
-          <p>
-            最朴素的基线是<a href="00-math-foundations.html#sec-3">数学基础（00-3 数值分析）</a>中的有限差分法 $\frac{L(\theta + h e_i) - L(\theta)}{h}$。这种方法不仅受截断误差与浮点舍入误差的双重制约，更致命的是它需要 $P+1$ 次完整的前向计算——当 $P = 10^8$ 时，算完一步梯度需要做一亿次前向传播，在工程上完全不可行。
-          </p>
-          <p>
-            因此必须利用复合函数结构的<strong>自动微分（Automatic Differentiation, AD）</strong>。它将计算拆解为有向无环图（计算图）上的基础算子，精确应用链式法则。依据矩阵连乘结合顺序的不同，存在两种模式：
-          </p>
           <div class="table-wrap">
             <table class="compare-table">
               <thead>
                 <tr>
-                  <th>求导模式</th>
-                  <th>雅可比链结合方向</th>
-                  <th>单次传播算得</th>
-                  <th>典型开销与适用场景</th>
+                  <th>常见层 / 算子</th>
+                  <th>前向计算</th>
+                  <th>已知上游梯度 $G$，反向梯度</th>
+                  <th>形状检查 / 工程记忆点</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>有限差分（数值微分）</strong></td>
-                  <td>无结构黑盒扰动</td>
-                  <td>1 个方向导数（含截断/舍入误差）</td>
-                  <td>需要 $O(P)$ 次前向；仅用于小规模梯度校验（<code>gradcheck</code>）</td>
+                  <td><strong>Linear</strong></td>
+                  <td>$Z = XW + b$</td>
+                  <td>$\nabla_X L = G W^\top$，$\nabla_W L = X^\top G$，$\nabla_b L = \sum_{\text{batch}} G$</td>
+                  <td>梯度形状永远与对应参数/激活张量<strong>完全一致</strong></td>
                 </tr>
                 <tr>
-                  <td><strong>前向模式 AD（JVP）</strong></td>
-                  <td>$J_L (J_{L-1} (\cdots (J_1 v)))$</td>
-                  <td>雅可比-向量积 $J v$（输入 1 列）</td>
-                  <td>完整雅可比需 $O(n_{\text{in}})$ 次；适合输入维度极低、输出维度极高（$n_{\text{in}} \ll n_{\text{out}}$）</td>
+                  <td><strong>ReLU</strong></td>
+                  <td>$A = \max(0, Z)$</td>
+                  <td>$\nabla_Z L = G \odot \mathbf{1}_{Z \gt 0}$</td>
+                  <td>门控开关：负区梯度直接归零（可能导致神经元“死亡”）</td>
                 </tr>
                 <tr>
-                  <td><strong>反向模式 AD（VJP / 反传）</strong></td>
-                  <td>$(((v^T J_L) J_{L-1}) \cdots) J_1$</td>
-                  <td>向量-雅可比积 $v^T J$（输出 1 行）</td>
-                  <td>标量损失（$n_{\text{out}} = 1$）仅需 <strong>1 次前向 + 1 次反向</strong>（代价与 $P$ 无关），是深度学习的基石</td>
+                  <td><strong>Elementwise Add（残差）</strong></td>
+                  <td>$Y = A + B$</td>
+                  <td>$\nabla_A L = G$，$\nabla_B L = G$</td>
+                  <td>梯度原样拷贝给两条分支，这就是残差能保梯度的原因</td>
+                </tr>
+                <tr>
+                  <td><strong>Softmax + CrossEntropy</strong></td>
+                  <td>$p = \mathrm{softmax}(z),\ L = -\sum y_c \log p_c$</td>
+                  <td>$\nabla_z L = p - y$（batch 平均再除以 $B$）</td>
+                  <td>两者合并后中间的指数雅可比项完全抵消，极简洁且稳定</td>
+                </tr>
+                <tr>
+                  <td><strong>Embedding Lookup</strong></td>
+                  <td>查表取出 $E[\text{idx}]$</td>
+                  <td>仅将上游梯度累加回被选中的行（稀疏梯度）</td>
+                  <td>未出现的 ID 该步梯度为 0；大词表注意优化器状态占用</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p>
-            注意这一核心权衡：反向模式 AD 以<strong>空间换时间</strong>——为了在反向传播时计算各节点的局部导数，必须在前向传播期间把中间激活值（如线性层输入 $h$、激活层输入 $z$）缓存在显存中。这一显存开销将在 <a href="#sec-5-2">7.5.2 节</a>直接决定我们能训练多大的批量与模型。
-          </p>
 
           <div class="derivation-box">
-            <div class="box-title">推导 7-1：双层 MLP + Softmax 交叉熵的反向传播（单样本与小批量）</div>
+            <div class="box-title">🧮 Softmax + CrossEntropy 为什么绝对不要分开写？</div>
+            <p>如果先单独写 <code>p = torch.softmax(logits, dim=-1)</code> 再算 <code>-torch.log(p)</code>，会同时踩两个坑：一是 <code>logits = 100</code> 时 $\exp(100)$ 直接上溢成 <code>Inf</code>；二是某个类别概率极小时 <code>log(0)</code> 直接炸成 <code>-Inf</code> 或 <code>NaN</code>（详见 <a href="00-math-foundations.html#sec-3">00-3 数值计算常识</a>）。</p>
+            <p>标准做法是把两者合并，并先减去每行最大值 $m = \max_j z_j$（Log-Sum-Exp 技巧，结果数学上严格不变）：</p>
             <p>
-              借助<a href="00-math-foundations.html#sec-1">数学基础（00-1 微积分与矩阵微积分）</a>中的链式法则与雅可比形状匹配原则（约定分母布局：参数梯度与参数矩阵形状完全一致），考虑如下单样本前向计算：
+              $$\log p_c = (z_c - m) - \log \sum_{j=1}^C e^{z_j - m}, \qquad \frac{\partial L}{\partial z} = p - y$$
             </p>
-            $$
-            \begin{aligned}
-              z^{(1)} &amp;= W^{(1)} x + b^{(1)} \in \mathbb{R}^{d_h}, &amp;\quad h^{(1)} &amp;= \sigma(z^{(1)}) \in \mathbb{R}^{d_h}, \\
-              z^{(2)} &amp;= W^{(2)} h^{(1)} + b^{(2)} \in \mathbb{R}^{C}, &amp;\quad p &amp;= \mathrm{softmax}(z^{(2)}) \in \mathbb{R}^{C}, \\
-              L &amp;= -\sum_{k=1}^{C} y_k \ln p_k \in \mathbb{R},
-            \end{aligned}
-            $$
-            <p>其中 $y \in \{0,1\}^C$ 为 one-hot 真实标签，$\sum_{k=1}^{C} y_k = 1$，$p_k = \frac{e^{z_k^{(2)}}}{\sum_{j=1}^{C} e^{z_j^{(2)}}}$。</p>
-
-            <p><strong>第 1 步：输出层误差信号 $\delta^{(2)} = \frac{\partial L}{\partial z^{(2)}}$。</strong>
-            直接对单个分量 $z_i^{(2)}$ 求偏导：</p>
-            $$
-            \frac{\partial L}{\partial z_i^{(2)}} = -\sum_{k=1}^{C} y_k \frac{\partial \ln p_k}{\partial z_i^{(2)}} = -\sum_{k=1}^{C} y_k \left( \delta_{ik} - p_i \right) = -y_i + p_i \underbrace{\sum_{k=1}^{C} y_k}_{=1} = p_i - y_i.
-            $$
-            <p>（其中用到 Softmax 的对数导数 $\frac{\partial \ln p_k}{\partial z_i^{(2)}} = \delta_{ik} - p_i$，$\delta_{ik}$ 为克罗内克符号，当 $i=k$ 时取 1，否则取 0。）写成向量形式即极其简洁的：</p>
-            $$
-            \delta^{(2)} = \frac{\partial L}{\partial z^{(2)}} = p - y \in \mathbb{R}^{C}.
-            $$
-            <p><em>关键直觉</em>：单独看 Softmax 的雅可比是 $\mathrm{diag}(p) - pp^T$，单独看交叉熵导数是 $-y / p$，两者相乘后 $p$ 在分母的奇点精确消去，不仅表达优雅，也避免了分类初期 $p \approx 0$ 时的数值爆炸。</p>
-
-            <p><strong>第 2 步：输出层参数梯度。</strong>
-            由 $z_i^{(2)} = \sum_{j=1}^{d_h} W_{ij}^{(2)} h_j^{(1)} + b_i^{(2)}$ 与链式法则：</p>
-            $$
-            \frac{\partial L}{\partial W_{ij}^{(2)}} = \frac{\partial L}{\partial z_i^{(2)}} \frac{\partial z_i^{(2)}}{\partial W_{ij}^{(2)}} = \delta_i^{(2)} h_j^{(1)}
-            \;\Longrightarrow\;
-            \frac{\partial L}{\partial W^{(2)}} = \delta^{(2)} \big(h^{(1)}\big)^T \in \mathbb{R}^{C \times d_h},
-            $$
-            $$
-            \frac{\partial L}{\partial b^{(2)}} = \delta^{(2)} \in \mathbb{R}^{C}.
-            $$
-
-            <p><strong>第 3 步：误差向隐藏层回传（VJP）。</strong>
-            先穿过线性变换 $W^{(2)}$，再穿过逐元素激活函数 $\sigma$：</p>
-            $$
-            \frac{\partial L}{\partial h_j^{(1)}} = \sum_{i=1}^{C} \frac{\partial L}{\partial z_i^{(2)}} W_{ij}^{(2)}
-            \;\Longrightarrow\;
-            \frac{\partial L}{\partial h^{(1)}} = \big(W^{(2)}\big)^T \delta^{(2)} \in \mathbb{R}^{d_h},
-            $$
-            $$
-            \delta^{(1)} = \frac{\partial L}{\partial z^{(1)}} = \Big(\big(W^{(2)}\big)^T \delta^{(2)}\Big) \odot \sigma'\big(z^{(1)}\big) \in \mathbb{R}^{d_h},
-            $$
-            <p>其中 $\odot$ 表示逐元素乘积（Hadamard 积）。于是第一层参数梯度拥有完全对称的形式：</p>
-            $$
-            \frac{\partial L}{\partial W^{(1)}} = \delta^{(1)} x^T \in \mathbb{R}^{d_h \times d_{\text{in}}}, \qquad
-            \frac{\partial L}{\partial b^{(1)}} = \delta^{(1)} \in \mathbb{R}^{d_h}.
-            $$
-
-            <p><strong>第 4 步：小批量（batch size $= B$）推广。</strong>
-            工程实现通常将 $B$ 个样本按行堆叠为 $X \in \mathbb{R}^{B \times d_{\text{in}}}$，前向 $Z = X W^T + \mathbf{1} b^T$，平均损失 $L = \frac{1}{B}\sum_{b=1}^{B} \ell_b$。此时上游梯度 $\Delta^{(2)} = \frac{1}{B}(P - Y) \in \mathbb{R}^{B \times C}$，权重梯度自然变为矩阵乘法（内部对 $B$ 个样本求和）：</p>
-            $$
-            \frac{\partial L}{\partial W^{(2)}} = \big(\Delta^{(2)}\big)^T H^{(1)}, \qquad
-            \frac{\partial L}{\partial b^{(2)}} = \sum_{b=1}^{B} \Delta_{b,:}^{(2)}, \qquad
-            \Delta^{(1)} = \big(\Delta^{(2)} W^{(2)}\big) \odot \sigma'\big(Z^{(1)}\big).
-            $$
             <div class="derivation-takeaway">
-              <strong>核心结论（三个局部规则）：</strong>每一个全连接层在反向传播中只做三件事——拿上游误差 $\delta$ 与缓存的本层输入做外积得到权重梯度（$\delta h^T$），与权重转置相乘把误差送往下游（$W^T \delta$），最后在激活处乘以局部导数 $\sigma'(z)$。
+              <strong>实战铁律：</strong>多分类直接喂原始 <code>logits</code> 给 <code>nn.CrossEntropyLoss()</code>，二分类直接喂原始 <code>logit</code> 给 <code>nn.BCEWithLogitsLoss()</code>；模型最后一层<strong>不要手加</strong> <code>Softmax</code> 或 <code>Sigmoid</code>，推理需要概率时再单独套。
             </div>
           </div>
 
-          <figure class="figure-box">
-            <svg viewBox="0 0 960 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="计算图前向缓存与反向传播 VJP 链式传递示意图">
-              <defs>
-                <marker id="bpFwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
-                </marker>
-                <marker id="bpBwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
-                </marker>
-                <marker id="bpGrad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6.5" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
-                </marker>
-              </defs>
-              <rect x="10" y="10" width="940" height="265" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-              <text x="480" y="36" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">图 7-2 计算图反向传播（VJP）：前向缓存中间激活（蓝），反向逐层回传误差信号 δ（红）与参数梯度（绿）</text>
-
-              <!-- Legend -->
-              <line x1="250" y1="54" x2="290" y2="54" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#bpFwd)"/>
-              <text x="298" y="58" font-size="10.8" fill="#1e3a8a">前向传播（缓存 x, z⁽¹⁾, h⁽¹⁾）</text>
-              <line x1="485" y1="54" x2="525" y2="54" stroke="#b91c1c" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#bpBwd)"/>
-              <text x="533" y="58" font-size="10.8" fill="#991b1b">反向误差流（VJP）</text>
-              <line x1="655" y1="54" x2="695" y2="54" stroke="#0f766e" stroke-width="2" marker-end="url(#bpGrad)"/>
-              <text x="703" y="58" font-size="10.8" fill="#0f766e">局部参数梯度</text>
-
-              <!-- Nodes -->
-              <!-- x -->
-              <circle cx="62" cy="145" r="24" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
-              <text x="62" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">x</text>
-
-              <!-- Linear 1 -->
-              <rect x="132" y="114" width="128" height="62" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
-              <text x="196" y="139" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">线性层 1</text>
-              <text x="196" y="158" text-anchor="middle" font-size="10.5" fill="#1d4ed8">z⁽¹⁾ = W⁽¹⁾x + b⁽¹⁾</text>
-
-              <!-- Activation -->
-              <rect x="316" y="114" width="108" height="62" rx="10" fill="#eef2ff" stroke="#4338ca" stroke-width="1.8"/>
-              <text x="370" y="139" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">非线性 σ</text>
-              <text x="370" y="158" text-anchor="middle" font-size="10.5" fill="#4338ca">h⁽¹⁾ = σ(z⁽¹⁾)</text>
-
-              <!-- Linear 2 -->
-              <rect x="480" y="114" width="132" height="62" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
-              <text x="546" y="139" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">线性层 2</text>
-              <text x="546" y="158" text-anchor="middle" font-size="10.5" fill="#1d4ed8">z⁽²⁾ = W⁽²⁾h⁽¹⁾ + b⁽²⁾</text>
-
-              <!-- Softmax + CE -->
-              <rect x="668" y="114" width="138" height="62" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="1.8"/>
-              <text x="737" y="139" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Softmax + CE</text>
-              <text x="737" y="158" text-anchor="middle" font-size="10.5" fill="#b45309">L = −∑ yₖ ln pₖ</text>
-
-              <!-- Loss L -->
-              <circle cx="878" cy="145" r="24" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
-              <text x="878" y="150" text-anchor="middle" font-size="13.5" font-weight="700" fill="#991b1b">L</text>
-
-              <!-- Forward arrows (top lane y=132) -->
-              <line x1="86" y1="133" x2="128" y2="133" stroke="#1d4ed8" stroke-width="2" marker-end="url(#bpFwd)"/>
-              <line x1="260" y1="133" x2="312" y2="133" stroke="#1d4ed8" stroke-width="2" marker-end="url(#bpFwd)"/>
-              <text x="286" y="124" text-anchor="middle" font-size="10.2" font-weight="600" fill="#1d4ed8">z⁽¹⁾</text>
-              <line x1="424" y1="133" x2="476" y2="133" stroke="#1d4ed8" stroke-width="2" marker-end="url(#bpFwd)"/>
-              <text x="450" y="124" text-anchor="middle" font-size="10.2" font-weight="600" fill="#1d4ed8">h⁽¹⁾</text>
-              <line x1="612" y1="133" x2="664" y2="133" stroke="#1d4ed8" stroke-width="2" marker-end="url(#bpFwd)"/>
-              <text x="638" y="124" text-anchor="middle" font-size="10.2" font-weight="600" fill="#1d4ed8">z⁽²⁾</text>
-              <line x1="806" y1="133" x2="850" y2="133" stroke="#1d4ed8" stroke-width="2" marker-end="url(#bpFwd)"/>
-
-              <!-- Backward arrows (bottom lane y=158) -->
-              <line x1="854" y1="158" x2="810" y2="158" stroke="#b91c1c" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#bpBwd)"/>
-              <text x="832" y="176" text-anchor="middle" font-size="10" font-weight="600" fill="#b91c1c">1</text>
-
-              <line x1="668" y1="158" x2="616" y2="158" stroke="#b91c1c" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#bpBwd)"/>
-              <text x="642" y="176" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">δ⁽²⁾ = p−y</text>
-
-              <line x1="480" y1="158" x2="428" y2="158" stroke="#b91c1c" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#bpBwd)"/>
-              <text x="454" y="176" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">W⁽²⁾ᵀδ⁽²⁾</text>
-
-              <line x1="316" y1="158" x2="264" y2="158" stroke="#b91c1c" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#bpBwd)"/>
-              <text x="290" y="176" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">δ⁽¹⁾</text>
-
-              <!-- Local param gradients -->
-              <line x1="196" y1="176" x2="196" y2="207" stroke="#0f766e" stroke-width="2" marker-end="url(#bpGrad)"/>
-              <rect x="116" y="211" width="160" height="44" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
-              <text x="196" y="229" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">∂L/∂W⁽¹⁾ = δ⁽¹⁾ xᵀ</text>
-              <text x="196" y="246" text-anchor="middle" font-size="10" fill="#334155">需读取前向缓存的 x</text>
-
-              <rect x="304" y="211" width="132" height="44" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.2" stroke-dasharray="4,3"/>
-              <text x="370" y="229" text-anchor="middle" font-size="10.2" font-weight="700" fill="#4338ca">逐元素门控</text>
-              <text x="370" y="246" text-anchor="middle" font-size="9.8" fill="#334155">乘 σ'(z⁽¹⁾)（读缓存 z⁽¹⁾）</text>
-              <line x1="370" y1="176" x2="370" y2="207" stroke="#4338ca" stroke-width="1.4" stroke-dasharray="3,2"/>
-
-              <line x1="546" y1="176" x2="546" y2="207" stroke="#0f766e" stroke-width="2" marker-end="url(#bpGrad)"/>
-              <rect x="462" y="211" width="168" height="44" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
-              <text x="546" y="229" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">∂L/∂W⁽²⁾ = δ⁽²⁾ h⁽¹⁾ᵀ</text>
-              <text x="546" y="246" text-anchor="middle" font-size="10" fill="#334155">需读取前向缓存的 h⁽¹⁾</text>
-
-              <rect x="668" y="211" width="218" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
-              <text x="777" y="229" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f172a">时间-空间权衡（核心工程约束）</text>
-              <text x="777" y="246" text-anchor="middle" font-size="9.8" fill="#475569">反向算力 ≈ 2×前向，但须缓存激活值</text>
-            </svg>
-            <figcaption><strong>图 7-2：</strong>双层 MLP + Softmax 交叉熵计算图的前向与反向传播示意图。所有缓存节点（$x, z^{(1)}, h^{(1)}$）在前向结束时保留，直到对应层反向梯度计算完毕后才释放。</figcaption>
-          </figure>
-
-          <div class="derivation-box">
-            <div class="box-title">推导 7-1b：L 层 MLP 的小批量向量化前向与反向传播（含逐项维度校验）</div>
-            <p>
-              在实际写代码（如 NumPy / 底层算子推演）时，最容易出错的是矩阵维度与 $\frac{1}{m}$ 因子位置。下面采用经典的<strong>列堆叠（column-major batch）记号</strong>：将 $m$ 个样本的特征按列排成 $A^{[0]} = X \in \mathbb{R}^{n^{[0]} \times m}$，每层隐藏单元数为 $n^{[l]}$（$l = 1, \dots, L$）。它与 PyTorch 常见的行堆叠（$X_{\text{pt}} = X^\top \in \mathbb{R}^{m \times n^{[0]}}$，见推导 7-1 第 4 步）互为转置，数学上完全等价。
-            </p>
-            <p><strong>1. 第 $l$ 层向量化前向传播（$l = 1 \to L$）：</strong></p>
-            $$
-            Z^{[l]} = W^{[l]} A^{[l-1]} + b^{[l]}, \qquad A^{[l]} = g^{[l]}\!\left(Z^{[l]}\right),
-            $$
-            <p>
-              并缓存 <code>cache[l] = (A^{[l-1]}, W^{[l]}, b^{[l]}, Z^{[l]})</code> 供反向传播读取。其中 $b^{[l]} \in \mathbb{R}^{n^{[l]} \times 1}$ 沿 $m$ 个样本列自动广播（broadcasting）。
-            </p>
-            <p><strong>2. 第 $l$ 层向量化反向传播（$l = L \to 1$）：</strong></p>
-            <p>
-              设小批量平均损失为 $J = \frac{1}{m}\sum_{i=1}^{m} \mathcal{L}\big(\hat{y}^{(i)}, y^{(i)}\big)$。若约定上游误差信号 $dA^{[l]}, dZ^{[l]}$ 表示<strong>未除以 $m$ 的逐样本损失梯度</strong>（例如二分类交叉熵 + Sigmoid 输出层有 $dZ^{[L]} = A^{[L]} - Y$；Softmax 多分类交叉熵有 $dZ^{[L]} = A^{[L]} - Y$），则第 $l$ 层的四条核心反传方程为：
-            </p>
-            $$
-            \begin{aligned}
-              dZ^{[l]} &amp;= dA^{[l]} \odot g'^{[l]}\!\left(Z^{[l]}\right), \\
-              dW^{[l]} &amp;= \frac{1}{m}\, dZ^{[l]} \big(A^{[l-1]}\big)^\top, \\
-              db^{[l]} &amp;= \frac{1}{m} \sum_{i=1}^{m} dZ^{[l]}_{:, i} = \frac{1}{m}\,\mathrm{sum}\!\left(dZ^{[l]},\ \mathrm{axis}=1,\ \mathrm{keepdims}=\mathrm{True}\right), \\
-              dA^{[l-1]} &amp;= \big(W^{[l]}\big)^\top dZ^{[l]}.
-            \end{aligned}
-            $$
-            <p>
-              <em>防踩坑提示：</em>若在起点已经定义 $dA^{[L]} = \frac{\partial J}{\partial A^{[L]}}$（即<strong>已包含</strong> $\frac{1}{m}$ 因子，如 PyTorch 默认的 <code>reduction='mean'</code>），则 $dW^{[l]}$ 与 $db^{[l]}$ 处直接去掉外层 $\frac{1}{m}$，以免重复平均导致学习率无意间缩小 $m$ 倍。
-            </p>
-            <div class="table-wrap">
-              <table class="compare-table">
-                <thead>
-                  <tr>
-                    <th>张量符号</th>
-                    <th>精确形状（列堆叠）</th>
-                    <th>与参数/激活对齐说明</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>$W^{[l]},\; dW^{[l]}$</td>
-                    <td>$(n^{[l]},\ n^{[l-1]})$</td>
-                    <td>$(n^{[l]}, m) \times (m, n^{[l-1]}) \to (n^{[l]}, n^{[l-1]})$，与权重严格同形</td>
-                  </tr>
-                  <tr>
-                    <td>$b^{[l]},\; db^{[l]}$</td>
-                    <td>$(n^{[l]},\ 1)$</td>
-                    <td>沿样本维 $m$ 求和并保持维度，避免广播歧义</td>
-                  </tr>
-                  <tr>
-                    <td>$A^{[l-1]},\; dA^{[l-1]}$</td>
-                    <td>$(n^{[l-1]},\ m)$</td>
-                    <td>$(n^{[l-1]}, n^{[l]}) \times (n^{[l]}, m) \to (n^{[l-1]}, m)$，恰好作为上一层反传输入</td>
-                  </tr>
-                  <tr>
-                    <td>$Z^{[l]},\; A^{[l]},\; dZ^{[l]},\; dA^{[l]}$</td>
-                    <td>$(n^{[l]},\ m)$</td>
-                    <td>逐元素激活导数 $\odot$ 要求两端张量形状完全一致</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="derivation-takeaway">
-              <strong>与反向模式 AD（VJP）的统一：</strong>把上述 $dA^{[l-1]} = (W^{[l]})^\top dZ^{[l]}$ 视作雅可比转置左乘上游行向量（向量-雅可比积 VJP），正是现代深度学习框架自动微分引擎的最小算子。由于每层只需沿“损失标量 → 输入”做一次反向扫描，计算所有 $P$ 个参数梯度的总时间复杂度仍与一次前向传播同量级（不随 $P$ 线性膨胀），这与 JVP（前向模式，适合 $n_{\text{in}} \ll n_{\text{out}}$）形成了清晰的复杂度分工。
-            </div>
+          <h3 id="sec-1-3">PyTorch Autograd 高频踩坑（4 个天天见）</h3>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>高频踩坑</th>
+                  <th>典型症状 / 报错</th>
+                  <th>原因</th>
+                  <th>正确写法</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. 忘记 <code>zero_grad()</code></strong></td>
+                  <td>Loss 震荡剧烈、发散或更新步长越来越大</td>
+                  <td>PyTorch 默认把新梯度<strong>累加</strong>（<code>+=</code>）进 <code>p.grad</code>（这是为梯度累积设计的）</td>
+                  <td>每轮更新前调用 <code>optimizer.zero_grad(set_to_none=True)</code>（比清零更快省显存）</td>
+                </tr>
+                <tr>
+                  <td><strong>2. 忘记 <code>detach()</code></strong></td>
+                  <td>蒸馏、EMA、GAN 或自定义目标时梯度流错地方 / 显存爆</td>
+                  <td>目标张量/教师输出仍挂在计算图上，反传把教师模型也一起算了</td>
+                  <td>教师输出用 <code>with torch.no_grad():</code> 或 <code>teacher_logits.detach()</code> 切断图</td>
+                </tr>
+                <tr>
+                  <td><strong>3. 原地修改（in-place）</strong></td>
+                  <td>报错 <code>one of the variables needed for gradient computation has been modified by an inplace operation</code></td>
+                  <td>类似 <code>x += 1</code>、<code>x[mask] = 0</code> 覆盖了反向传播需要用到的前向缓存</td>
+                  <td>改用非原地写法 <code>x = x + 1</code>、<code>torch.where(mask, 0, x)</code>，避免 <code>ReLU(inplace=True)</code> 惹祸</td>
+                </tr>
+                <tr>
+                  <td><strong>4. 日志里直接存 <code>loss</code></strong></td>
+                  <td>训练前几个 epoch 正常，后面显存一路线性爬升直到 OOM</td>
+                  <td><code>losses.append(loss)</code> 把整个前向计算图都钉在了 Python 列表里无法释放</td>
+                  <td>记录标量必须写 <code>loss.item()</code> 或 <code>loss.detach().cpu()</code></td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
-          <p>
-            <strong>过渡：</strong>至此，我们从单个神经元与标量计算图出发，走通了 MLP 的空间折叠几何直觉与向量化反向传播。然而，一旦把这种朴素 MLP 真正堆叠到几十上百层，训练很快就会彻底停滞。接下来直面这一深层训练危机。
-          </p>
+          <div class="code-block">
+            <div class="code-header">
+              <span>python — autograd_pitfalls_demo.py（好习惯 vs 常见 bug）</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code class="language-python">import torch
+import torch.nn as nn
+
+# 正确写法：4 个 Autograd 习惯一次到位
+model = nn.Sequential(nn.Linear(8, 16), nn.ReLU(), nn.Linear(16, 3))
+criterion = nn.CrossEntropyLoss()  # 内置 Log-Softmax + NLL，接收原始 logits
+optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
+
+total_loss = 0.0
+for x, y in [(torch.randn(4, 8), torch.tensor([0, 2, 1, 0]))]:
+    optimizer.zero_grad(set_to_none=True)   # 1) 必清梯度，set_to_none=True 更省开销
+    logits = model(x)                       # 2) 不在模型末尾手动加 Softmax
+    loss = criterion(logits, y)
+    loss.backward()
+    optimizer.step()
+    total_loss += loss.item()               # 3) 必用 .item() 释放计算图引用
+
+# 4) 验证 / 提取特征 / 蒸馏教师：包在 no_grad() 里，省显存也防误反传
+with torch.no_grad():
+    probs = torch.softmax(model(torch.randn(2, 8)), dim=-1)
+    assert torch.allclose(probs.sum(dim=-1), torch.ones(2), atol=1e-5)
+
+# 数值核验：不要把 x += 1 用在需要求导的中间激活上
+a = torch.randn(4, 8, requires_grad=True)
+# 错误: b = a.relu(); b += 1; b.sum().backward()   # 触发 inplace 报错
+b = a.relu() + 1                                    # 正确: 非原地操作
+b.sum().backward()
+print("loss:", round(total_loss, 4), "grad norm:", round(a.grad.norm().item(), 4))</code></pre>
+          </div>
         </section>
 
         <!-- ==================== 7.2 ==================== -->
         <section id="sec-2">
-          <h2>7.2 攻克深层网络的训练危机：初始化、归一化与残差连接</h2>
+          <h2>7.2 深层网络稳定训练三件套：激活/初始化、归一化与残差</h2>
           <p>
-            把 <a href="#sec-1-2">7.1 节</a>得到的反向传播递推式连续展开 $L$ 层，第 $\ell$ 层误差信号与第 $L$ 层输出误差之间存在一条长长的雅可比连乘链：
-          </p>
-          $$
-          \delta^{(\ell)} = \left(\prod_{k=\ell+1}^{L} \mathrm{diag}\big(\sigma'(z^{(k-1)})\big) \big(W^{(k)}\big)^T \right) \delta^{(L)}
-          $$
-          <p>
-            按照<a href="00-math-foundations.html#sec-2">数学基础（00-2 线性代数与 SVD）</a>中矩阵谱范数的性质，若每一层雅可比矩阵的最大奇异值略小于 $1$（例如平均为 $0.8$），经过 $50$ 层连乘后梯度衰减至 $0.8^{50} \approx 1.4 \times 10^{-5}$，底层参数几乎停止更新（<strong>梯度消失</strong>）；反之，若平均为 $1.2$，连乘后放大至 $1.2^{50} \approx 9100$，触发数值溢出（<strong>梯度爆炸</strong>）。同样的问题在前向激活的方差上也会对称出现。
-          </p>
-          <p>
-            深度学习能够从早期几层 MLP 突破至上百层网络，归功于三条彼此互补的工程与理论支柱：<strong>激活函数与方差保持初始化</strong>、<strong>归一化层</strong>，以及<strong>残差连接</strong>。
+            当网络从 2 层堆到 20 层、100 层时，反向传播会把每一层的局部雅可比连乘起来。如果每层平均缩放系数是 $0.8$，过 50 层就衰减成 $0.8^{50} \approx 1.4 \times 10^{-5}$（梯度消失，浅层参数根本学不动）；如果是 $1.2$，过 50 层就膨胀成 $1.2^{50} \approx 9100$（梯度爆炸，直接 NaN）。现代深度学习靠<strong>激活与初始化 + 归一化 + 残差连接</strong>三件套把信号稳稳控制在数量级 1 附近。
           </p>
 
-          <h3 id="sec-2-1">激活函数演进与 Xavier / Kaiming 初始化</h3>
+          <h3 id="sec-2-1">激活函数与初始化选型表</h3>
           <p>
-            最先暴露出问题的是早期广泛采用的 Sigmoid 激活函数 $\sigma(z) = \frac{1}{1+e^{-z}}$。其导数 $\sigma'(z) = \sigma(z)(1-\sigma(z))$ 的最大值仅为 $0.25$（出现在 $z=0$ 处），且在 $|z|\gt 4$ 时迅速趋近于 $0$。即便权重矩阵本身完全保范，每穿过一层 Sigmoid 梯度也要至少打二五折，十层之后即衰减至 $0.25^{10} \approx 10^{-6}$。此外，Sigmoid 输出恒正（$(0,1)$），导致同层输入 $h_j^{(1)} \gt 0$，由 $\frac{\partial L}{\partial W_{ij}} = \delta_i h_j$ 可知同一神经元的权重梯度要么全正要么全负，使优化路径被迫呈“之”字形锯齿前进。
+            <strong>初始化 5 行方差直觉：</strong>设线性层 $y_j = \sum_{i=1}^{n_{\text{in}}} w_{ji} x_i$，若 $w, x$ 均零均值且独立，则输出方差 $\mathrm{Var}(y) = n_{\text{in}} \cdot \mathrm{Var}(w) \cdot \mathrm{Var}(x)$。要让前向和反向信号经过几十层既不爆也不缩，就得让 $n_{\text{in}} \mathrm{Var}(w) \approx 1$（或兼顾反向的 $\frac{n_{\text{in}}+n_{\text{out}}}{2}\mathrm{Var}(w) \approx 1$）：
           </p>
+          <ul>
+            <li><strong>对称激活（Tanh / Sigmoid）</strong>：均值靠近 0、导数在原点附近近似线性 → 用 <strong>Xavier</strong>，权重方差 $\mathrm{Var}(w) = \frac{2}{n_{\text{in}} + n_{\text{out}}}$。</li>
+            <li><strong>ReLU 类激活</strong>：会把一半负值直接置 0，输出方差砍半 → 补偿一个因子 2，用 <strong>Kaiming (He)</strong>，权重方差 $\mathrm{Var}(w) = \frac{2}{n_{\text{in}}}$。</li>
+          </ul>
+          <p>日常写 PyTorch 时主流内置层（如 <code>nn.Linear</code>、<code>nn.Conv2d</code>）默认就是 Kaiming 初始化，只有自定义权重或做 Transformer 残差缩放时才需手动指定。</p>
+
           <div class="table-wrap">
             <table class="compare-table">
               <thead>
                 <tr>
                   <th>激活函数</th>
-                  <th>表达式</th>
-                  <th>值域与零中心性</th>
-                  <th>导数特性与主要瓶颈</th>
+                  <th>公式 / 特性</th>
+                  <th>优点</th>
+                  <th>缺点</th>
+                  <th>推荐搭配初始化与常见场景</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>Sigmoid</strong></td>
-                  <td>$\frac{1}{1+e^{-z}}$</td>
-                  <td>$(0,1)$，非零中心</td>
-                  <td>$\max \sigma' = 0.25$，两端严重饱和；现仅用于二分类输出与门控</td>
-                </tr>
-                <tr>
-                  <td><strong>Tanh</strong></td>
-                  <td>$\frac{e^z - e^{-z}}{e^z + e^{-z}}$</td>
-                  <td>$(-1,1)$，零中心</td>
-                  <td>$\max \sigma' = 1$，缓解锯齿更新，但大值区仍饱和导致梯度消失</td>
-                </tr>
-                <tr>
                   <td><strong>ReLU</strong></td>
-                  <td>$\max(0, z)$</td>
-                  <td>$[0,+\infty)$，非零中心</td>
-                  <td>正半轴导数恒为 $1$，计算极快；但负半轴导数为 $0$，易产生<strong>死神经元</strong></td>
+                  <td>$\max(0, x)$</td>
+                  <td>计算极快，正半轴导数恒为 1，无饱和</td>
+                  <td>负半轴导数为 0，可能出现“死神经元”</td>
+                  <td>Kaiming（He）；经典 CNN、轻量 MLP、推理敏感服务</td>
                 </tr>
                 <tr>
                   <td><strong>LeakyReLU</strong></td>
-                  <td>$\max(\alpha z, z)$</td>
-                  <td>$(-\infty,+\infty)$</td>
-                  <td>负半轴保留小斜率（如 $\alpha=0.01$），缓解彻底失活</td>
+                  <td>$\max(\alpha x, x),\ \alpha=0.01\text{–}0.2$</td>
+                  <td>避免负区彻底归零，保留微弱梯度</td>
+                  <td>多一个斜率超参，多数大任务增益有限</td>
+                  <td>Kaiming（<code>a=slope</code>）；GAN 判别器、小规模 tabular MLP</td>
                 </tr>
                 <tr>
                   <td><strong>GELU</strong></td>
-                  <td>$z \cdot \Phi(z)$</td>
-                  <td>约 $[-0.17, +\infty)$</td>
-                  <td>按标准正态 CDF 平滑加权，非单调连续可微；Transformer 标准激活之一</td>
+                  <td>$x \cdot \Phi(x)$（高斯门控平滑版 ReLU）</td>
+                  <td>零点附近平滑可导、负区有小幅回弹，优化体验好</td>
+                  <td>算子略慢于 ReLU（现代 GPU 已融合）</td>
+                  <td>Xavier/正态（如 $\sigma=0.02$）；BERT、ViT、GPT 系列</td>
                 </tr>
                 <tr>
-                  <td><strong>SiLU (Swish)</strong></td>
-                  <td>$z \cdot \sigma(z)$</td>
-                  <td>约 $[-0.28, +\infty)$</td>
-                  <td>自门控平滑激活，导数连续，是现代 SwiGLU 前馈门控结构的核心组件</td>
+                  <td><strong>SiLU / Swish</strong></td>
+                  <td>$x \cdot \sigma(x)$（SwiGLU 常搭配门控）</td>
+                  <td>平滑非单调，深层视觉/大模型经验表现稳定</td>
+                  <td>算力略高，需融合算子发挥性能</td>
+                  <td>Kaiming / 截断正态；YOLOv5/8、EfficientNet、现代 LLM</td>
+                </tr>
+                <tr>
+                  <td><strong>Sigmoid / Tanh</strong></td>
+                  <td>输出压到 $(0,1)$ 或 $(-1,1)$</td>
+                  <td>有界，适合当“概率”或“门控开关”</td>
+                  <td>两端导数趋近 0，严禁堆叠在深层隐层</td>
+                  <td>Xavier；<strong>仅用于</strong>输出层概率或 LSTM/GRU 门控</td>
                 </tr>
               </tbody>
             </table>
           </div>
+
+          <h3 id="sec-2-2">归一化选型：BatchNorm vs LayerNorm vs RMSNorm（与经典 eval() 事故）</h3>
           <p>
-            注：GELU 的工程近似常用 $\frac{1}{2}z\!\left(1+\tanh\!\left(\sqrt{\frac{2}{\pi}}(z+0.044715 z^3)\right)\right)$，它与 SiLU 在形状上高度相似，在 $z=0$ 附近保留了平滑的曲率而非 ReLU 的尖锐折角，从而改善了深层网络在零点附近的优化表现。
-          </p>
-          <p>
-            即使换用了正半轴导数为 $1$ 的 ReLU，如果权重初始化方差过大或过小，前向信号方差仍会随层数指数放大或坍缩。这引出了经典方差保持初始化的定量推导。
+            初始化只能稳住第 0 步。训练一跑起来，权重不断更新，每层激活的均值和方差又会漂移。归一化层直接把某一组维度的均值/方差拉回标准范围，再配合可学习的缩放 $\gamma$ 和平移 $\beta$ 恢复表达力。<strong>BatchNorm、LayerNorm、RMSNorm 的核心区别只有一个：沿着哪个轴计算统计量。</strong>
           </p>
 
-          <div class="derivation-box">
-            <div class="box-title">推导 7-2：Xavier（Glorot）与 Kaiming（He）初始化方差条件</div>
-            <p>
-              考察第 $\ell$ 层无偏置线性映射 $z_i^{(\ell)} = \sum_{j=1}^{n_{\text{in}}} W_{ij}^{(\ell)} a_j^{(\ell-1)}$。假设输入分量 $a_j^{(\ell-1)}$ 与权重 $W_{ij}^{(\ell)}$ 各自独立同分布、权重均值为 $0$ 且两者相互独立。计算输出单个分量的方差：
-            </p>
-            $$
-            \mathrm{Var}\big(z_i^{(\ell)}\big) = \sum_{j=1}^{n_{\text{in}}} \mathrm{Var}\big(W_{ij}^{(\ell)} a_j^{(\ell-1)}\big) = n_{\text{in}} \cdot \mathrm{Var}\big(W^{(\ell)}\big) \cdot \mathbb{E}\Big[\big(a^{(\ell-1)}\big)^2\Big].
-            $$
-            <p><strong>情形 A：线性或 Tanh 在零点附近（$\sigma(z) \approx z$）。</strong>
-              此时若前一层均值接近 $0$，则 $\mathbb{E}[(a^{(\ell-1)})^2] = \mathrm{Var}(z^{(\ell-1)})$。要使前向方差逐层不变（$\mathrm{Var}(z^{(\ell)}) = \mathrm{Var}(z^{(\ell-1)})$），需要：
-            </p>
-            $$
-            \mathrm{Var}\big(W^{(\ell)}\big) = \frac{1}{n_{\text{in}}}.
-            $$
-            <p>
-              对称地，对反向误差信号 $\delta_j^{(\ell-1)} = \sum_{i=1}^{n_{\text{out}}} W_{ij}^{(\ell)} \delta_i^{(\ell)} \sigma'(z_j^{(\ell-1)})$ 做同样方差分析，可得反向方差不变条件 $\mathrm{Var}(W^{(\ell)}) = \frac{1}{n_{\text{out}}}$。当 $n_{\text{in}} \neq n_{\text{out}}$ 时，取二者调和折中即得 <strong>Xavier（Glorot）初始化</strong>：
-            </p>
-            $$
-            \mathrm{Var}\big(W^{(\ell)}\big) = \frac{2}{n_{\text{in}} + n_{\text{out}}}
-            \quad \text{（均匀分布对应 } W_{ij} \sim \mathcal{U}\!\left[-\sqrt{\frac{6}{n_{\text{in}}+n_{\text{out}}}},\, \sqrt{\frac{6}{n_{\text{in}}+n_{\text{out}}}}\right]\text{）}.
-            $$
-
-            <p><strong>情形 B：ReLU 激活（非对称裁剪令二阶矩减半）。</strong>
-              当 $z^{(\ell-1)}$ 的分布关于 $0$ 对称且均值为 $0$ 时，经过 $a^{(\ell-1)} = \max(0, z^{(\ell-1)})$ 后，负半轴全部置零，正半轴保留不变。因此二阶矩精确减半：
-            </p>
-            $$
-            \mathbb{E}\Big[\big(a^{(\ell-1)}\big)^2\Big] = \mathbb{E}\Big[\max\big(0, z^{(\ell-1)}\big)^2\Big] = \frac{1}{2}\mathbb{E}\Big[\big(z^{(\ell-1)}\big)^2\Big] = \frac{1}{2}\mathrm{Var}\big(z^{(\ell-1)}\big).
-            $$
-            <p>
-              代回前向方差递推式，得到 $\mathrm{Var}(z^{(\ell)}) = \frac{1}{2} n_{\text{in}} \mathrm{Var}(W^{(\ell)}) \mathrm{Var}(z^{(\ell-1)})$。为精确抵消这个 $\frac{1}{2}$ 因子、使方差逐层保持为 $1$，即得 <strong>Kaiming（He）初始化</strong>（若针对 LeakyReLU 负斜率 $\alpha$，二阶矩系数为 $\frac{1+\alpha^2}{2}$）：
-            </p>
-            $$
-            \mathrm{Var}\big(W^{(\ell)}\big) = \frac{2}{n_{\text{in}}}\;\text{（fan-in 模式）}
-            \quad\text{或}\quad
-            \mathrm{Var}\big(W^{(\ell)}\big) = \frac{2}{n_{\text{out}}}\;\text{（fan-out 模式）}.
-            $$
-            <div class="derivation-takeaway">
-              <strong>直觉与警示：</strong>在 50 层 ReLU 网络中若误用 Xavier 初始化（$n_{\text{in}} = n_{\text{out}}$ 时方差为 $\frac{1}{n}$ 而非 $\frac{2}{n}$），每层方差衰减为上一层的一半，$50$ 层后信号方差将萎缩至 $2^{-50} \approx 10^{-15}$，几乎完全消失。注意 Kaiming 初始化只对第 1 层的输入需微调（若输入未过 ReLU 则无 $\frac{1}{2}$ 因子，但单层常数差异影响有限）。
-            </div>
-          </div>
-
-          <h3 id="sec-2-2">归一化层：BN、LN、GN 与 RMSNorm 的归约轴之争</h3>
-          <p>
-            初始化只能保证<strong>训练第 0 步</strong>各层激活尺度合理。随着 SGD 开始更新参数，底层权重的微小变动会被逐层放大，激活分布的均值与方差在训练中不断漂移，依然容易把神经元推入饱和区或引起梯度剧烈波动。
-          </p>
-          <p>
-            <strong>归一化层（Normalization）</strong>的做法非常直接：在网络中间显式插入统计重标定操作，将激活拉回零均值、单位方差，再通过可学习的缩放参数 $\gamma$ 与平移参数 $\beta$ 恢复表达能力：
-          </p>
-          $$
-          \hat{x} = \frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}}, \qquad y = \gamma \odot \hat{x} + \beta.
-          $$
-          <p>
-            不同归一化层的本质区别，仅在于<strong>沿着张量的哪几个轴计算 $\mu$ 与 $\sigma^2$</strong>。以视觉张量 $(N, C, H, W)$（批大小、通道、高、宽）或序列张量 $(N, T, D)$（批大小、长度、特征维）为例，对比如下：
-          </p>
           <div class="table-wrap">
             <table class="compare-table">
               <thead>
                 <tr>
-                  <th>归一化方法</th>
-                  <th>归约轴（统计 $\mu, \sigma^2$）</th>
-                  <th>训练 vs 推理行为</th>
-                  <th>批大小敏感度</th>
-                  <th>典型适用模态与原因</th>
+                  <th>归一化层</th>
+                  <th>归约统计的维度</th>
+                  <th>是否依赖 Batch Size</th>
+                  <th>推理时怎么算</th>
+                  <th>主流适用场景</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td><strong>BatchNorm (BN)</strong></td>
-                  <td>沿 $(N, H, W)$，每通道 $C$ 一组统计量</td>
-                  <td>训练用当前批统计并更新 EMA；推理固定用 EMA</td>
-                  <td><strong>强依赖</strong>（$N \le 8$ 时批统计噪声大，误差骤升）</td>
-                  <td><strong>CV / CNN</strong>：同通道卷积核在空间与样本间共享语义；批噪声兼有轻微正则化效应</td>
-                </tr>
-                <tr>
-                  <td><strong>GroupNorm (GN)</strong></td>
-                  <td>把 $C$ 分成 $G$ 组，单样本内沿 $(C/G, H, W)$</td>
-                  <td>训练与推理完全一致，无 running stats</td>
-                  <td><strong>无关</strong></td>
-                  <td><strong>小批量视觉检测/分割</strong>（常 $N=1\sim 2$），弥补 BN 在小批下的退化</td>
+                  <td>跨样本 <code>(N, H, W)</code>，<strong>每个通道独立</strong>统计</td>
+                  <td><strong>强依赖</strong>（小 batch 如 $B \le 4$ 时均值方差噪声极大）</td>
+                  <td>使用训练期积累的 <code>running_mean / var</code></td>
+                  <td><strong>CV CNN</strong>（ResNet、YOLO）；推理前可折叠进卷积权重零开销</td>
                 </tr>
                 <tr>
                   <td><strong>LayerNorm (LN)</strong></td>
-                  <td>单样本（及单 token）内沿特征轴 $D$（或 $C,H,W$）</td>
-                  <td>训练与推理完全一致，无跨样本通信</td>
-                  <td><strong>无关</strong></td>
-                  <td><strong>NLP / Transformer</strong>：变长序列含 padding、微批极小且自回归严禁跨位置泄漏未来统计</td>
+                  <td>单个样本/token 内部 <code>C</code>（最后一维特征）</td>
+                  <td><strong>完全无关</strong>（$B=1$ 也完全一致）</td>
+                  <td>与训练完全一致，现场算该样本的均值方差</td>
+                  <td><strong>NLP / Transformer / ViT</strong>、变长序列、小 batch 微调</td>
                 </tr>
                 <tr>
                   <td><strong>RMSNorm</strong></td>
-                  <td>沿特征轴 $D$ 仅计算均方根 $\mathrm{RMS}(x)$</td>
-                  <td>训练与推理完全一致，无均值中心化与 $\beta$</td>
-                  <td><strong>无关</strong></td>
-                  <td><strong>现代 LLM</strong>（LLaMA 等）：省去减均值与偏置的访存开销，实验表明尺度不变性是主要收益来源</td>
+                  <td>单个 token 内部 <code>C</code>，<strong>去掉减均值</strong>，只除均方根 $\sqrt{\frac{1}{d}\sum x_i^2 + \epsilon}$</td>
+                  <td><strong>完全无关</strong></td>
+                  <td>与训练完全一致，计算比 LN 更省</td>
+                  <td>现代大语言模型（LLaMA / Qwen / Mistral 等）标配</td>
+                </tr>
+                <tr>
+                  <td><strong>GroupNorm (GN)</strong></td>
+                  <td>单个样本内将通道分组 <code>(G, H, W)</code></td>
+                  <td><strong>完全无关</strong></td>
+                  <td>与训练完全一致</td>
+                  <td>检测/分割等大分辨率、只能开 $B=1\text{–}2$ 的 CV 任务</td>
                 </tr>
               </tbody>
             </table>
           </div>
+
           <p>
-            <strong>RMSNorm</strong> 的公式尤为简洁：
-          </p>
-          $$
-          \mathrm{RMS}(x) = \sqrt{\frac{1}{D}\sum_{j=1}^{D} x_j^2 + \epsilon}, \qquad \mathrm{RMSNorm}(x) = \gamma \odot \frac{x}{\mathrm{RMS}(x)}.
-          $$
-          <p>
-            之所以视觉领域长期偏爱 BN 而语言/序列模型几乎必然选择 LN/RMSNorm，根本原因在于统计语义的差异：在 CNN 中，同一通道在不同图片和不同空间像素上测量的是同类局部特征（如“垂直边缘响应”），跨样本与空间汇总有效且有正则作用；而在 Transformer 中，若沿批维 $N$ 和序列维 $T$ 归约，一方面不同句子长度参差不齐、不同 token 语义尺度差异极大，另一方面在因果语言建模中，前一个 token 若借助后续 token 计算均值和方差，将直接造成<strong>未来信息穿越</strong>；此外推理单条样本时 BN 依赖历史 EMA，难以应对长尾分布漂移。
+            <strong>Pre-LN vs Post-LN（记住工程结论）：</strong>早年原始 Transformer 用 <code>Post-LN</code>（$x \leftarrow \mathrm{LN}(x + F(x))$），残差主干每次都被归一化打断，深层训练极其依赖精巧的 Warmup；现代深层 Transformer 几乎全部改用 <strong><code>Pre-LN</code>（$x \leftarrow x + F(\mathrm{LN}(x))$）</strong>，让残差主干畅通无阻，收敛稳定、对学习率宽容得多。代价仅是最后一层输出前需要补一个最终的 <code>LN/RMSNorm</code>。
           </p>
 
-          <h3 id="sec-2-3">残差连接与归一化位置：Pre-LN vs Post-LN</h3>
+          <div class="pitfall-box">
+            <div class="box-title">⚠️ 经典生产事故：部署或验证时忘记 <code>model.eval()</code>！</div>
+            <p>这是真实上线事故频率最高的深度学习 Bug 之一。当你忘记切换 <code>model.eval()</code> 时，两个层会直接毁掉推理结果：</p>
+            <ul>
+              <li><strong>BatchNorm：</strong>会继续用当前请求的小 batch（甚至 <code>batch_size=1</code>！）计算均值和方差。若线上单条预测，$x - \mu = 0$，所有特征直接塌成常数，输出几乎变成随机瞎猜；同时还会污染 <code>running_mean/var</code>。</li>
+              <li><strong>Dropout：</strong>依然在推理时随机把神经元清零，导致同一条样本两次请求返回不同结果、线上指标大幅下跌。</li>
+            </ul>
+            <p><strong>自查规范：</strong>所有验证函数、导出 ONNX/TorchScript 脚本、线上推理服务启动时，第一行必须写 <code>model.eval()</code>，并且外包 <code>with torch.inference_mode():</code>（比 <code>no_grad()</code> 更轻量更快）。注意：<code>model.eval()</code> <strong>不会</strong>关闭梯度计算，<code>torch.no_grad() / inference_mode()</code> <strong>也不会</strong>切掉 BN/Dropout——<strong>两者缺一不可</strong>！</p>
+          </div>
+
+          <h3 id="sec-2-3">残差连接：为什么加一条跳连就能训 100+ 层？</h3>
           <p>
-            即便结合了 Kaiming 初始化与 BatchNorm，2015 年 He 等人仍观察到一个令人困惑的<strong>退化现象（degradation problem）</strong>：在 CIFAR-10 / ImageNet 上，一个 56 层普通卷积网络的<strong>训练误差</strong>反而高于 20 层网络。这说明障碍并非过拟合，而是深层网络本身越来越难优化——连“让多余的 36 层学会恒等映射”这样看似平凡的任务，非线性叠层也难以逼近。
+            没有残差连接时，深层网络连拟合一个“恒等映射 $y = x$”都很费劲，因为权重矩阵连乘容易退化。残差块把学习目标改写成“在原输入上做小幅修正”：$y = x + F(x)$。对输入求导时瞬间多出一个恒等矩阵：
           </p>
           <p>
-            <strong>残差网络（ResNet）</strong>给出了极为优雅的结构解法：不再让子模块直接拟合目标映射 $H(x)$，而是学习相对于输入的残差 $F(x) = H(x) - x$，即：
-          </p>
-          $$
-          x_{\ell+1} = x_\ell + F_\ell(x_\ell; \theta_\ell).
-          $$
-          <p>
-            从第 $\ell$ 层一路展开到第 $L$ 层，得到 $x_L = x_\ell + \sum_{j=\ell}^{L-1} F_j(x_j; \theta_j)$。对损失 $L_{\text{loss}}$ 求关于 $x_\ell$ 的梯度时，链式法则呈现出一条截然不同的结构：
-          </p>
-          $$
-          \frac{\partial L_{\text{loss}}}{\partial x_\ell}
-          = \frac{\partial L_{\text{loss}}}{\partial x_L} \left( \underbrace{I}_{\text{无衰减恒等高速路}} + \frac{\partial}{\partial x_\ell} \sum_{j=\ell}^{L-1} F_j(x_j; \theta_j) \right).
-          $$
-          <p>
-            与普通网络里纯乘积 $\prod J_k$ 不同，这里即便所有子层权重梯度很小，顶层误差信号依然能通过单位矩阵 $I$ <strong>不经衰减、直达任意浅层</strong>。从几何与优化视角看，这相当于在参数空间中把“恒等映射”设为了零参数初始化的默认基线，网络只需专注学习必要的增量修正。
+            $$\frac{\partial y}{\partial x} = I + \frac{\partial F(x)}{\partial x}$$
           </p>
           <p>
-            当残差连接与 LayerNorm 结合进 Transformer 块时，<strong>LN 放在残差加法之内还是之外</strong>引发了重要的稳定性差异：
+            哪怕中间子网络 $F$ 的梯度变小或趋近 0，上游梯度依然可以通过 $+ I$ 这条<strong>无损高速路</strong>直接传回浅层，让几百层网络也能从底层开始收到有效更新信号。图 7-2 直观对比了普通串联、Post-LN 与现代主流 Pre-LN 残差结构：
           </p>
-          <ul>
-            <li><strong>Post-LN（原始 Transformer）：</strong>$x_{\ell+1} = \mathrm{LN}\big(x_\ell + F_\ell(x_\ell)\big)$。每次残差相加后立刻被 LN 缩放，使得反向梯度必须反复穿过 LN 的雅可比矩阵（系数与 $\frac{1}{\sigma}$ 成正比）。在初始化阶段，由于残差支路 $F_\ell(x_\ell)$ 与主干 $x_\ell$ 方差同阶，相加后方差约为 $2$，靠近输出层的梯度期望范数远大于底层，因此 Post-LN <strong>必须配合学习率预热（Warmup）</strong>，否则训练初期极易发散；但一旦稳定收敛，每层都强行重新归一化，表示通常非常紧凑。</li>
-            <li><strong>Pre-LN（现代主流 LLM 标配）：</strong>$x_{\ell+1} = x_\ell + F_\ell\big(\mathrm{LN}(x_\ell)\big)$。残差主干上没有任何归一化算子阻挡，构成一条纯粹的恒等高速路，各层梯度范数从第 0 步起即基本一致，<strong>无需苛刻预热即可稳定训练上百层</strong>。代价是：随着深度 $L$ 增加，每层不断累加同阶方差的残差项，主干范数 $\mathrm{Var}(x_L)$ 随 $L$ 线性增长，导致深层归一化后的有效更新比例 $\frac{\|F_\ell\|}{\|x_\ell\|} \propto \frac{1}{\sqrt{\ell}}$ 逐渐变小，可能引发<strong>深层表征退化</strong>（部分深层近似恒等，利用率下降）。工程上常通过残差投影初始化缩放 $\frac{1}{\sqrt{2L}}$（如 GPT-2）、末层补加 Final LN 或引入 QK-Norm 加以缓解。</li>
-          </ul>
 
           <figure class="figure-box">
-            <svg viewBox="0 0 980 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="归一化层归约轴切片与 Pre-LN/Post-LN 残差流对比图">
+            <svg viewBox="0 0 980 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 7-2 残差连接梯度高速路与 Pre-LN vs Post-LN 对比">
               <defs>
-                <marker id="rnArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <marker id="fig2-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
                 </marker>
-                <marker id="rnRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
-                </marker>
-                <marker id="rnTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <marker id="fig2-grad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
                 </marker>
               </defs>
-              <rect x="10" y="10" width="960" height="320" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-              <text x="490" y="34" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">图 7-3 左：BN / LN / GN / RMSNorm 归约维度切片对比（蓝=被归约的统计区域）；右：Post-LN 与 Pre-LN 残差流对比</text>
+              <rect x="8" y="8" width="964" height="244" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+              <text x="490" y="34" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">图 7-2 为什么深层网络必须有残差 + Pre-LN：让主干梯度不被反复打断</text>
 
-              <!-- Left Panel Frame -->
-              <rect x="24" y="48" width="530" height="266" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
-              <text x="289" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">张量维度示意：横轴 = 样本 N，纵轴 = 通道/特征 C(D)，深度 = 空间/序列 S(H×W/T)</text>
+              <!-- Panel 1: Plain -->
+              <rect x="24" y="52" width="286" height="184" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="167" y="74" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">① 普通串联（无跳连）</text>
+              <rect x="115" y="92" width="104" height="32" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.5"/>
+              <text x="167" y="112" text-anchor="middle" font-size="11" fill="#991b1b">Layer l+1</text>
+              <rect x="115" y="144" width="104" height="32" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.5"/>
+              <text x="167" y="164" text-anchor="middle" font-size="11" fill="#991b1b">Layer l</text>
+              <line x1="167" y1="144" x2="167" y2="128" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#fig2-arr)"/>
+              <line x1="167" y1="196" x2="167" y2="180" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#fig2-arr)"/>
+              <text x="167" y="218" text-anchor="middle" font-size="10.2" fill="#475569">梯度 = ∏ J_l，层深易消失或爆炸</text>
 
-              <!-- Helper cube drawing: 4 panels in 2x2 grid inside left panel -->
-              <!-- Panel 1: BatchNorm -->
-              <g transform="translate(52,86)">
-                <text x="95" y="12" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">BatchNorm（沿 N, S）</text>
-                <!-- grid 4x4 (cols=N, rows=C) -->
-                <rect x="24" y="24" width="120" height="72" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
-                <!-- highlighted row (single channel C across all N, plus top perspective) -->
-                <rect x="24" y="42" width="120" height="18" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.5"/>
-                <!-- depth perspective -->
-                <polygon points="24,24 44,12 164,12 144,24" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
-                <polygon points="144,24 164,12 164,84 144,96" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/>
-                <polygon points="144,42 164,30 164,48 144,60" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1.2"/>
-                <!-- grid lines -->
-                <line x1="54" y1="24" x2="54" y2="96" stroke="#64748b" stroke-width="0.8"/>
-                <line x1="84" y1="24" x2="84" y2="96" stroke="#64748b" stroke-width="0.8"/>
-                <line x1="114" y1="24" x2="114" y2="96" stroke="#64748b" stroke-width="0.8"/>
-                <line x1="24" y1="60" x2="144" y2="60" stroke="#64748b" stroke-width="0.8"/>
-                <line x1="24" y1="78" x2="144" y2="78" stroke="#64748b" stroke-width="0.8"/>
-                <text x="12" y="64" text-anchor="middle" font-size="9.5" fill="#334155">C</text>
-                <text x="84" y="109" text-anchor="middle" font-size="9.5" fill="#334155">N（跨样本依赖批大小）</text>
-              </g>
+              <!-- Panel 2: Post-LN -->
+              <rect x="334" y="52" width="302" height="184" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="485" y="74" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">② Post-LN 残差（早期 BERT/T5）</text>
+              <text x="485" y="198" text-anchor="middle" font-size="10.2" fill="#334155">x</text>
+              <line x1="485" y1="184" x2="485" y2="169" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#fig2-arr)"/>
+              <rect x="435" y="138" width="100" height="28" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+              <text x="485" y="156" text-anchor="middle" font-size="10.8" fill="#92400e">F(x)（子层）</text>
+              <!-- Skip curving left -->
+              <path d="M 485 178 L 388 178 L 388 118 L 463 118" fill="none" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#fig2-arr)"/>
+              <line x1="485" y1="138" x2="485" y2="132" stroke="#1d4ed8" stroke-width="1.8"/>
+              <circle cx="485" cy="118" r="14" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+              <text x="485" y="123" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">+</text>
+              <line x1="485" y1="104" x2="485" y2="96" stroke="#1d4ed8" stroke-width="1.8"/>
+              <rect x="435" y="82" width="100" height="21" rx="5" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.4"/>
+              <text x="485" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">LN 卡在主干上</text>
+              <text x="485" y="218" text-anchor="middle" font-size="10.2" fill="#475569">主干每次被 LN 缩放，深层需强 Warmup</text>
 
-              <!-- Panel 2: LayerNorm -->
-              <g transform="translate(300,86)">
-                <text x="95" y="12" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">LayerNorm（单样本沿 C/D）</text>
-                <rect x="24" y="24" width="120" height="72" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
-                <!-- highlighted column (single sample N across all C) -->
-                <rect x="54" y="24" width="30" height="72" fill="#5eead4" stroke="#0f766e" stroke-width="1.5"/>
-                <polygon points="24,24 44,12 164,12 144,24" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
-                <polygon points="54,24 74,12 104,12 84,24" fill="#2dd4bf" stroke="#0f766e" stroke-width="1.2"/>
-                <polygon points="144,24 164,12 164,84 144,96" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/>
-                <line x1="54" y1="24" x2="54" y2="96" stroke="#64748b" stroke-width="0.8"/>
-                <line x1="84" y1="24" x2="84" y2="96" stroke="#64748b" stroke-width="0.8"/>
-                <line x1="114" y1="24" x2="114" y2="96" stroke="#64748b" stroke-width="0.8"/>
-                <line x1="24" y1="42" x2="144" y2="42" stroke="#64748b" stroke-width="0.8"/>
-                <line x1="24" y1="60" x2="144" y2="60" stroke="#64748b" stroke-width="0.8"/>
-                <line x1="24" y1="78" x2="144" y2="78" stroke="#64748b" stroke-width="0.8"/>
-                <text x="12" y="64" text-anchor="middle" font-size="9.5" fill="#334155">D</text>
-                <text x="84" y="109" text-anchor="middle" font-size="9.5" fill="#334155">N（样本间独立）</text>
-              </g>
-
-              <!-- Panel 3: GroupNorm -->
-              <g transform="translate(52,202)">
-                <text x="95" y="12" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4338ca">GroupNorm（单样本沿 C/G, S）</text>
-                <rect x="24" y="24" width="120" height="72" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
-                <rect x="54" y="24" width="30" height="36" fill="#a5b4fc" stroke="#4338ca" stroke-width="1.5"/>
-                <polygon points="24,24 44,12 164,12 144,24" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
-                <polygon points="54,24 74,12 104,12 84,24" fill="#818cf8" stroke="#4338ca" stroke-width="1.2"/>
-                <polygon points="144,24 164,12 164,84 144,96" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/>
-                <line x1="54" y1="24" x2="54" y2="96" stroke="#64748b" stroke-width="0.8"/>
-                <line x1="84" y1="24" x2="84" y2="96" stroke="#64748b" stroke-width="0.8"/>
-                <line x1="114" y1="24" x2="114" y2="96" stroke="#64748b" stroke-width="0.8"/>
-                <line x1="24" y1="42" x2="144" y2="42" stroke="#64748b" stroke-width="0.8"/>
-                <line x1="24" y1="60" x2="144" y2="60" stroke="#4338ca" stroke-width="1.1" stroke-dasharray="3,2"/>
-                <line x1="24" y1="78" x2="144" y2="78" stroke="#64748b" stroke-width="0.8"/>
-                <text x="12" y="64" text-anchor="middle" font-size="9.5" fill="#334155">C</text>
-                <text x="84" y="109" text-anchor="middle" font-size="9.5" fill="#334155">G 组内独立归约</text>
-              </g>
-
-              <!-- Panel 4: RMSNorm -->
-              <g transform="translate(300,202)">
-                <text x="95" y="12" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">RMSNorm（单 token 仅算 RMS）</text>
-                <rect x="24" y="24" width="120" height="72" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
-                <!-- front slice only = single token t, no depth average -->
-                <rect x="54" y="24" width="30" height="72" fill="#fcd34d" stroke="#b45309" stroke-width="1.6"/>
-                <polygon points="24,24 44,12 164,12 144,24" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
-                <polygon points="144,24 164,12 164,84 144,96" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/>
-                <line x1="54" y1="24" x2="54" y2="96" stroke="#64748b" stroke-width="0.8"/>
-                <line x1="84" y1="24" x2="84" y2="96" stroke="#64748b" stroke-width="0.8"/>
-                <line x1="114" y1="24" x2="114" y2="96" stroke="#64748b" stroke-width="0.8"/>
-                <line x1="24" y1="42" x2="144" y2="42" stroke="#64748b" stroke-width="0.8"/>
-                <line x1="24" y1="60" x2="144" y2="60" stroke="#64748b" stroke-width="0.8"/>
-                <line x1="24" y1="78" x2="144" y2="78" stroke="#64748b" stroke-width="0.8"/>
-                <text x="12" y="64" text-anchor="middle" font-size="9.5" fill="#334155">D</text>
-                <text x="84" y="109" text-anchor="middle" font-size="9.5" fill="#334155">无减均值 · 无偏置 β</text>
-              </g>
-
-              <!-- Right Panel: Post-LN vs Pre-LN -->
-              <rect x="572" y="48" width="384" height="266" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
-
-              <!-- Post-LN subcolumn -->
-              <text x="668" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">Post-LN（残差受 LN 阻挡）</text>
-              <!-- Main vertical upward/rightward simplified vertical stack -->
-              <circle cx="668" cy="276" r="11" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
-              <text x="668" y="280" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">x</text>
-
-              <line x1="668" y1="265" x2="668" y2="236" stroke="#334155" stroke-width="1.8"/>
-              <!-- split to F -->
-              <path d="M 668 250 L 724 250 L 724 220 L 680 220" fill="none" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#rnArr)"/>
-              <rect x="698" y="226" width="52" height="22" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4"/>
-              <text x="724" y="241" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">F(x)</text>
-
-              <circle cx="668" cy="220" r="11" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.6"/>
-              <text x="668" y="224" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">+</text>
-
-              <line x1="668" y1="209" x2="668" y2="188" stroke="#b91c1c" stroke-width="2" marker-end="url(#rnRed)"/>
-              <!-- LN ON the main spine -->
-              <rect x="636" y="158" width="64" height="28" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
-              <text x="668" y="176" text-anchor="middle" font-size="10.8" font-weight="700" fill="#991b1b">LN</text>
-              <line x1="668" y1="158" x2="668" y2="132" stroke="#b91c1c" stroke-width="2" marker-end="url(#rnRed)"/>
-
-              <rect x="620" y="92" width="96" height="36" rx="6" fill="#fef2f2" stroke="#fecaca" stroke-width="1.2"/>
-              <text x="668" y="107" text-anchor="middle" font-size="9.6" font-weight="700" fill="#991b1b">梯度逐层乘 LN′</text>
-              <text x="668" y="121" text-anchor="middle" font-size="9.2" fill="#7f1d1d">初期强依赖 Warmup</text>
-
-              <!-- Divider -->
-              <line x1="764" y1="64" x2="764" y2="298" stroke="#e2e8f0" stroke-width="1.2" stroke-dasharray="4,3"/>
-
-              <!-- Pre-LN subcolumn -->
-              <text x="860" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">Pre-LN（纯净恒等高速路）</text>
-              <circle cx="848" cy="276" r="11" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
-              <text x="848" y="280" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">x</text>
-
-              <!-- Unbroken thick teal highway -->
-              <line x1="848" y1="265" x2="848" y2="134" stroke="#0f766e" stroke-width="3" marker-end="url(#rnTeal)"/>
-
-              <!-- branch through LN then F -->
-              <path d="M 848 256 L 910 256 L 910 232" fill="none" stroke="#1d4ed8" stroke-width="1.6"/>
-              <rect x="884" y="206" width="52" height="24" rx="5" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
-              <text x="910" y="222" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">LN</text>
-              <line x1="910" y1="206" x2="910" y2="192" stroke="#1d4ed8" stroke-width="1.6"/>
-              <rect x="884" y="168" width="52" height="24" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4"/>
-              <text x="910" y="184" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">F(·)</text>
-              <path d="M 910 168 L 910 156 L 860 156" fill="none" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#rnArr)"/>
-
-              <circle cx="848" cy="156" r="11" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
-              <text x="848" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">+</text>
-
-              <rect x="802" y="92" width="116" height="36" rx="6" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.2"/>
-              <text x="860" y="107" text-anchor="middle" font-size="9.6" font-weight="700" fill="#0f766e">梯度直达底部，易训练</text>
-              <text x="860" y="121" text-anchor="middle" font-size="9.2" fill="#115e59">留意深层主干方差累积</text>
+              <!-- Panel 3: Pre-LN (Recommended) -->
+              <rect x="660" y="52" width="296" height="184" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+              <text x="808" y="74" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">③ Pre-LN 残差（现代默认首选）</text>
+              <!-- Straight highway on left -->
+              <line x1="726" y1="186" x2="726" y2="92" stroke="#0f766e" stroke-width="3.2" marker-end="url(#fig2-grad)"/>
+              <text x="694" y="142" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">无损</text>
+              <text x="694" y="155" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">高速路</text>
+              <!-- Branch into LN -> F -->
+              <path d="M 726 172 L 838 172 L 838 164" fill="none" stroke="#1d4ed8" stroke-width="1.6"/>
+              <rect x="786" y="142" width="104" height="22" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4"/>
+              <text x="838" y="157" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">LN / RMSNorm</text>
+              <line x1="838" y1="142" x2="838" y2="134" stroke="#1d4ed8" stroke-width="1.6"/>
+              <rect x="786" y="109" width="104" height="25" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+              <text x="838" y="126" text-anchor="middle" font-size="10.5" fill="#0f172a">F(·)（子层）</text>
+              <!-- Merge to + -->
+              <path d="M 838 109 L 838 96 L 743 96" fill="none" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#fig2-arr)"/>
+              <circle cx="726" cy="96" r="12" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>
+              <text x="726" y="101" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">+</text>
+              <text x="808" y="218" text-anchor="middle" font-size="10.2" fill="#115e59">∂y/∂x = I + ∂F/∂x，深层开箱稳训</text>
             </svg>
-            <figcaption><strong>图 7-3：</strong>左图比较四种归一化层在张量上的统计归约范围（注：Transformer 中 LayerNorm/RMSNorm 沿单 token 的隐藏维 $D$ 独立计算）；右图揭示 Post-LN 与 Pre-LN 的本质差别在于归一化算子是否位于残差恒等高速路之上。</figcaption>
+            <figcaption><strong>图 7-2</strong>：对比无跳连串联、Post-LN 与 Pre-LN。工程中手搭或审查 Transformer Block 时，优先检查残差主干是否直接保持 <code>x = x + sublayer(norm(x))</code> 的纯净通路（Pre-LN），并在输出端补最后一层 Norm。</figcaption>
           </figure>
-
-          <p>
-            <strong>过渡：</strong>借助 Kaiming 初始化、合适的归一化层与 Pre-LN 残差高速路，我们已经能够让梯度在几十乃至上百层网络中稳定回传。然而，“能算出稳定的梯度”并不等同于“能快速且准确地走到泛化良好的极小点”。下一节我们转向优化曲面本身。
-          </p>
         </section>
 
         <!-- ==================== 7.3 ==================== -->
         <section id="sec-3">
-          <h2>7.3 高维非凸曲面上的寻优与泛化：现代优化器演化链</h2>
+          <h2>7.3 优化器、默认起步配方与训练排错实战</h2>
           <p>
-            经典凸优化理论（参见 <a href="00-math-foundations.html#sec-4">00-4 最优化与 KKT</a>）表明，对于 $L$-光滑且 $\mu$-强凸的目标函数，普通梯度下降的收敛速率受制于 Hessian 的<strong>条件数</strong> $\kappa = L / \mu$（参见 <a href="00-math-foundations.html#sec-3">00-3 数值分析与条件数</a>）。在深度网络高维非凸曲面上，不同方向（例如词嵌入的冷门词与高频词、浅层与深层权重）的曲率差异悬殊，局部峡谷的 $\kappa$ 往往高达 $10^4$ 以上，并布满鞍点与陡峭悬崖。
-          </p>
-          <p>
-            因此，现代优化器的演进并非随意堆砌技巧，而是<strong>每一代都精准修补上一代的某一个失效模式</strong>。
+            本节是日常工作最常翻阅的部分。真实训练里 80% 的时间不是在发明新层，而是在<strong>选对起步配方、排除代码 bug、以及系统性地诊断 Loss 不降、NaN 或过拟合</strong>。
           </p>
 
-          <h3 id="sec-3-1">从 SGD 到 AdamW 的演化链</h3>
-          <p>
-            <strong>第 1 代：小批量 SGD。</strong>全量梯度下降每步扫描整个数据集，成本过高；小批量 SGD 每次随机抽取 $B$ 个样本估计无偏梯度 $g_t = \nabla_\theta L_B(\theta_t)$，更新 $\theta_{t+1} = \theta_t - \eta g_t$。它计算与显存开销最低，却面临两个瓶颈：在陡峭狭长的峡谷中，若学习率大则沿高曲率法向剧烈震荡，若学习率小则沿平坦切向几乎停滞；此外所有参数共享同一全局标量学习率 $\eta$。
-          </p>
-          <p>
-            <strong>第 2 代：Momentum（动量法，Polyak 重球）。</strong>引入一阶指数移动平均（EMA）累积历史速度：
-          </p>
-          $$
-          v_t = \beta v_{t-1} + g_t, \qquad \theta_{t+1} = \theta_t - \eta v_t \quad (\text{常见 } \beta = 0.9).
-          $$
-          <p>
-            在来回震荡的峡谷法向上，正负梯度相互抵消；在方向一致的平坦切向上，梯度同号叠加，渐近有效步长放大至 $\frac{1}{1-\beta} = 10$ 倍。若改用 Nesterov 动量，则先沿预测位置 $\theta_t - \eta \beta v_{t-1}$ 评估梯度，相当于引入阻尼前瞻，进一步抑制过冲。然而 Momentum 依然对所有维度一视同仁，难以应对不同参数梯度量级相差几个数量级的场景（例如 NLP 稀有词向量 vs 偏置项）。
-          </p>
-          <p>
-            <strong>第 3 代：AdaGrad 与 RMSProp（按维度自适应缩放）。</strong>AdaGrad 为每个参数累加历史梯度平方 $r_t = r_{t-1} + g_t \odot g_t$，并按 $\frac{\eta}{\sqrt{r_t} + \epsilon}$ 缩放步长：高频陡峭维度自动降步长，稀疏低频维度保留大步长。但其痛点同样明显——$r_t$ 只增不减，在深度非凸长程训练中有效学习率单调衰减至近零。<strong>RMSProp</strong> 只需将累加替换为指数移动平均即可修复该问题：
-          </p>
-          $$
-          s_t = \beta_2 s_{t-1} + (1 - \beta_2)\, g_t \odot g_t, \qquad \theta_{t+1} = \theta_t - \frac{\eta}{\sqrt{s_t} + \epsilon} \odot g_t.
-          $$
-          <p>
-            <strong>第 4 代：Adam（Adaptive Moment Estimation）。</strong>自然地将 Momentum（一阶矩 EMA）与 RMSProp（二阶矩 EMA）结合，并修补它们在零初始化时的早期偏差。因为 $m_0 = 0, v_0 = 0$，且常用 $\beta_1 = 0.9, \beta_2 = 0.999$，前几步的 $m_t, v_t$ 会严重偏向零点。
-          </p>
-
-          <div class="derivation-box">
-            <div class="box-title">推导 7-3：Adam 零初始化偏差修正 &amp; AdamW 解耦权重衰减的必要性</div>
-            <p><strong>第一部分：Adam 偏差修正。</strong>
-              展开一阶矩递推式 $m_t = \beta_1 m_{t-1} + (1-\beta_1) g_t$（初始 $m_0 = 0$）：
-            </p>
-            $$
-            m_t = (1 - \beta_1) \sum_{k=1}^{t} \beta_1^{t-k} g_k.
-            $$
-            <p>
-              在平稳近似（$\mathbb{E}[g_k] \approx \mathbb{E}[g_t]$）下，等比数列求和给出：
-            </p>
-            $$
-            \mathbb{E}[m_t] = (1 - \beta_1) \mathbb{E}[g_t] \sum_{k=1}^{t} \beta_1^{t-k} = \big(1 - \beta_1^t\big) \mathbb{E}[g_t].
-            $$
-            <p>
-              二阶矩完全对称地满足 $\mathbb{E}[v_t] = (1 - \beta_2^t) \mathbb{E}[g_t^2]$。当 $t=1, \beta_2=0.999$ 时，$1-\beta_2^1 = 0.001$，$v_1$ 仅为真实二阶矩的千分之一！如果不做修正，第一步有效步长会放大 $\frac{0.1}{\sqrt{0.001}} \approx 3.16$ 倍并剧烈受 $\epsilon$ 支配。除以修正因子得到无偏估计 $\hat{m}_t = \frac{m_t}{1-\beta_1^t}$、$\hat{v}_t = \frac{v_t}{1-\beta_2^t}$，更新式为：
-            </p>
-            $$
-            \theta_{t+1} = \theta_t - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}.
-            $$
-
-            <p><strong>第二部分：为何在 Adam 中 L2 正则 ≠ 权重衰减（AdamW 的诞生）。</strong>
-              在标准 SGD 中，向损失函数添加 L2 正则项 $L_{\text{reg}}(\theta) = L(\theta) + \frac{\lambda}{2}\|\theta\|_2^2$ 后，梯度变为 $g_t^{\text{L2}} = g_t + \lambda \theta_t$，代入更新式即得：
-            </p>
-            $$
-            \theta_{t+1} = \theta_t - \eta (g_t + \lambda \theta_t) = (1 - \eta \lambda)\theta_t - \eta g_t.
-            $$
-            <p>
-              此时 L2 正则与乘性<strong>权重衰减（Weight Decay）</strong>完全等价。然而，若把 $g_t^{\text{L2}} = g_t + \lambda\theta_t$ 直接送进 Adam，罚项 $\lambda\theta_t$ 会被一同混入分子 $m_t$ 与<strong>分母自适应缩放因子 $\sqrt{\hat{v}_t} + \epsilon$</strong> 中：
-            </p>
-            $$
-            \theta_{t+1} = \theta_t - \eta \frac{\hat{m}_t^{\text{data}} + \widehat{\lambda\theta}_t}{\sqrt{\hat{v}_t^{\text{L2}}} + \epsilon}
-            \;\approx\; \left(1 - \frac{\eta \lambda}{\sqrt{\hat{v}_t^{\text{L2}}} + \epsilon}\right)\theta_t - \eta \frac{\hat{m}_t^{\text{data}}}{\sqrt{\hat{v}_t^{\text{L2}}} + \epsilon}.
-            $$
-            <p>
-              这一耦合导致了两个严重后果：① <strong>非均匀衰减</strong>——历史梯度很大的参数（$\sqrt{\hat{v}_t}$ 大），其实际受到的权重衰减系数 $\frac{\lambda}{\sqrt{\hat{v}_t}+\epsilon}$ 反而被大幅削弱；而历史梯度很小、原本更需要保持或缓慢更新的参数，却遭受更强的向零收缩。② <strong>超参数耦合</strong>——调节学习率 $\eta$ 或梯度尺度的同时，隐式改变了正则强度。
-            </p>
-            <p>
-              <strong>AdamW（Loshchilov &amp; Hutter, 2019）</strong>将权重衰减从梯度与自适应分母中彻底解耦，仅用纯数据梯度 $g_t$ 维护 $\hat{m}_t, \hat{v}_t$，在更新步直接施加统一比例的乘性收缩：
-            </p>
-            $$
-            \theta_{t+1} = \big(1 - \eta_t \lambda\big)\theta_t - \eta_t \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}.
-            $$
-            <div class="derivation-takeaway">
-              <strong>实践细则：</strong>通常仅对二维权重矩阵（Linear / Conv / Embedding 权重）施加 $\lambda \in [0.01, 0.1]$ 的权重衰减，而对<strong>一维参数（bias 与 LayerNorm/RMSNorm 的 $\gamma, \beta$）关闭衰减（<code>weight_decay=0</code>）</strong>，避免破坏归一化尺度和偏置偏移。
-            </div>
-          </div>
-
+          <h3 id="sec-3-1">从 SGD → Momentum → Adam → AdamW（1 段讲清解耦权重衰减）</h3>
           <div class="table-wrap">
             <table class="compare-table">
               <thead>
                 <tr>
                   <th>优化器</th>
-                  <th>每参数额外状态</th>
-                  <th>核心更新公式</th>
-                  <th>修复的痛点</th>
-                  <th>残留局限</th>
+                  <th>核心更新直觉</th>
+                  <th>额外状态显存</th>
+                  <th>优点</th>
+                  <th>缺点与适用场景</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td><strong>SGD</strong></td>
+                  <td>$\theta \leftarrow \theta - \eta g$</td>
                   <td>0</td>
-                  <td>$\theta - \eta g_t$</td>
-                  <td>全量 GD 单步太慢</td>
-                  <td>病态峡谷震荡，单一全局步长</td>
+                  <td>极省显存，理论简洁</td>
+                  <td>在峡谷地形剧烈震荡，收敛极慢，几乎不裸用</td>
                 </tr>
                 <tr>
-                  <td><strong>Momentum</strong></td>
-                  <td>1（$v_t$）</td>
-                  <td>$v_t = \beta v_{t-1}+g_t;\; \theta - \eta v_t$</td>
-                  <td>抑制高曲率方向震荡并加速切向</td>
-                  <td>无按维度缩放；收敛虽稳但对调参敏感</td>
-                </tr>
-                <tr>
-                  <td><strong>RMSProp</strong></td>
-                  <td>1（$s_t$）</td>
-                  <td>$s_t = \beta_2 s_{t-1}+(1-\beta_2)g_t^2;\; \theta - \frac{\eta}{\sqrt{s_t}+\epsilon}g_t$</td>
-                  <td>适应跨维度梯度量级差；修补 AdaGrad 步长归零</td>
-                  <td>缺一阶动量，噪声环境下波动较大</td>
+                  <td><strong>SGD + Momentum</strong></td>
+                  <td>用历史梯度的指数滑动平均（动量 $m$）抵消震荡、加速沿谷底前行</td>
+                  <td>$1\times$ 参数（FP32）</td>
+                  <td>泛化极佳，配 Cosine 衰减表现强</td>
+                  <td>对学习率、batch size 和特征尺度敏感；<strong>CV CNN 经典强基线</strong></td>
                 </tr>
                 <tr>
                   <td><strong>Adam</strong></td>
-                  <td>2（$m_t, v_t$）</td>
-                  <td>$\theta - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t}+\epsilon}$</td>
-                  <td>兼具动量、自适应缩放与早期偏差修正</td>
-                  <td>L2 正则被分母扭曲，部分任务泛化弱于 SGD+M</td>
+                  <td>一阶动量 $m$ 定方向 + 二阶动量 $v$（梯度平方滑动平均）逐参数缩放步长（梯度大走小步，梯度小走大步）</td>
+                  <td>$2\times$ 参数（FP32）</td>
+                  <td>对病态梯度/稀疏 Embedding 极其友好，调参省心</td>
+                  <td><strong>缺陷：</strong>把 L2 正则塞进损失函数后，衰减项也被 $1/\sqrt{v}$ 缩放，失效；部分 CV 任务略输 SGD+M</td>
                 </tr>
                 <tr>
                   <td><strong>AdamW</strong></td>
-                  <td>2（$m_t, v_t$）</td>
-                  <td>$(1-\eta_t\lambda)\theta - \eta_t \frac{\hat{m}_t}{\sqrt{\hat{v}_t}+\epsilon}$</td>
-                  <td>解耦权重衰减，各参数获得均匀指数收缩</td>
-                  <td>需额外 2 份 FP32 状态显存（大规模训练占大头）</td>
+                  <td><strong>把权重衰减从自适应梯度更新中彻底拆出来</strong>，直接按比例收缩权重</td>
+                  <td>$2\times$ 参数（FP32）</td>
+                  <td>正则强度不再受梯度历史幅值干扰，微调与大模型表现最稳</td>
+                  <td>显存比 SGD 多（每参数多 8B FP32 状态）；<strong>现代 NLP / Transformer / 多模态默认首选</strong></td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <h3 id="sec-3-2">学习率调度、梯度裁剪与泛化正则直觉</h3>
-          <p>
-            仅有 AdamW 还不足以稳妥跑完大规模训练，现代训练配方通常配套以下三项稳健机制，并辅以对泛化几何的清醒认识：
-          </p>
-          <ul>
-            <li><strong>Warmup + Cosine 学习率调度：</strong>训练前 $T_{\text{warm}}$ 步（常占总步数 $1\%\sim 5\%$）线性将学习率从 $0$ 升至峰值 $\eta_{\max}$，让 Adam 的二阶矩估计 $\hat{v}_t$ 与 Post-LN 网络的初期梯度先行稳定；随后按余弦曲线平滑退火至最小学习率 $\eta_{\min} \approx 0.1\,\eta_{\max}$：
-              $$
-              \eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\!\left(\frac{t - T_{\text{warm}}}{T - T_{\text{warm}}}\pi\right)\right).
-              $$
-              相比阶梯式硬下降，余弦退火在末段维持较长时间的小步长精修，有助于参数平稳滑入局部低谷。
-            </li>
-            <li><strong>全局范数梯度裁剪（Global Gradient Norm Clipping）：</strong>把模型所有参数梯度拼接视为单一向量 $g$，当其 $L_2$ 范数超过阈值 $\tau$（常见 $\tau = 1.0$）时整体等比缩放：
-              $$
-              g \leftarrow g \cdot \min\!\left(1,\, \frac{\tau}{\|g\|_2}\right).
-              $$
-              相比逐元素截断（elementwise clipping），全局范数裁剪严格<strong>保持了梯度的方向不变</strong>，只在遭遇异常大梯度尖峰（常见于长序列异常样本或损失尖刺）时限制步幅，是 RNN 与 LLM 训练的标配安全阀。
-            </li>
-            <li><strong>Inverted Dropout（反向弃置）：</strong>训练期间以概率 $p$ 独立随机将神经元输出置零，并将保留的神经元同步放大 $\frac{1}{1-p}$：$\tilde{h} = \frac{m \odot h}{1-p},\, m_j \sim \mathrm{Bernoulli}(1-p)$。这样 $\mathbb{E}[\tilde{h}] = h$，使<strong>推理阶段完全无需任何额外缩放运算</strong>。从模型视角看，Dropout 可近似视为共享权重的 $2^d$ 个子网络的参数平均（集成近似），迫使特征避免过度共适应（co-adaptation）。（注：现代大模型预训练在数据极其充足、单轮仅见一次时常设 <code>dropout=0</code>，而在微调小数据集时仍广泛使用。）</li>
-          </ul>
-
           <div class="insight-box">
-            <div class="box-title">平坦极小值（Flat Minima）与泛化的几何直觉</div>
-            <p>
-              为何有时训练损失完全相同的两个解，测试集精度却明显不同？在参数空间中，若解 $\theta^*$ 位于<strong>尖锐极小值（sharp minimum）</strong>——Hessian 存在极大特征值——那么训练分布到测试分布带来的微小损失曲面偏移，就会导致测试损失急剧上升；而<strong>平坦极小值（flat minimum）</strong>对参数微扰与分布偏移更具鲁棒性。研究表明，适当的小批量梯度噪声与解耦权重衰减（AdamW）倾向于将迭代点推出尖锐峡谷、停留在更宽广的盆地。同时，严格的学术视角也须留意 Dinh 等人（2017）的提醒：由于 ReLU 具有正齐次性（缩放两层权重可保持函数不变却任意改变 Hessian 特征值），衡量“平坦度”必须结合参数尺度不变性指标（而非裸看 Hessian 迹），切忌将其简化为单一绝对准则。
-            </p>
+            <div class="box-title">🔑 为什么 Adam 的 L2 正则不等于 AdamW 的 Weight Decay？</div>
+            <p>在普通 SGD 里，给损失加上 $\frac{\lambda}{2}\|\theta\|^2$ 会产生梯度 $+\lambda\theta$，更新时等效于每次把权重乘以 $(1 - \eta\lambda)$，两者完全等价。但在 <strong>Adam</strong> 里，梯度（包含 $\lambda\theta$）会先被除以 $\sqrt{\hat{v}_t}$：如果某个权重历史梯度一直很大（$\sqrt{\hat{v}_t}$ 很大），它受到的 L2 惩罚反而被缩得很小；如果历史梯度很小，它反而被过度惩罚！<strong>AdamW（解耦权重衰减）</strong>不再把 $\lambda\theta$ 混进 $m_t, v_t$，而是直接写成：</p>
+            <p>$$\theta_{t+1} = (1 - \eta \lambda)\theta_t - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}$$</p>
+            <p>这样所有参数受到的相对收缩比例完全一致，<code>weight_decay</code> 才真正发挥干净的正则作用（关于凸优化与条件数直觉可参考 <a href="00-math-foundations.html#sec-4">00-4 最优化基础</a>）。注意：<strong>不要对 <code>bias</code> 和 <code>LayerNorm/RMSNorm/BatchNorm</code> 的缩放参数施加权重衰减</strong>，代码里通常通过 param groups 把它们单独设为 <code>weight_decay=0.0</code>。</p>
           </div>
 
+          <h3 id="sec-3-2">现代默认起步配方（Modern Default Recipe）</h3>
           <p>
-            <strong>过渡：</strong>有了可靠的反向传播、稳定的深层梯度通道和高效的 AdamW 优化配方，我们接下来面对一个决定模型样本效率与泛化上限的根本问题：<strong>网络应该如何感知输入数据本身的空间与时间几何？</strong>
+            面对一个新任务，不要从零枚举几十组超参。直接用下面这套经过广泛验证的<strong>默认起步配方</strong>先跑出稳健基线，再基于验证集曲线做单变量调整：
           </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>配方组件</th>
+                  <th>默认起步设置</th>
+                  <th>为什么这么设 / 怎么微调</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>优化器</strong></td>
+                  <td><code>AdamW(betas=(0.9, 0.999), eps=1e-8)</code><br/>（大模型预训练常用 <code>betas=(0.9, 0.95)</code>）</td>
+                  <td>开箱最稳；若做经典 CNN 图像分类且预算充足，可对比 <code>SGD(momentum=0.9, nesterov=True)</code></td>
+                </tr>
+                <tr>
+                  <td><strong>初始学习率（LR）</strong></td>
+                  <td>• 从头训练 Transformer：<code>3e-4</code> ~ <code>1e-3</code><br/>• 微调预训练模型：<code>1e-5</code> ~ <code>5e-5</code><br/>• SGD+Momentum（CV）：<code>0.01</code> ~ <code>0.1</code></td>
+                  <td><strong>学习率是第一重要超参！</strong> Batch size 翻倍时，SGD 大致线性放大 LR，AdamW 按 $\sqrt{k}$ 放大或保守小调</td>
+                </tr>
+                <tr>
+                  <td><strong>LR 调度（Warmup + Cosine）</strong></td>
+                  <td><strong>Linear Warmup（前 3%～10% 总步数）</strong><br/>+ <strong>Cosine Decay</strong> 降到 <code>0.05×~0.1× lr</code></td>
+                  <td>Warmup 防止刚初始化或刚解冻时随机梯度把预训练权重和 Adam 二阶矩冲毁；Cosine 后期平滑收敛</td>
+                </tr>
+                <tr>
+                  <td><strong>梯度裁剪（Grad Clip）</strong></td>
+                  <td><code>clip_grad_norm_(params, max_norm=1.0)</code></td>
+                  <td><strong>几乎没有副作用的防爆保险</strong>，防止个别脏样本或异常 batch 产生巨型梯度炸穿权重；RNN/Transformer 必开</td>
+                </tr>
+                <tr>
+                  <td><strong>Weight Decay</strong></td>
+                  <td><code>0.01</code>（微调）～ <code>0.1</code>（从头大训练）</td>
+                  <td><strong>只加在 2D+ 权重矩阵</strong>（<code>Linear/Conv</code>）；<code>bias</code> 与 <code>Norm</code> 参数设 <code>0.0</code></td>
+                </tr>
+                <tr>
+                  <td><strong>正则化组合</strong></td>
+                  <td><code>Dropout(0.1~0.3)</code> + <code>Label Smoothing(0.05~0.1)</code>（分类）</td>
+                  <td>过拟合时优先加数据增强 / DropPath / Weight Decay；训练欠拟合时先把 Dropout 关到 0 排查</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="sec-3-3">深度模型训练排错 Checklist（遇到异常按顺序查）</h3>
+
+          <div class="intuition-box">
+            <div class="box-title">🥇 第 0 步黄金铁律：先拿 1 个 mini-batch 过拟合到 Loss ≈ 0！</div>
+            <p>启动任何耗时训练之前，先写一个小开关：<strong>关掉 Dropout、关掉数据增强、关掉 Weight Decay，固定喂同一批数据（比如 8～16 条样本）连跑 100～200 步</strong>。正常的代码和架构一定能把训练 loss 压到接近 <code>0.001</code>（分类准确率 100%）。如果连这 16 条都背不下来，<strong>绝对不是数据不够或超参不好，100% 是代码里有 Bug</strong>（标签对齐错、loss 输错、梯度断链、学习率差几个数量级、预处理把特征全弄成 0 了）。</p>
+          </div>
+
+          <p><strong>排查表 A：Loss 完全不降 / 停在随机猜测水平</strong></p>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>优先级</th>
+                  <th>检查项</th>
+                  <th>典型 Bug 与核验方法</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td><strong>数据与标签 sanity check</strong></td>
+                  <td>随机打印 3 条输入和标签：图像是否归一化成全黑/全 0？类别标签有没有越界或错位？回归目标是不是没标准化（均值 10 万而预测输出 0.1）？</td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td><strong>Loss 匹配与重复激活</strong></td>
+                  <td><code>CrossEntropyLoss</code> 前是否多加了 <code>Softmax</code>？<code>BCEWithLogitsLoss</code> 前是否多加了 <code>Sigmoid</code>？<code>reduction</code> 是否正确？</td>
+                </tr>
+                <tr>
+                  <td>3</td>
+                  <td><strong>梯度是否真在传</strong></td>
+                  <td><code>backward()</code> 后打印各层 <code>p.grad.norm()</code>：有没有某层 <code>grad is None</code> 或全 0（常见于误用 <code>detach()</code>、<code>argmax</code>、<code>requires_grad=False</code> 或忘记把参数传入优化器）？</td>
+                </tr>
+                <tr>
+                  <td>4</td>
+                  <td><strong>学习率量级</strong></td>
+                  <td>在单 batch 上分别扫 <code>1e-5, 1e-4, 1e-3, 1e-2</code>。LR 太小看起来像一条水平线；太大则卡在高位震荡。</td>
+                </tr>
+                <tr>
+                  <td>5</td>
+                  <td><strong>检查第 0 步初始 Loss</strong></td>
+                  <td>$C$ 分类均匀随机预测的初始 CE Loss 应约等于 $\ln C$（如 10 分类 $\approx 2.30$，1000 分类 $\approx 6.91$）。偏差巨大说明输出初始化尺度或类别不平衡有问题。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p><strong>排查表 B：训练中途出现 <code>Loss = NaN / Inf</code></strong></p>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>优先级</th>
+                  <th>最常见原因</th>
+                  <th>定位手段与修复方案</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td><strong>输入数据里有脏值</strong></td>
+                  <td>训练循环开头先临时加 <code>assert torch.isfinite(x).all()</code>（检查缺失值、除零、空字符串/全 pad 掩码导致整行 <code>-inf</code>）。</td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td><strong>学习率过高 / 梯度爆炸</strong></td>
+                  <td>打印每步 <code>grad_norm</code>，看 NaN 出现前是不是暴增。修复：LR 降 3～5 倍、开启/加长 Warmup、必开 <code>clip_grad_norm_(1.0)</code>。</td>
+                </tr>
+                <tr>
+                  <td>3</td>
+                  <td><strong>FP16 混合精度上溢</strong></td>
+                  <td>FP16 最大值仅 65504，Softmax / Norm 平方和很容易溢出。修复：硬件支持（A100/H100/RTX 30+/40+）时直接切 <strong><code>BF16</code></strong>；否则检查 <code>GradScaler</code> 是否正常跳过 NaN step。</td>
+                </tr>
+                <tr>
+                  <td>4</td>
+                  <td><strong>危险数学运算</strong></td>
+                  <td>排查手写的 <code>log(x)</code>（改 <code>log(x.clamp_min(1e-7))</code>）、<code>sqrt(x)</code>（防负 0，改 <code>sqrt(x.clamp_min(1e-8))</code>）、<code>a / b</code>（加 <code>eps</code>）、Attention mask 全 True 造成整行 softmax 为 <code>0/0</code>。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p><strong>排查表 C：严重过拟合（Train Loss 贴地，Val Loss 上升）</strong></p>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>按ROI排序</th>
+                  <th>应对动作</th>
+                  <th>工程提示</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td><strong>检查数据泄漏与切分逻辑</strong></td>
+                  <td>先确认 Val 集是不是比预期“难”或分布偏移（例如按时间切分 vs 随机切分、同一用户/文档同时出现在 train/val）。</td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td><strong>增加数据 / 数据增强</strong></td>
+                  <td>最治本：CV 加 RandAugment/Mixup/CutMix；NLP 做同义改写/回译或引入更强预训练底座；表格加合理特征或退回 GBDT。</td>
+                </tr>
+                <tr>
+                  <td>3</td>
+                  <td><strong>增强正则化与 Early Stopping</strong></td>
+                  <td>调大 <code>weight_decay</code>（如 0.01 → 0.05/0.1）、加 Dropout（0.1 → 0.3）、加 Label Smoothing（0.1），按 Val 指标保存最佳 checkpoint。</td>
+                </tr>
+                <tr>
+                  <td>4</td>
+                  <td><strong>缩小模型 / 冻结骨干层</strong></td>
+                  <td>小数据微调大模型时，先只训分类头或 LoRA，避免全量参数把几百条样本直接背下来。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p><strong>迁移学习实用套路（Pretrained Backbone + 分层学习率）：</strong></p>
+          <p>真实业务中 90% 的图像和文本任务都不是从随机权重起步，而是下载预训练 Backbone（如 ConvNeXt/ViT/BERT/Qwen）：</p>
+          <ol>
+            <li><strong>第 1 阶段（Linear Probe / 暖身）：</strong>冻结 Backbone 参数（<code>requires_grad = False</code>），只训练随机初始化的新分类头，用较大 LR（如 <code>1e-3</code>）跑 1～3 个 epoch，防止新头的乱梯度破坏已学好的特征提取器。</li>
+            <li><strong>第 2 阶段（解冻微调 + 分层学习率）：</strong>解冻全网（或只解冻最后几个 Block），采用<strong>分层学习率（Differential LR）</strong>——例如 Backbone 用小 LR（<code>1e-5</code>），新增 Head 用大 5～10 倍的 LR（<code>5e-5</code>～<code>1e-4</code>），配合 Warmup + Cosine 收敛。小样本（&lt; 1000 条）时往往停在冻结浅层或使用 LoRA 效果更好。</li>
+          </ol>
         </section>
 
         <!-- ==================== 7.4 ==================== -->
         <section id="sec-4">
-          <h2>7.4 为不同模态定制归纳偏置：CNN、RNN/LSTM 到 Transformer</h2>
+          <h2>7.4 主流架构选型与归纳偏置：CNN、RNN/LSTM 与 Transformer</h2>
           <p>
-            多层感知机对所有输入坐标一视同仁：如果把一张图片的像素顺序随机打乱（但对所有图片使用同一个固定置换），MLP 的训练曲线与理论表达能力完全不变。这种“无结构假设”在真实数据上代价极其高昂。以一张 $224 \times 224 \times 3$ 的图像为例，输入维度 $d = 150{,}528$，若第一层全连接仅有 $1024$ 个隐藏神经元，仅第一层参数量就高达 $1.54 \times 10^8$，极易过拟合且计算浪费巨大。
-          </p>
-          <p>
-            因此，深度学习的架构演进史本质上是不断向网络注入恰当<strong>归纳偏置（inductive bias）</strong>的历史——利用模态本身的对称性与稀疏交互规律，以更少参数获得更好的泛化与并行度。
+            不同神经网络架构的本质区别是<strong>归纳偏置（Inductive Bias）</strong>——也就是提前把“数据的结构规律”写死在连接方式里。偏置匹配数据时样本效率高、推理快；偏置过于强硬时，数据规模上来反而会限制表达上限。
           </p>
 
-          <h3 id="sec-4-1">空间局部性与平移等变：卷积神经网络（CNN）</h3>
+          <h3 id="sec-4-1">CNN：空间局部性、权值共享与轻量化卷积</h3>
           <p>
-            自然图像满足两条强先验：<strong>空间局部性</strong>（构成边缘与纹理的强相关像素彼此紧邻）与<strong>平移等变性</strong>（物体出现在左上角或右下角，识别它的局部特征检测器应当完全相同）。<strong>卷积层（Convolution）</strong>通过两个操作精确编码这两条先验：
+            一张 $224 \times 224 \times 3$ 图像直接拉平喂给 1024 维全连接层，仅第一层就有 $1.5 \times 10^8$ 个参数，而且猫往右平移两像素就认不出来。<strong>卷积（CNN）</strong>引入两条强先验：<strong>局部感受野</strong>（只看邻域 $k\times k$ 像素）和<strong>权值共享</strong>（同一个边缘/纹理检测器在整张图上滑窗复用），顺带获得近似平移等变性。
+          </p>
+          <p>
+            在端侧/低延迟视觉部署中，标准 $3\times 3$ 卷积计算量大，最经典的工程轻量化替换是 <strong>Depthwise Separable Convolution（深度可分离卷积，MobileNet 核心）</strong>：把“空间过滤”和“通道融合”拆成两步（逐通道 $k\times k$ 卷积 + $1\times 1$ 点卷积）。算力与参数缩减比例直接可用下面公式估出：
+          </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>卷积算子（输入输出通道 $C_{\text{in}}=C_{\text{out}}=C$，核大小 $K$）</th>
+                  <th>乘加量（MACs，忽略分辨率公因子 $HW$）</th>
+                  <th>以 $K=3, C=256$ 为例的相对计算量</th>
+                  <th>工程适用场景</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>标准卷积（Standard Conv）</strong></td>
+                  <td>$K^2 \cdot C_{\text{in}} \cdot C_{\text{out}}$</td>
+                  <td>$100\%$（基准）</td>
+                  <td>GPU 服务器端主干（ResNet、YOLO、ConvNeXt）</td>
+                </tr>
+                <tr>
+                  <td><strong>深度可分离卷积（DW + PW）</strong></td>
+                  <td>$K^2 C_{\text{in}} + C_{\text{in}} C_{\text{out}}$</td>
+                  <td>$\frac{1}{C_{\text{out}}} + \frac{1}{K^2} \approx \mathbf{11.5\%}$（省约 8.7 倍）</td>
+                  <td>手机端/嵌入式视觉检测、低算力实时服务</td>
+                </tr>
+                <tr>
+                  <td><strong>$1\times 1$ 点卷积（Pointwise）</strong></td>
+                  <td>$C_{\text{in}} \cdot C_{\text{out}}$</td>
+                  <td>仅做跨通道升维/降维与信息融合</td>
+                  <td>Bottleneck 压缩通道、特征金字塔对齐</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="sec-4-2">RNN 与 LSTM：门控缓解记忆衰减，但受限于串行瓶颈</h3>
+          <p>
+            文本、语音、时间序列是变长有序序列。<strong>RNN</strong> 按时间步 $t=1,\dots,T$ 维护一个隐状态 $h_t = f(W_h h_{t-1} + W_x x_t)$。但长序列反传时 $W_h$ 连乘 $T$ 次，极易梯度消失，导致最早的信息传不到句尾。
+          </p>
+          <p>
+            <strong>LSTM</strong> 在普通隐状态之外单独开了一条“细胞状态传送带” $c_t = f_t \odot c_{t-1} + i_t \odot \tilde{c}_t$（靠遗忘门 $f_t$、输入门 $i_t$ 控制写入与清空），这相当于<strong>时间维度上的残差连接</strong>，显著缓解了梯度消失。但 LSTM 仍然被两个根本问题卡死，导致它在中大规模 NLP 中被 Transformer 取代：
           </p>
           <ul>
-            <li><strong>局部连接（Local Connectivity）：</strong>每个输出神经元仅观察输入特征图上一个 $K \times K$ 的局部窗口（而非整张图）。</li>
-            <li><strong>权重共享（Weight Sharing）：</strong>同一组卷积核参数在整张空间平面上滑动复用。若输入平移 $s$（记平移算子为 $T_s$），卷积输出也严格同步平移：$f(T_s x) = T_s f(x)$（即<strong>平移等变</strong>）。再配合空间池化（Max/Avg Pooling）或全局平均池化，即可得到对微位移不敏感的<strong>近似平移不变性</strong>。</li>
+            <li><strong>无法并行训练：</strong>计算第 $t$ 步必须等第 $t-1$ 步算完，串行深度为 $O(T)$，GPU 几千个计算核心大量闲置。</li>
+            <li><strong>固定维记忆瓶颈：</strong>无论前面有 10 个词还是 10000 个词，都得挤进同一个定长向量 $h_t$，长距离信息检索能力差。</li>
           </ul>
+          <p><em>注：在超低延迟流式音频/传感器、超小参数量嵌入式时序任务中，GRU/LSTM 或现代状态空间模型（Mamba）仍有性价比。</em></p>
+
+          <h3 id="sec-4-3">Transformer 与 Self-Attention：用算力换取全局并行</h3>
           <p>
-            单个 $3 \times 3$ 卷积核虽然视野很小，但多层堆叠后，深层神经元能看到的输入原始区域——即<strong>有效感受野（receptive field）</strong>——会逐步扩大。记第 $\ell$ 层卷积核尺寸为 $k_\ell$、步幅为 $s_\ell$，相邻输出元素对应输入的跳跃间距（jump）为 $j_\ell = j_{\ell-1} s_\ell$（初始 $r_0 = 1, j_0 = 1$），则感受野满足清晰递推：
+            <strong>Transformer</strong> 干脆丢掉循环结构，让序列中<strong>任意两个 token 直接交互（最短路径长度 $O(1)$）</strong>，并且整条序列在训练时一次性通过矩阵乘法并行计算（串行深度 $O(1)$）。由于失去了内置的先后顺序偏置，必须额外加上<strong>位置编码</strong>（正弦位置编码、可学习位置编码或现代 LLM 标配的旋转位置编码 RoPE）。
           </p>
-          $$
-          r_\ell = r_{\ell-1} + (k_\ell - 1)\, j_{\ell-1} = r_{\ell-1} + (k_\ell - 1)\prod_{i=1}^{\ell-1} s_i.
-          $$
           <p>
-            例如两层连续的 $3 \times 3$ 卷积（$s=1$）感受野为 $1 + 2 + 2 = 5$，与单层 $5 \times 5$ 卷积视野相同，但参数量从 $25C^2$ 降至 $18C^2$（减少 $28\%$），还多了一次非线性激活。这正是 VGG 以来的深层小核设计原理。
+            缩放点积注意力的核心公式是：
+            $$\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}} + M\right) V$$
+            其中 $M$ 是可选掩码（如 Causal Decoder 中把未来位置设为 $-\infty$ 防止“偷看答案”）。
           </p>
 
-          <div class="derivation-box">
-            <div class="box-title">推导 7-4：深度可分离卷积（Depthwise Separable Conv）的 FLOPs 压缩比</div>
-            <p>
-              在移动端与高效视觉骨干网络（如 MobileNet）中，标准二维卷积同时执行“空间滤波”与“跨通道线性混合”。假设输出特征图空间尺寸为 $H \times W$，输入通道 $C_{\text{in}}$，输出通道 $C_{\text{out}}$，卷积核 $K \times K$（忽略偏置与步幅差异），标准卷积的乘加次数（MACs）为：
-            </p>
-            $$
-            \mathrm{Cost}_{\text{std}} = H \cdot W \cdot C_{\text{in}} \cdot C_{\text{out}} \cdot K^2.
-            $$
-            <p>
-              <strong>深度可分离卷积</strong>将其拆解为两步：① <strong>深度卷积（Depthwise）</strong>对每个输入通道独立施用一个 $K \times K$ 空间核，代价为 $H \cdot W \cdot C_{\text{in}} \cdot K^2$；② <strong>逐点卷积（Pointwise, $1\times 1$）</strong>在每个空间位置上跨通道线性组合得到 $C_{\text{out}}$ 个输出通道，代价为 $H \cdot W \cdot C_{\text{in}} \cdot C_{\text{out}}$。二者之和与标准卷积的比值为：
-            </p>
-            $$
-            \frac{\mathrm{Cost}_{\text{dw+pw}}}{\mathrm{Cost}_{\text{std}}}
-            = \frac{H \cdot W \cdot C_{\text{in}} \cdot K^2 + H \cdot W \cdot C_{\text{in}} \cdot C_{\text{out}}}{H \cdot W \cdot C_{\text{in}} \cdot C_{\text{out}} \cdot K^2}
-            = \frac{1}{C_{\text{out}}} + \frac{1}{K^2}.
-            $$
-            <div class="derivation-takeaway">
-              <strong>定量直觉：</strong>对于常用的 $K=3$ 且 $C_{\text{out}} \ge 128$ 的卷积层，比值约为 $\frac{1}{128} + \frac{1}{9} \approx 0.119$，即计算量与参数量均<strong>压缩约 $8\sim 9$ 倍</strong>。代价值在于把原本的稠密张量核约束为“低秩可分解形式”，牺牲了极少量跨空间-通道耦合表达力。
-            </div>
-          </div>
-          <p>
-            <strong>CNN 的局限：</strong>卷积核权重是静态且空间局部的，要建立相距甚远的两块区域之间的语义关联，必须堆叠许多层以扩大感受野，难以直接处理任意变长序列中相隔数百词的指代关系。
-          </p>
-
-          <h3 id="sec-4-2">变长时序递推与长程记忆：从 RNN 到 LSTM</h3>
-          <p>
-            自然语言、时间序列与语音具有鲜明的<strong>变长时序结构</strong>。循环神经网络（RNN）通过沿时间轴共享参数并维护一个定长隐藏状态 $h_t \in \mathbb{R}^{d_h}$，逐词消化任意长度的输入序列 $x_1, \dots, x_T$：
-          </p>
-          $$
-          h_t = \tanh\big(W_{hh} h_{t-1} + W_{xh} x_t + b\big).
-          $$
-          <p>
-            训练时使用<strong>随时间反向传播（BPTT）</strong>，本质上就是把网络沿时间轴展开为深度为 $T$ 的前馈网络。于是第 $T$ 步损失回传到第 $t$ 步状态时，再次出现了我们熟悉的连乘链：
-          </p>
-          $$
-          \frac{\partial h_T}{\partial h_t} = \prod_{k=t+1}^{T} \frac{\partial h_k}{\partial h_{k-1}} = \prod_{k=t+1}^{T} \mathrm{diag}\big(1 - h_k^2\big)\, W_{hh}.
-          $$
-          <p>
-            因为 $\tanh$ 导数恒满足 $0 \le 1 - h_k^2 \le 1$，当序列跨度 $T - t$ 达到几十上百步时，若 $W_{hh}$ 的最大奇异值偏小，远期梯度迅速指数消失（无法学到长程主谓一致或段落指代）；若偏大，则触发指数爆炸（可借 <a href="#sec-3-2">7.3.2 节</a>梯度裁剪暂时压制，但无法根治消失）。
-          </p>
-          <p>
-            <strong>长短期记忆网络（LSTM，Hochreiter &amp; Schmidhuber, 1997）</strong>通过引入一条与隐藏状态并行的<strong>加法细胞状态（cell state）$c_t$</strong> 和三个 Sigmoid 软门控（遗忘门 $f_t$、输入门 $i_t$、输出门 $o_t$）精准缓解了梯度消失：
-          </p>
-          $$
-          \begin{aligned}
-            f_t &amp;= \sigma(W_f [h_{t-1}, x_t] + b_f), &amp;\quad i_t &amp;= \sigma(W_i [h_{t-1}, x_t] + b_i), \\
-            o_t &amp;= \sigma(W_o [h_{t-1}, x_t] + b_o), &amp;\quad \tilde{c}_t &amp;= \tanh(W_c [h_{t-1}, x_t] + b_c), \\
-            c_t &amp;= f_t \odot c_{t-1} + i_t \odot \tilde{c}_t, &amp;\quad h_t &amp;= o_t \odot \tanh(c_t).
-          \end{aligned}
-          $$
-          <p>
-            观察细胞状态对上一时刻细胞状态的直接偏导项：
-          </p>
-          $$
-          \frac{\partial c_t}{\partial c_{t-1}} = f_t + \text{（经由 } h_{t-1}\text{ 的门控间接项）}.
-          $$
-          <p>
-            当网络在特定语义位置将遗忘门学至 $f_t \approx 1$（工程上常把遗忘门偏置 $b_f$ 初始化为 $+1$ 左右，使训练初期默认保留记忆）时，梯度即可沿 $c_T \to c_{T-1} \to \dots \to c_t$ 近似无衰减传递。回看 <a href="#sec-2-3">7.2.3 节</a>的 ResNet 就会发现一个深刻的结构共鸣：<strong>LSTM 本质上是一个沿时间轴展开、由输入数据动态控制开关权重的门控残差网络</strong>。其后出现的 GRU 将细胞状态与隐藏状态合并，缩减为重置门与更新门两个门控，以更少参数在中小序列上取得相近效果。
-          </p>
-          <p>
-            <strong>RNN / LSTM 的根本瓶颈：</strong>无论门控如何精巧，只要存在 $h_t = g(h_{t-1}, x_t)$ 的严格时间依赖，训练阶段就<strong>无法沿序列长度 $T$ 并行计算</strong>，现代 GPU 的大规模矩阵并发算力无法被充分释放；此外，把过去成千上万个词的信息全部强行压缩进单一固定维度的向量 $h_t$，本身就是严酷的信息瓶颈。
-          </p>
-
-          <h3 id="sec-4-3">摆脱串行限制的全局并行交互：Transformer</h3>
-          <p>
-            2017 年 Vaswani 等人提出的 <strong>Transformer</strong> 做出了一项激进的取舍：彻底抛弃循环递推，允许序列中任意两个位置在单层内直接通过<strong>自注意力（Self-Attention）</strong>交互，从而在训练时实现全序列 $O(1)$ 步高度并行。
-          </p>
-          <p>
-            从直觉上，注意力机制就是<strong>可微分的键值字典软寻址</strong>。给定输入序列矩阵 $X \in \mathbb{R}^{T \times d_{\text{model}}}$，我们先通过三组可学习线性投影生成查询（Query）、键（Key）和值（Value）：
-          </p>
-          $$
-          Q = X W_Q \in \mathbb{R}^{T \times d_k}, \qquad K = X W_K \in \mathbb{R}^{T \times d_k}, \qquad V = X W_V \in \mathbb{R}^{T \times d_v}.
-          $$
-          <p>
-            普通哈希字典只做硬匹配（匹配命中则返回唯一对应值，不可导）；软寻址则用查询与所有键的内积度量相关性，经 Softmax 归一化为概率权重，再对所有值做加权求和：
-          </p>
-          $$
-          \mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{Q K^T}{\sqrt{d_k}} + M\right) V,
-          $$
-          <p>其中 $M$ 为可选的注意力掩码矩阵（允许关注位置取 $0$，屏蔽位置取 $-\infty$）。</p>
-
-          <div class="derivation-box">
-            <div class="box-title">推导 7-5：为何点积注意力必须除以 $\sqrt{d_k}$？</div>
-            <p>
-              假设某个查询向量 $q \in \mathbb{R}^{d_k}$ 与键向量 $k \in \mathbb{R}^{d_k}$ 的各分量彼此独立同分布，且均值为 $0$、方差为 $1$（如经初始化与 LayerNorm 后）。考察点积 $s = q^T k = \sum_{j=1}^{d_k} q_j k_j$ 的一阶矩与二阶矩：
-            </p>
-            $$
-            \mathbb{E}[q^T k] = \sum_{j=1}^{d_k} \mathbb{E}[q_j]\mathbb{E}[k_j] = 0,
-            $$
-            $$
-            \mathrm{Var}(q^T k) = \sum_{j=1}^{d_k} \mathrm{Var}(q_j k_j) = \sum_{j=1}^{d_k} \mathbb{E}[q_j^2]\mathbb{E}[k_j^2] = d_k.
-            $$
-            <p>
-              如果不做缩放，当特征维度 $d_k = 128$ 时，点积的标准差达到 $\sqrt{128} \approx 11.3$。极大与极小的 logits 送入 Softmax 后，输出概率分布 $p$ 会迅速坍缩为近似 one-hot 尖峰（最大项接近 $1$，其余接近 $0$）。而 Softmax 的雅可比矩阵为：
-            </p>
-            $$
-            \frac{\partial p}{\partial s} = \mathrm{diag}(p) - p p^T,
-            $$
-            <p>
-              在 $p$ 近似 one-hot 时，所有对角元 $p_i(1-p_i) \approx 0$、非对角元 $-p_i p_j \approx 0$，梯度几乎彻底消失！将点积除以 $\sqrt{d_k}$ 后：
-            </p>
-            $$
-            \mathrm{Var}\!\left(\frac{q^T k}{\sqrt{d_k}}\right) = \frac{1}{d_k} \mathrm{Var}(q^T k) = 1.
-            $$
-            <div class="derivation-takeaway">
-              <strong>结论：</strong>缩放因子 $\frac{1}{\sqrt{d_k}}$ 精确维持了注意力 logits 在初始化阶段的单位方差，使 Softmax 处于梯度灵敏的工作区间，与 <a href="#sec-2-1">7.2.1 节</a>的方差保持初始化理念一脉相承。
-            </div>
+          <div class="intuition-box">
+            <div class="box-title">💡 为什么必须除以 $\sqrt{d_k}$？（4 行方差直觉）</div>
+            <p>假设 $q, k \in \mathbb{R}^{d_k}$ 各分量独立、均值 $0$ 方差 $1$，则每一项乘积 $q_j k_j$ 的均值为 $0$、方差为 $1$。</p>
+            <p>点积是 $d_k$ 个独立项相加，所以 $\mathrm{Var}(q^\top k) = d_k$，标准差随维度长大到 $\sqrt{d_k}$。</p>
+            <p>如果不除 $\sqrt{d_k}$（例如 $d_k=128$ 时标准差 $\approx 11.3$），logits 会出现很大正负值，进入 Softmax 后直接饱和成近似 one-hot（最大项 $\approx 1$、其余 $\approx 0$）。</p>
+            <p>Softmax 饱和区梯度几乎全为 0，注意力权重卡死学不动；除以 $\sqrt{d_k}$ 正好把方差重新拉回 $1$。</p>
           </div>
 
-          <p>
-            <strong>多头注意力（Multi-Head Attention, MHA）与前馈层（FFN）分工：</strong>
-            单一注意力头只产生一组权重分布，难以同时兼顾句法主谓依存、近邻位置搭配与远距离实体指代。MHA 将 $d_{\text{model}}$ 切分为 $h$ 个独立子空间（通常 $d_k = d_v = d_{\text{model}} / h$），在各子空间并行计算注意力后再拼接并投影输出：
-          </p>
-          $$
-          \mathrm{MHA}(X) = \mathrm{Concat}(\mathrm{head}_1, \dots, \mathrm{head}_h)\, W_O, \qquad
-          \mathrm{head}_i = \mathrm{Attention}(X W_Q^{(i)}, X W_K^{(i)}, X W_V^{(i)}).
-          $$
-          <p>
-            由于每个头的维数按 $1/h$ 缩小，总投影参数量依然维持在 $4 d_{\text{model}}^2$（与单头全维相同），计算开销几乎不变，却显著丰富了可表达的关系模式。而紧随其后的位置无关前馈网络（Position-wise FFN：先升维至 $4 d_{\text{model}}$、经非线性激活后再降回 $d_{\text{model}}$）则承担了正交的分工：<strong>自注意力负责沿序列轴做 token 间信息路由（token mixing），FFN 负责在单 token 内部做特征重组与变换（channel mixing）</strong>。多项实证研究（如 Geva 等人）进一步指出，FFN 的两层矩阵乘可类比为一个庞大的<strong>键值联想记忆库</strong>——第一层权重行匹配特定输入上下文模式，激活后加权读出第二层权重行中存储的语义预测偏移。
-          </p>
+          <figure class="figure-box">
+            <svg viewBox="0 0 980 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 7-3 CNN、RNN/LSTM 与 Self-Attention 三种架构连接方式与并行性对比">
+              <defs>
+                <marker id="fig3-arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+                </marker>
+                <marker id="fig3-arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+                </marker>
+                <marker id="fig3-arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+                </marker>
+              </defs>
+              <rect x="8" y="8" width="964" height="246" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+              <text x="490" y="34" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">图 7-3 三大架构的连接拓扑对比：局部滑窗 vs 逐步串行 vs 两两直连</text>
 
-          <p>
-            <strong>三类注意力模式与掩码设计：</strong>
-          </p>
+              <!-- Panel 1: CNN -->
+              <rect x="24" y="52" width="292" height="186" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="170" y="75" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">CNN（局部感受野 · 并行）</text>
+              <!-- Input nodes -->
+              <circle cx="70" cy="176" r="14" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4"/><text x="70" y="180" text-anchor="middle" font-size="10" fill="#0f172a">x₁</text>
+              <circle cx="120" cy="176" r="14" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4"/><text x="120" y="180" text-anchor="middle" font-size="10" fill="#0f172a">x₂</text>
+              <circle cx="170" cy="176" r="14" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4"/><text x="170" y="180" text-anchor="middle" font-size="10" fill="#0f172a">x₃</text>
+              <circle cx="220" cy="176" r="14" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4"/><text x="220" y="180" text-anchor="middle" font-size="10" fill="#0f172a">x₄</text>
+              <circle cx="270" cy="176" r="14" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4"/><text x="270" y="180" text-anchor="middle" font-size="10" fill="#0f172a">x₅</text>
+              <!-- Highlight local window around x2,x3,x4 -->
+              <rect x="102" y="158" width="136" height="36" rx="8" fill="none" stroke="#1d4ed8" stroke-width="1.4" stroke-dasharray="4,3"/>
+              <!-- Output node h3 -->
+              <circle cx="170" cy="112" r="15" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.8"/><text x="170" y="116" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">h₃</text>
+              <line x1="120" y1="162" x2="158" y2="124" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#fig3-arr-b)"/>
+              <line x1="170" y1="162" x2="170" y2="131" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#fig3-arr-b)"/>
+              <line x1="220" y1="162" x2="182" y2="124" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#fig3-arr-b)"/>
+              <text x="170" y="213" text-anchor="middle" font-size="10" fill="#334155">复杂度 O(K·T·d²) | 串行深度 O(1)</text>
+              <text x="170" y="229" text-anchor="middle" font-size="9.8" fill="#475569">远距交互需靠多层堆叠 O(T/K)</text>
+
+              <!-- Panel 2: RNN/LSTM -->
+              <rect x="344" y="52" width="292" height="186" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="490" y="75" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">RNN / LSTM（逐步递推 · 串行）</text>
+              <circle cx="390" cy="176" r="14" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/><text x="390" y="180" text-anchor="middle" font-size="10" fill="#0f172a">x₁</text>
+              <circle cx="440" cy="176" r="14" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/><text x="440" y="180" text-anchor="middle" font-size="10" fill="#0f172a">x₂</text>
+              <circle cx="490" cy="176" r="14" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/><text x="490" y="180" text-anchor="middle" font-size="10" fill="#0f172a">x₃</text>
+              <circle cx="540" cy="176" r="14" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/><text x="540" y="180" text-anchor="middle" font-size="10" fill="#0f172a">x₄</text>
+              <circle cx="590" cy="176" r="14" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/><text x="590" y="180" text-anchor="middle" font-size="10" fill="#0f172a">x₅</text>
+              <!-- Hidden chain -->
+              <circle cx="390" cy="112" r="14" fill="#fef3c7" stroke="#b45309" stroke-width="1.6"/><text x="390" y="116" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">h₁</text>
+              <circle cx="440" cy="112" r="14" fill="#fef3c7" stroke="#b45309" stroke-width="1.6"/><text x="440" y="116" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">h₂</text>
+              <circle cx="490" cy="112" r="14" fill="#fef3c7" stroke="#b45309" stroke-width="1.6"/><text x="490" y="116" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">h₃</text>
+              <circle cx="540" cy="112" r="14" fill="#fef3c7" stroke="#b45309" stroke-width="1.6"/><text x="540" y="116" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">h₄</text>
+              <circle cx="590" cy="112" r="14" fill="#fef3c7" stroke="#b45309" stroke-width="1.6"/><text x="590" y="116" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">h₅</text>
+              <!-- Vertical arrows -->
+              <line x1="390" y1="162" x2="390" y2="130" stroke="#b45309" stroke-width="1.4" marker-end="url(#fig3-arr-a)"/>
+              <line x1="440" y1="162" x2="440" y2="130" stroke="#b45309" stroke-width="1.4" marker-end="url(#fig3-arr-a)"/>
+              <line x1="490" y1="162" x2="490" y2="130" stroke="#b45309" stroke-width="1.4" marker-end="url(#fig3-arr-a)"/>
+              <line x1="540" y1="162" x2="540" y2="130" stroke="#b45309" stroke-width="1.4" marker-end="url(#fig3-arr-a)"/>
+              <line x1="590" y1="162" x2="590" y2="130" stroke="#b45309" stroke-width="1.4" marker-end="url(#fig3-arr-a)"/>
+              <!-- Horizontal sequential chain -->
+              <line x1="404" y1="112" x2="423" y2="112" stroke="#b45309" stroke-width="1.8" marker-end="url(#fig3-arr-a)"/>
+              <line x1="454" y1="112" x2="473" y2="112" stroke="#b45309" stroke-width="1.8" marker-end="url(#fig3-arr-a)"/>
+              <line x1="504" y1="112" x2="523" y2="112" stroke="#b45309" stroke-width="1.8" marker-end="url(#fig3-arr-a)"/>
+              <line x1="554" y1="112" x2="573" y2="112" stroke="#b45309" stroke-width="1.8" marker-end="url(#fig3-arr-a)"/>
+              <text x="490" y="213" text-anchor="middle" font-size="10" fill="#334155">复杂度 O(T·d²) | 串行深度 O(T)</text>
+              <text x="490" y="229" text-anchor="middle" font-size="9.8" fill="#92400e">无法跨时间步并行，长路径 O(T)</text>
+
+              <!-- Panel 3: Self-Attention -->
+              <rect x="664" y="52" width="292" height="186" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+              <text x="810" y="75" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">Self-Attention（全局直连 · 并行）</text>
+              <circle cx="710" cy="176" r="14" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/><text x="710" y="180" text-anchor="middle" font-size="10" fill="#0f172a">x₁</text>
+              <circle cx="760" cy="176" r="14" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/><text x="760" y="180" text-anchor="middle" font-size="10" fill="#0f172a">x₂</text>
+              <circle cx="810" cy="176" r="14" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/><text x="810" y="180" text-anchor="middle" font-size="10" fill="#0f172a">x₃</text>
+              <circle cx="860" cy="176" r="14" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/><text x="860" y="180" text-anchor="middle" font-size="10" fill="#0f172a">x₄</text>
+              <circle cx="910" cy="176" r="14" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/><text x="910" y="180" text-anchor="middle" font-size="10" fill="#0f172a">x₅</text>
+              <!-- Output h3 connected to ALL -->
+              <circle cx="810" cy="112" r="15" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/><text x="810" y="116" text-anchor="middle" font-size="10" font-weight="700" fill="#115e59">h₃</text>
+              <line x1="710" y1="162" x2="796" y2="120" stroke="#0f766e" stroke-width="1.5" marker-end="url(#fig3-arr-t)"/>
+              <line x1="760" y1="162" x2="800" y2="124" stroke="#0f766e" stroke-width="1.5" marker-end="url(#fig3-arr-t)"/>
+              <line x1="810" y1="162" x2="810" y2="131" stroke="#0f766e" stroke-width="1.8" marker-end="url(#fig3-arr-t)"/>
+              <line x1="860" y1="162" x2="820" y2="124" stroke="#0f766e" stroke-width="1.5" marker-end="url(#fig3-arr-t)"/>
+              <line x1="910" y1="162" x2="824" y2="120" stroke="#0f766e" stroke-width="1.5" marker-end="url(#fig3-arr-t)"/>
+              <text x="810" y="213" text-anchor="middle" font-size="10" fill="#334155">复杂度 O(T²·d) | 串行深度 O(1)</text>
+              <text x="810" y="229" text-anchor="middle" font-size="9.8" fill="#115e59">任意两词路径 O(1)，需位置编码</text>
+            </svg>
+            <figcaption><strong>图 7-3</strong>：三种主流架构的归纳偏置对比（以计算位置 3 的表示 $h_3$ 为例）。CNN 看固定局部窗口，RNN 必须依次传递，Self-Attention 一次性向全序列按相关性加权取值。</figcaption>
+          </figure>
+
+          <p><strong>主流架构工程选型速查表：</strong></p>
           <div class="table-wrap">
             <table class="compare-table">
               <thead>
                 <tr>
-                  <th>注意力类型</th>
-                  <th>Q / K / V 来源</th>
-                  <th>掩码矩阵 $M$</th>
-                  <th>典型架构与用途</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>双向自注意力</strong></td>
-                  <td>均来自同一输入序列 $X$</td>
-                  <td>仅屏蔽 padding token</td>
-                  <td>Encoder（BERT / ViT）：全局理解、分类、特征编码</td>
-                </tr>
-                <tr>
-                  <td><strong>因果自注意力</strong></td>
-                  <td>均来自同一输入序列 $X$</td>
-                  <td>上三角 $j \gt i$ 设为 $-\infty$（防泄漏未来）</td>
-                  <td>Decoder-only（GPT / LLaMA）：自回归下一词预测</td>
-                </tr>
-                <tr>
-                  <td><strong>交叉注意力</strong></td>
-                  <td>$Q$ 来自解码器，$K, V$ 来自编码器</td>
-                  <td>仅屏蔽编码器侧 padding</td>
-                  <td>Encoder-Decoder（原始 Transformer / T5）：翻译与条件生成</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <p>
-            <strong>三大基础架构的系统复杂度对比</strong>（序列长度 $T$，隐藏维度 $d$，卷积核宽 $k$）：
-          </p>
-          <div class="table-wrap">
-            <table class="compare-table">
-              <thead>
-                <tr>
-                  <th>网络层类型</th>
+                  <th>架构</th>
                   <th>每层计算复杂度</th>
-                  <th>串行依赖步数</th>
-                  <th>任意两位置最长交互路径</th>
-                  <th>核心权衡</th>
+                  <th>训练并行性</th>
+                  <th>长程依赖路径</th>
+                  <th>位置 / 顺序感知</th>
+                  <th>工作中最常选用的场景</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>一维卷积（CNN）</strong></td>
-                  <td>$O(k \cdot T \cdot d^2)$</td>
-                  <td>$O(1)$（高度并行）</td>
-                  <td>$O(\log_k T)$（带空洞/步幅）</td>
-                  <td>局部归纳偏置强，但跨长程交互需叠深</td>
+                  <td><strong>CNN</strong></td>
+                  <td>$O(K \cdot T \cdot d^2)$</td>
+                  <td>高</td>
+                  <td>$O(T/K)$（需堆深）</td>
+                  <td>天然局部平移等变</td>
+                  <td>中小数据视觉、高分辨率检测分割、端侧低延迟部署</td>
                 </tr>
                 <tr>
-                  <td><strong>循环网络（RNN/LSTM）</strong></td>
+                  <td><strong>RNN / LSTM / GRU</strong></td>
                   <td>$O(T \cdot d^2)$</td>
-                  <td>$O(T)$（严格串行）</td>
+                  <td>低（必须串行）</td>
                   <td>$O(T)$</td>
-                  <td>推理每步内存 $O(1)$，但训练难并行且长程有瓶颈</td>
+                  <td>天然顺序递推</td>
+                  <td>流式极小算力音频、嵌入式传感器序列</td>
                 </tr>
                 <tr>
-                  <td><strong>自注意力（Transformer）</strong></td>
+                  <td><strong>Transformer</strong></td>
                   <td>$O(T^2 \cdot d)$</td>
-                  <td>$O(1)$（高度并行）</td>
-                  <td>$O(1)$（一步直达）</td>
-                  <td>全局交互与并行极强，但对 $T$ 呈二次方显存/算力增长</td>
+                  <td>高（全矩阵乘）</td>
+                  <td>$O(1)$</td>
+                  <td>必须显式加位置编码（如 RoPE）</td>
+                  <td>NLP/LLM、多模态、大规模视觉（ViT）、推荐行为序列建模</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p>
-            最后需要点明一个关键细节：<strong>纯自注意力本身是置换等变的</strong>——它不包含任何“谁在前谁在后”的顺序概念。因此必须在输入端或注意力打分阶段显式注入位置信息（早期使用正余弦或可学习绝对位置编码，现代长文本模型常转向旋转位置编码 RoPE 等相对位置机制）。此外，自注意力对 $T$ 的二次方复杂度也催生了 FlashAttention（IO 感知分块计算）以及线性/稀疏注意力等工程优化。
-          </p>
-
-          <p>
-            <strong>过渡：</strong>至此，模型结构、训练稳定性与优化算法都已齐备。一旦将 Transformer 扩展到数十亿乃至上百亿参数，瓶颈不再只是数学公式，而是实打实的 GPU 显存字节数与集群通信带宽。下一节我们完成大规模训练的核心工程算账。
-          </p>
+          <p><em>实用注记：</em>当序列长度 $T$ 非常长（比如 32K～128K token 或高分辨率视频）时，朴素 Attention 的 $O(T^2)$ 矩阵会爆显存。工程中标配 <strong>FlashAttention</strong>（PyTorch 2.x 的 <code>F.scaled_dot_product_attention</code> 会自动调用）：数学结果完全不变，但通过分块把中间 $T\times T$ 注意力矩阵留在 GPU 高速 SRAM 中不落 HBM 显存，大幅降低显存并提速 2～4 倍。</p>
         </section>
 
         <!-- ==================== 7.5 ==================== -->
         <section id="sec-5">
-          <h2>7.5 大规模训练核心工程原理与 PyTorch 实现</h2>
+          <h2>7.5 显存估算、OOM 急救箱、多卡并行与 PyTorch 实战模板</h2>
           <p>
-            面对现代深度学习规模化训练，工程决策高度集中在三个可以精确量化的“算账问题”上：<strong>每个数值用几个字节表示？整套训练状态到底占多少显存？单卡装不下时如何切分并控制通信？</strong>
+            上线和微调阶段最现实的问题永远是：<strong>这张卡到底能不能塞下？跑着跑着 OOM 了怎么办？单卡不够用该开 DDP 还是 ZeRO/FSDP？</strong>这一节给你能直接手算的公式和一套可直接复制开跑的 PyTorch 模板。
           </p>
 
-          <h3 id="sec-5-1">混合精度训练：FP16（Loss Scaling）vs BF16</h3>
+          <h3 id="sec-5-1">混合精度：BF16 vs FP16（能用 BF16 就优先用 BF16）</h3>
           <p>
-            传统深度学习默认使用 32 位单精度浮点数（FP32）。然而现代 GPU 的张量核心（Tensor Core）在 16 位矩阵乘上的吞吐量是 FP32 的数倍，同时张量读写带宽减半。当前主流的两种 16 位格式差别集中在<strong>指数位与尾数位的分配</strong>：
+            现代 GPU 的 Tensor Core 在 16 位矩阵乘上吞吐量通常是 FP32 的 2～8 倍，同时把权重和激活显存直接砍半。但在 FP16 和 BF16 之间，<strong>现代硬件（NVIDIA Ampere A100/RTX 30 系、Hopper H100/RTX 40 系、TPU）几乎无脑优先选 BF16</strong>：
           </p>
+
           <div class="table-wrap">
             <table class="compare-table">
               <thead>
                 <tr>
-                  <th>格式</th>
-                  <th>位宽布局（符号+指数+尾数）</th>
-                  <th>动态范围（近似）</th>
-                  <th>相对精度（尾数）</th>
-                  <th>混合精度训练要点</th>
+                  <th>数值格式</th>
+                  <th>位宽结构（符号 / 指数 / 尾数）</th>
+                  <th>动态范围（最大值）</th>
+                  <th>精度（有效小数位）</th>
+                  <th>工程影响</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td><strong>FP32</strong></td>
-                  <td>1 + 8 + 23（4 B）</td>
-                  <td>$\sim 10^{-38}$ 至 $3.4 \times 10^{38}$</td>
+                  <td>1 / 8 / 23</td>
+                  <td>$\approx 3.4 \times 10^{38}$</td>
                   <td>约 7 位十进制</td>
-                  <td>主权重、优化器状态与关键归约基准精度</td>
+                  <td>精确稳定，用于主权重副本与 AdamW 状态累加；显存与算力贵</td>
                 </tr>
                 <tr>
                   <td><strong>FP16</strong></td>
-                  <td>1 + 5 + 10（2 B）</td>
-                  <td>正规范数 $\sim 6\times 10^{-5}$ 至 $65504$</td>
+                  <td>1 / <strong>5</strong> / 10</td>
+                  <td><strong>$\approx 65504$</strong>（极易溢出）</td>
                   <td>约 3 位十进制</td>
-                  <td>易<strong>下溢变 0</strong> 与上溢变 Inf，必须配合<strong>动态 Loss Scaling</strong></td>
+                  <td>小梯度易下溢成 0、大激活易上溢成 Inf → <strong>必须搭配 <code>GradScaler</code></strong></td>
                 </tr>
                 <tr>
                   <td><strong>BF16</strong></td>
-                  <td>1 + 8 + 7（2 B）</td>
-                  <td>与 FP32 相同（$\sim 10^{-38}$ 至 $3.4\times 10^{38}$）</td>
+                  <td>1 / <strong>8</strong> / 7</td>
+                  <td><strong>$\approx 3.4 \times 10^{38}$</strong>（与 FP32 相同！）</td>
                   <td>约 2 位十进制</td>
-                  <td>几乎无上下溢，<strong>免 Loss Scaling</strong>；但更新步小，<strong>仍需 FP32 主权重</strong></td>
+                  <td>基本不会溢出或下溢，<strong>不需要 <code>GradScaler</code></strong>，训练稳定性接近 FP32</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p>
-            这里有两个常被误解的关键机制：
-          </p>
-          <ul>
-            <li><strong>FP16 为何需要动态 Loss Scaling？</strong>反向传播中大量合法梯度分布在 $10^{-7}\sim 10^{-5}$，落入 FP16 下溢区后会直接被抹平为零，模型停止学习。做法是在计算损失后将其乘以大系数 $S$（如 $S = 2^{16}$），把全部反向梯度同步整体右移进 FP16 有效范围；在优化器更新前检查是否溢出（Inf/NaN），若无溢出则除以 $S$ 还原并正常更新，连续若干步稳定则倍增 $S$，一旦检出溢出则跳过该步并将 $S$ 减半。</li>
-            <li><strong>BF16 为何仍必须维护 FP32 主权重（Master Weights）？</strong>虽然 BF16 动态范围与 FP32 一致，但它的尾数只有 7 位（相对分辨率约 $2^{-7} \approx 0.78\%$）。当某参数 $\theta = 1.0$、更新量 $|\eta g| = 10^{-4}$ 时，在 BF16 中计算 $1.0 - 0.0001$ 会被直接四舍五入回 $1.0$，造成<strong>更新完全丢失</strong>！因此标准混合精度（AMP）采用“FP16/BF16 执行前向反向矩阵乘 + FP32 副本保存主权重与优化器状态并执行更新，再同步铸造回低精度供下一步前向使用”。</li>
-          </ul>
+          <p><strong>记住一个关键细节：</strong>即使开启了 BF16/FP16 混合精度，优化器内部仍会保留一份 <strong>FP32 主权重（master weights）</strong>，用来累计微小参数更新（否则 <code>w + 1e-5</code> 在 BF16 的粗粒度舍入下会直接被吞掉、权重根本不变）。同时 <code>LayerNorm / Softmax / CrossEntropy</code> 这类归约算子在 AMP 中会自动升回 FP32 算以保稳定。</p>
 
-          <h3 id="sec-5-2">静态训练显存 $16\Phi$ Bytes 精算与激活重计算</h3>
+          <h3 id="sec-5-2">静态显存快速手算（16Φ 口径）与 OOM 急救箱 5 步法</h3>
           <p>
-            设模型参数总量为 $\Phi$，采用<strong>混合精度（BF16/FP16 计算 + FP32 主权重）+ AdamW 优化器</strong>训练时，仅模型相关的静态显存（与批大小无关）按每个参数精算如下：
-          </p>
-          <ul>
-            <li><strong>低精度模型权重（FP16/BF16）：</strong>$2\Phi$ Bytes（前向/反向矩阵乘读取）；</li>
-            <li><strong>低精度梯度（FP16/BF16）：</strong>$2\Phi$ Bytes（反向计算写入）；</li>
-            <li><strong>FP32 主权重副本（Master Weight）：</strong>$4\Phi$ Bytes（防止小步更新舍入丢失）；</li>
-            <li><strong>FP32 一阶动量 $m$ 与二阶动量 $v$：</strong>各 $4\Phi$ Bytes，合计 $8\Phi$ Bytes。</li>
-          </ul>
-          $$
-          M_{\text{static}} = 2\Phi + 2\Phi + 4\Phi + 4\Phi + 4\Phi = \mathbf{16\Phi\ \text{Bytes}}.
-          $$
-          <p>
-            （工程注：某些框架在梯度归约或累加时还保留 FP32 梯度缓冲区，此时口径为 $18\Phi$ 或 $20\Phi$ Bytes；但行业通用基准精算式以 $16\Phi$ Bytes 为准。）代入具体量级感受一下约束：一个仅 <strong>7B（$\Phi = 7\times 10^9$）</strong>参数的模型，静态训练显存就高达：
-          </p>
-          $$
-          16 \times 7 \times 10^9\ \text{Bytes} = 112\ \text{GB} \approx 104.3\ \text{GiB},
-          $$
-          <p>
-            <strong>哪怕批大小设为 $B=1$，也已经装不进一张 80 GB 显存的 A100 / H100！</strong>
+            对于参数量为 $\Phi$ 的模型，用混合精度 + <strong>AdamW</strong> 训练时，光是<strong>不随 batch size 变化的静态显存</strong>（不含前向激活值和 CUDA 上下文），每参数就要占 <strong>16 Bytes</strong>：
           </p>
           <p>
-            这还没算动态的<strong>激活值显存（Activation Memory）</strong>。回想 <a href="#sec-1-2">7.1 节</a>，反向传播必须缓存前向中间张量，它随批大小 $B$、序列长度 $T$、层数 $L$ 与隐藏维 $d$ 线性增长（例如对于含重计算之前的标准 Transformer，每层缓存约 $O(B T d)$ 乃至注意力矩阵 $O(B h T^2)$，在长上下文下极易反超静态显存）。
+            $$\underbrace{2\text{B}}_{\text{BF16 权重}} + \underbrace{2\text{B}}_{\text{BF16 梯度}} + \underbrace{4\text{B}}_{\text{FP32 主权重}} + \underbrace{4\text{B} + 4\text{B}}_{\text{AdamW 一阶/二阶矩 (FP32)}} = \mathbf{16\ \text{Bytes/参数}}$$
           </p>
-          <p>
-            <strong>激活重计算（Gradient Checkpointing / Activation Recomputation）：</strong>一项经典的时间换空间技术——前向传播时不保存每个中间算子的输出，仅每隔若干层（例如每层或每 $\sqrt{L}$ 层）保存一个检查点（checkpoint）输入；反向传播到达某一段时，再从该检查点快速重跑一次局部前向，重建所需的中间激活并随即释放。
-          </p>
-          <ul>
-            <li>若在 $L$ 层网络中均匀设置 $\sqrt{L}$ 个检查点，峰值激活显存从 $O(L)$ 锐降至 <strong>$O(\sqrt{L})$</strong>；</li>
-            <li>由于每个层最多额外多跑一次前向（而常规反向算力约为前向的 $2$ 倍），总训练步计算耗时从 $1+2=3$ 单位变为 $1+1+2=4$ 单位，仅增加约 <strong>$33\%$ 的计算开销</strong>，却往往能将可用批大小或上下文长度放大数倍。</li>
-          </ul>
+          <p>换句话说，<strong>模型参数量每 1B（十亿），混合精度 AdamW 静态显存约需 16 GB（推理只加载 BF16 权重仅需约 2 GB/B）</strong>。实际再叠加激活值和碎片，预留 1.2～1.5 倍余量更稳：</p>
 
-          <h3 id="sec-5-3">分布式并行清晰分工：DDP、ZeRO、TP 与 PP</h3>
-          <p>
-            当单卡无法容纳静态显存、激活显存，或算力吞吐不足时，工程上组合使用四种正交的并行维度（假设数据并行组含 $N_d$ 张卡，参数总量 $\Phi$，低精度权重/梯度字节量 $M = 2\Phi$）：
-          </p>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>模型参数量 $\Phi$</th>
+                  <th>纯推理（BF16 权重）</th>
+                  <th>全量微调/训练静态显存（16Φ）</th>
+                  <th>常见卡配置直觉</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>0.5B（5 亿）</strong></td>
+                  <td>~1 GB</td>
+                  <td>~8 GB</td>
+                  <td>单张 16GB/24GB 卡轻松跑</td>
+                </tr>
+                <tr>
+                  <td><strong>1B（10 亿）</strong></td>
+                  <td>~2 GB</td>
+                  <td>~16 GB</td>
+                  <td>单张 24GB 卡可小 batch 跑，开混精+重计算稳妥</td>
+                </tr>
+                <tr>
+                  <td><strong>7B（70 亿）</strong></td>
+                  <td>~14 GB</td>
+                  <td>~112 GB</td>
+                  <td>单卡无法全量训练；单卡可用 QLoRA/LoRA，全量需多卡 FSDP/ZeRO</td>
+                </tr>
+                <tr>
+                  <td><strong>13B（130 亿）</strong></td>
+                  <td>~26 GB</td>
+                  <td>~208 GB</td>
+                  <td>至少 4×80GB 卡（ZeRO-2/3 或 FSDP）才能舒服全量训练</td>
+                </tr>
+                <tr>
+                  <td><strong>70B（700 亿）</strong></td>
+                  <td>~140 GB</td>
+                  <td>~1120 GB（1.12 TB）</td>
+                  <td>需要多机 80GB 集群 + FSDP/ZeRO-3 + TP/PP 混合并行</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
-          <figure class="figure-box">
-            <svg viewBox="0 0 980 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="16Phi 字节静态训练显存构成与 ZeRO-1/2/3 切分对比图">
-              <rect x="10" y="10" width="960" height="300" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-              <text x="490" y="34" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">图 7-4 混合精度 AdamW 静态训练显存构成（16Φ Bytes）与 ZeRO-1 / 2 / 3 分片对比（以 7B 模型、N_d = 4 卡为例）</text>
+          <div class="pitfall-box">
+            <div class="box-title">🚑 OOM（Out of Memory）急救箱 5 步法（按性价比从高到低依次执行）</div>
+            <ol>
+              <li><strong>降 <code>micro_batch_size</code> + 开梯度累积（Gradient Accumulation）：</strong>例如原来 <code>batch=32</code> 爆显存，改成 <code>micro_batch=8, grad_accum=4</code>，等价于保持总 <code>effective_batch=32</code> 的优化效果，但峰值激活显存直接降为 1/4（唯一注意损失要先 <code>/ grad_accum</code>，且若有 BatchNorm 会略微变噪声）。</li>
+              <li><strong>开启 BF16 混合精度 + <code>SDPA/FlashAttention</code>：</strong>激活与中间矩阵直接减半甚至更多，同时训练速度还更快——基本属于“免费午餐”。</li>
+              <li><strong>开启激活重计算（Activation Checkpointing / Gradient Checkpointing）：</strong>用约 +20%～33% 的额外前向计算时间，丢弃层内中间激活并在反向时临时重算，把激活显存从 $O(L)$ 压到 $O(\sqrt{L})$。</li>
+              <li><strong>排查代码级显存泄漏与无谓占用：</strong>确认日志里用的是 <code>loss.item()</code> 而非 <code>loss</code>；验证循环包了 <code>inference_mode()</code>；优化器用 <code>zero_grad(set_to_none=True)</code>；若出现“前几步正常后来突然 OOM”，检查变长序列里是否混进了异常超长样本（限制 <code>max_length</code>）。</li>
+              <li><strong>切多卡分片（ZeRO / FSDP）或用 PEFT（LoRA）：</strong>当静态显存本身（如 7B 模型 112GB）已经大于单卡显存时，降 batch size 救不了，必须靠 LoRA/QLoRA（冻结主权重，只训练 1% 参数）或切多卡 FSDP/ZeRO-3 摊薄优化器与权重。</li>
+            </ol>
+          </div>
 
-              <!-- Legend row -->
-              <rect x="190" y="48" width="14" height="14" rx="2" fill="#3b82f6"/>
-              <text x="210" y="59" font-size="10.8" fill="#1e293b">BF16 参数 (2Φ)</text>
-              <rect x="330" y="48" width="14" height="14" rx="2" fill="#14b8a6"/>
-              <text x="350" y="59" font-size="10.8" fill="#1e293b">BF16 梯度 (2Φ)</text>
-              <rect x="470" y="48" width="14" height="14" rx="2" fill="#6366f1"/>
-              <text x="490" y="59" font-size="10.8" fill="#1e293b">FP32 主权重 (4Φ)</text>
-              <rect x="615" y="48" width="14" height="14" rx="2" fill="#f59e0b"/>
-              <text x="635" y="59" font-size="10.8" fill="#1e293b">FP32 Adam m,v (8Φ)</text>
-
-              <!-- Axes baseline -->
-              <!-- Left side: DDP baseline vs ZeRO-1/2/3 horizontal stacked bars showing per-GPU footprint -->
-              <!-- Max width = 640 px represents 16Φ (112 GB for 7B), so 1Φ = 40 px -->
-              <text x="176" y="102" text-anchor="end" font-size="11.5" font-weight="700" fill="#0f172a">DDP（全量复制）</text>
-              <text x="176" y="117" text-anchor="end" font-size="9.5" fill="#64748b">16Φ = 112 GB/卡</text>
-              <!-- 2Φ=80, 2Φ=80, 4Φ=160, 8Φ=320 -->
-              <rect x="190" y="84" width="80" height="40" rx="3" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1"/>
-              <text x="230" y="108" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">2Φ</text>
-              <rect x="270" y="84" width="80" height="40" rx="3" fill="#14b8a6" stroke="#0f766e" stroke-width="1"/>
-              <text x="310" y="108" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">2Φ</text>
-              <rect x="350" y="84" width="160" height="40" rx="3" fill="#6366f1" stroke="#4338ca" stroke-width="1"/>
-              <text x="430" y="108" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">4Φ (FP32 主权重)</text>
-              <rect x="510" y="84" width="320" height="40" rx="3" fill="#f59e0b" stroke="#b45309" stroke-width="1"/>
-              <text x="670" y="108" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">8Φ (FP32 m + v，占总静态 50%)</text>
-              <text x="845" y="108" font-size="10.2" font-weight="600" fill="#b91c1c">通信 ≈ 2M</text>
-
-              <!-- ZeRO-1: 2Φ + 2Φ + 1Φ + 2Φ = 7Φ (280px) -->
-              <text x="176" y="158" text-anchor="end" font-size="11.5" font-weight="700" fill="#1d4ed8">ZeRO-1 (切优化器)</text>
-              <text x="176" y="173" text-anchor="end" font-size="9.5" fill="#64748b">4Φ+12Φ/N_d = 49 GB</text>
-              <rect x="190" y="140" width="80" height="40" rx="3" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1"/>
-              <text x="230" y="164" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">2Φ</text>
-              <rect x="270" y="140" width="80" height="40" rx="3" fill="#14b8a6" stroke="#0f766e" stroke-width="1"/>
-              <text x="310" y="164" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">2Φ</text>
-              <rect x="350" y="140" width="40" height="40" rx="3" fill="#6366f1" stroke="#4338ca" stroke-width="1"/>
-              <text x="370" y="164" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">4/N</text>
-              <rect x="390" y="140" width="80" height="40" rx="3" fill="#f59e0b" stroke="#b45309" stroke-width="1"/>
-              <text x="430" y="164" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">8/N</text>
-              <!-- ghost dashed remainder -->
-              <rect x="470" y="140" width="360" height="40" rx="3" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
-              <text x="650" y="164" text-anchor="middle" font-size="10.2" fill="#475569">已切分至其它卡（省下 63 GB/卡）</text>
-              <text x="845" y="164" font-size="10.2" font-weight="600" fill="#0f766e">通信 ≈ 2M</text>
-
-              <!-- ZeRO-2: 2Φ + 0.5Φ + 1Φ + 2Φ = 5.5Φ (220px) -->
-              <text x="176" y="214" text-anchor="end" font-size="11.5" font-weight="700" fill="#0f766e">ZeRO-2 (+切梯度)</text>
-              <text x="176" y="229" text-anchor="end" font-size="9.5" fill="#64748b">2Φ+14Φ/N_d = 38.5 GB</text>
-              <rect x="190" y="196" width="80" height="40" rx="3" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1"/>
-              <text x="230" y="220" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">2Φ</text>
-              <rect x="270" y="196" width="20" height="40" rx="2" fill="#14b8a6" stroke="#0f766e" stroke-width="1"/>
-              <rect x="290" y="196" width="40" height="40" rx="3" fill="#6366f1" stroke="#4338ca" stroke-width="1"/>
-              <text x="310" y="220" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">4/N</text>
-              <rect x="330" y="196" width="80" height="40" rx="3" fill="#f59e0b" stroke="#b45309" stroke-width="1"/>
-              <text x="370" y="220" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">8/N</text>
-              <rect x="410" y="196" width="420" height="40" rx="3" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
-              <text x="620" y="220" text-anchor="middle" font-size="10.2" fill="#475569">梯度与优化器均分片（省下 73.5 GB/卡）</text>
-              <text x="845" y="220" font-size="10.2" font-weight="600" fill="#0f766e">通信 ≈ 2M</text>
-
-              <!-- ZeRO-3: 0.5Φ + 0.5Φ + 1Φ + 2Φ = 4Φ (160px) -->
-              <text x="176" y="270" text-anchor="end" font-size="11.5" font-weight="700" fill="#4338ca">ZeRO-3 / FSDP</text>
-              <text x="176" y="285" text-anchor="end" font-size="9.5" fill="#64748b">16Φ/N_d = 28 GB/卡</text>
-              <rect x="190" y="252" width="20" height="40" rx="2" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1"/>
-              <rect x="210" y="252" width="20" height="40" rx="2" fill="#14b8a6" stroke="#0f766e" stroke-width="1"/>
-              <rect x="230" y="252" width="40" height="40" rx="3" fill="#6366f1" stroke="#4338ca" stroke-width="1"/>
-              <text x="250" y="276" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">4/N</text>
-              <rect x="270" y="252" width="80" height="40" rx="3" fill="#f59e0b" stroke="#b45309" stroke-width="1"/>
-              <text x="310" y="276" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">8/N</text>
-              <rect x="350" y="252" width="480" height="40" rx="3" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
-              <text x="590" y="276" text-anchor="middle" font-size="10.2" fill="#475569">全量 16Φ 线性分片（省下 84 GB/卡，前反向按层 AllGather）</text>
-              <text x="845" y="276" font-size="10.2" font-weight="600" fill="#b45309">通信 ≈ 3M (1.5×)</text>
-            </svg>
-            <figcaption><strong>图 7-4：</strong>混合精度 AdamW 下 $16\Phi$ Bytes 静态显存组成与 ZeRO-1/2/3 分片效果（$M=2\Phi$ 为 BF16 梯度总字节量）。ZeRO-1 与 ZeRO-2 几乎不增加总通信量（仅把 DDP 的 AllReduce 拆解为 ReduceScatter + AllGather），而 ZeRO-3 须在反向时再次 AllGather 参数，通信量升至约 $1.5\times$。</figcaption>
-          </figure>
+          <h3 id="sec-5-3">分布式并行选型表（DDP vs ZeRO / FSDP vs TP / PP）</h3>
+          <p>单卡放不下或训练太慢时，按“先简单后复杂”的原则选并行策略。<strong>绝大多数业务团队 90% 的场景只需要 DDP 或 ZeRO-2/FSDP</strong>：</p>
 
           <div class="table-wrap">
             <table class="compare-table">
               <thead>
                 <tr>
                   <th>并行策略</th>
-                  <th>切分对象</th>
-                  <th>典型部署范围与通信原语</th>
-                  <th>关键定量指标</th>
+                  <th>每张卡存什么？</th>
+                  <th>相对 DDP 通信开销</th>
+                  <th>工程复杂度</th>
+                  <th>什么时候选它？</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>DDP（数据并行）</strong></td>
-                  <td>切分数据 Batch，模型全量复制</td>
-                  <td>跨卡/跨机；<strong>Ring-AllReduce</strong> 聚合梯度</td>
-                  <td>每卡总通信量 $2\frac{N_d-1}{N_d} M \approx 2M$，与卡数 $N_d$ 几乎无关（带宽最优）</td>
+                  <td><strong>DDP</strong>（数据并行）</td>
+                  <td>完整模型 + 完整梯度 + 完整优化器（全复制）</td>
+                  <td>$1\times$（AllReduce $2M$）</td>
+                  <td>极低（几行代码）</td>
+                  <td><strong>单卡能放下整个模型</strong>，只想靠多卡加速吞吐时首选</td>
                 </tr>
                 <tr>
-                  <td><strong>ZeRO-1/2/3 (FSDP)</strong></td>
-                  <td>按 $N_d$ 分片优化器 / 梯度 / 参数</td>
-                  <td>跨卡/跨机；ReduceScatter + AllGather</td>
-                  <td>ZeRO-1/2 通信 $\approx 2M$；ZeRO-3 显存 $\frac{16\Phi}{N_d}$、通信 $\approx 3M$（前反向重取权重）</td>
+                  <td><strong>ZeRO-1</strong></td>
+                  <td>切分<strong>优化器状态</strong>（权重、梯度仍完整）</td>
+                  <td>$\approx 1\times$</td>
+                  <td>低</td>
+                  <td>多卡训练且优化器状态（$8\Phi$）是大头，几乎零通信损耗</td>
                 </tr>
                 <tr>
-                  <td><strong>TP（张量并行，Megatron-LM）</strong></td>
-                  <td>切分单个权重矩阵（列切接行切）</td>
-                  <td><strong>机内高速 NVLink</strong>；每层前反向各 1 次 AllReduce</td>
-                  <td>MLP：$Y = (XW_1^{\text{col}}) \to \text{GeLU} \to W_2^{\text{row}}$ 仅需输出端 1 次归约</td>
+                  <td><strong>ZeRO-2</strong></td>
+                  <td>切分<strong>优化器状态 + 梯度</strong>（仅权重完整）</td>
+                  <td>$\approx 1\times$</td>
+                  <td>低</td>
+                  <td><strong>性价比最高的常用档位</strong>：显存砍掉大半（尤其 8 卡以上），速度几乎不掉</td>
+                </tr>
+                <tr>
+                  <td><strong>ZeRO-3 / FSDP</strong></td>
+                  <td>切分<strong>优化器 + 梯度 + 权重</strong>（三全切）</td>
+                  <td>$\approx 1.5\times$（多一次前/反向 AllGather 权重）</td>
+                  <td>中</td>
+                  <td>单卡连 16Φ 静态权重都放不下（如 7B/13B/70B 全量微调）</td>
+                </tr>
+                <tr>
+                  <td><strong>TP（张量并行）</strong></td>
+                  <td>把单层矩阵乘法（如 Linear/Attention）切到多卡</td>
+                  <td>极高频，每层内都要 AllReduce</td>
+                  <td>高</td>
+                  <td><strong>仅限机内 NVLink 高速互联</strong>；单层参数都大到撑爆单卡时用</td>
                 </tr>
                 <tr>
                   <td><strong>PP（流水线并行）</strong></td>
-                  <td>按层切片分到不同阶段（$p$ 段）</td>
-                  <td>跨机慢速网络；点对点 P2P 传激活/梯度</td>
-                  <td><strong>1F1B 调度</strong>将气泡率压至 $\frac{p-1}{m+p-1}$（$m$ 为微批数），激活显存受限于 $O(p)$</td>
+                  <td>按层切分不同阶段到不同机器</td>
+                  <td>低（只传边界激活，但有流水线空转气泡）</td>
+                  <td>高</td>
+                  <td>跨节点超大规模集群（如百亿～万亿预训练）配合 DP/TP 使用</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p>
-            <strong>3D 并行组合直觉：</strong>实际训练超大规模模型时（如千卡集群），总是把通信最密集的 <strong>TP</strong> 放在机内高速 NVLink（通常 TP=8），把点对点通信最稀疏的 <strong>PP</strong> 放在跨机网络，再用 <strong>DDP / ZeRO（DP）</strong> 填满剩余维度以线性扩展全局吞吐。注意在 1F1B 流水线中，微批数 $m$ 需显著大于流水线级数 $p$（例如 $p=8, m=32$ 时气泡率为 $\frac{7}{39} \approx 17.9\%$），才能压低空闲算力占比。
-          </p>
+          <p><em>经验决策顺序：</em>单卡能跑完 → 别折腾分布式。单卡太慢但放得下 → <strong>DDP</strong>。单卡差一点放下 → <strong>BF16 + Checkpointing</strong>，还不够 → <strong>ZeRO-2</strong>。连静态权重都远超单卡 → <strong>FSDP / ZeRO-3</strong>。单机 8×80GB NVLink 仍放不下大模型 → 再加 <strong>TP</strong>。</p>
 
-          <h3 id="sec-5-4">PyTorch 手写核心组件与显存通信核算器</h3>
-          <p>
-            下面给出两段干净、可直接运行的参考实现：第一段手写现代 Transformer 中的 <code>RMSNorm</code>、支持因果掩码的 <code>MultiHeadSelfAttention</code> 以及带解耦权重衰减的 <code>CustomAdamW</code>；第二段提供一套精确的训练显存与并行通信核算器。
-          </p>
+          <h3 id="sec-5-4">PyTorch 实战训练模板（可直接复制修改）</h3>
+          <p>下面这段自包含脚本 <code>dl_training_template.py</code> 集成了本章所有工程最佳实践：<strong>BF16 AMP（自动回退 FP16+GradScaler / CPU）、梯度累积、权重衰减参数分组（排除 bias 与 Norm）、Linear Warmup + Cosine Decay、<code>clip_grad_norm_(1.0)</code>、严格的 <code>eval()</code> + <code>inference_mode()</code>、以及单 batch 过拟合 sanity check 开关</strong>。</p>
 
           <div class="code-block">
             <div class="code-header">
-              <span>python · 手写 RMSNorm / MultiHeadSelfAttention / CustomAdamW</span>
+              <span>python — dl_training_template.py（完整可运行训练模板）</span>
               <button class="copy-btn" type="button">复制</button>
             </div>
             <pre><code class="language-python">import math
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
+from torch.utils.data import DataLoader, TensorDataset
 
 
-class RMSNorm(nn.Module):
-    """无均值中心化、无偏置项的均方根归一化（LLaMA 等现代 LLM 标配）。"""
+def build_optimizer(model: nn.Module, lr: float, weight_decay: float) -&gt; torch.optim.AdamW:
+    """参数分组：只对 2D+ 权重施加 weight_decay，排除 bias 和 Norm 层。"""
+    decay, no_decay = [], []
+    for name, p in model.named_parameters():
+        if not p.requires_grad:
+            continue
+        if p.ndim &lt; 2 or "bias" in name or "norm" in name.lower():
+            no_decay.append(p)
+        else:
+            decay.append(p)
+    groups = [
+        {"params": decay, "weight_decay": weight_decay},
+        {"params": no_decay, "weight_decay": 0.0},
+    ]
+    return torch.optim.AdamW(groups, lr=lr, betas=(0.9, 0.999), eps=1e-8)
 
-    def __init__(self, dim: int, eps: float = 1e-6):
+
+def get_cosine_warmup_scheduler(
+    optimizer: torch.optim.Optimizer,
+    warmup_steps: int,
+    total_steps: int,
+    min_lr_ratio: float = 0.05,
+) -&gt; torch.optim.lr_scheduler.LambdaLR:
+    """Linear Warmup + Cosine Decay 到 min_lr_ratio * peak_lr。"""
+    def lr_lambda(step: int) -&gt; float:
+        if step &lt; warmup_steps:
+            return float(step + 1) / float(max(1, warmup_steps))
+        progress = float(step - warmup_steps) / float(max(1, total_steps - warmup_steps))
+        progress = min(max(progress, 0.0), 1.0)
+        cosine = 0.5 * (1.0 + math.cos(math.pi * progress))
+        return min_lr_ratio + (1.0 - min_lr_ratio) * cosine
+
+    return torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)
+
+
+class SimpleResMLP(nn.Module):
+    """演示 Pre-LN 残差结构：输出原始 logits，不手加 Softmax。"""
+    def __init__(self, in_dim: int, hidden: int, num_classes: int, dropout: float = 0.1):
         super().__init__()
-        self.eps = eps
-        self.weight = nn.Parameter(torch.ones(dim))
+        self.stem = nn.Linear(in_dim, hidden)
+        self.norm1 = nn.LayerNorm(hidden)
+        self.ffn = nn.Sequential(
+            nn.Linear(hidden, hidden * 2),
+            nn.GELU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden * 2, hidden),
+            nn.Dropout(dropout),
+        )
+        self.norm_out = nn.LayerNorm(hidden)
+        self.head = nn.Linear(hidden, num_classes)
 
     def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
-        # 始终在 FP32 中计算归约平方均值，避免低精度下溢或精度损失
-        x_fp32 = x.float()
-        rms = torch.rsqrt(x_fp32.pow(2).mean(dim=-1, keepdim=True) + self.eps)
-        return (x_fp32 * rms).type_as(x) * self.weight
+        h = self.stem(x)
+        h = h + self.ffn(self.norm1(h))  # Pre-LN 残差高速路
+        return self.head(self.norm_out(h))
 
 
-class MultiHeadSelfAttention(nn.Module):
-    """带 1/sqrt(d_k) 缩放与可选因果掩码的多头自注意力层。"""
-
-    def __init__(self, d_model: int, num_heads: int, dropout: float = 0.0):
-        super().__init__()
-        assert d_model % num_heads == 0, "d_model 必须能被 num_heads 整除"
-        self.d_model = d_model
-        self.num_heads = num_heads
-        self.d_head = d_model // num_heads
-        self.qkv = nn.Linear(d_model, 3 * d_model, bias=False)
-        self.proj = nn.Linear(d_model, d_model, bias=False)
-        self.attn_drop = nn.Dropout(dropout)
-
-    def forward(self, x: torch.Tensor, causal: bool = True) -&gt; torch.Tensor:
-        B, T, D = x.shape
-        qkv = self.qkv(x).view(B, T, 3, self.num_heads, self.d_head)
-        q, k, v = qkv.permute(2, 0, 3, 1, 4).unbind(0)  # 各形状: (B, H, T, d_head)
-
-        # 缩放点积：除以 sqrt(d_k) 保持方差为 1，防止 Softmax 饱和
-        scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(self.d_head)
-        if causal:
-            mask = torch.triu(torch.ones(T, T, device=x.device, dtype=torch.bool), diagonal=1)
-            scores = scores.masked_fill(mask, float("-inf"))
-
-        attn = self.attn_drop(F.softmax(scores, dim=-1))
-        out = torch.matmul(attn, v)  # (B, H, T, d_head)
-        out = out.transpose(1, 2).contiguous().view(B, T, D)
-        return self.proj(out)
+@torch.inference_mode()
+def evaluate(model: nn.Module, loader: DataLoader, criterion: nn.Module, device: torch.device) -&gt; tuple[float, float]:
+    """验证函数：eval() 与 inference_mode() 缺一不可。"""
+    model.eval()
+    loss_sum, correct, total = 0.0, 0, 0
+    for x, y in loader:
+        x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
+        logits = model(x)
+        loss_sum += criterion(logits, y).item() * y.size(0)
+        correct += (logits.argmax(dim=-1) == y).sum().item()
+        total += y.size(0)
+    return loss_sum / max(1, total), correct / max(1, total)
 
 
-class CustomAdamW:
-    """教学版 AdamW：清晰展示一/二阶矩偏差修正与解耦权重衰减。"""
+def train(overfit_one_batch: bool = False) -&gt; None:
+    torch.manual_seed(42)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    def __init__(self, params, lr=3e-4, betas=(0.9, 0.999), eps=1e-8, weight_decay=0.01):
-        self.params = [p for p in params if p.requires_grad]
-        self.lr = lr
-        self.beta1, self.beta2 = betas
-        self.eps = eps
-        self.weight_decay = weight_decay
-        self.t = 0
-        self.m = [torch.zeros_like(p) for p in self.params]
-        self.v = [torch.zeros_like(p) for p in self.params]
+    # 混合精度策略：CUDA 且支持 BF16 时优先 BF16（无需 GradScaler），否则按情况回退
+    use_cuda = device.type == "cuda"
+    use_bf16 = use_cuda and torch.cuda.is_bf16_supported()
+    amp_dtype = torch.bfloat16 if use_bf16 else torch.float16
+    use_scaler = use_cuda and (not use_bf16)
+    scaler = torch.amp.GradScaler("cuda", enabled=use_scaler)
 
-    @torch.no_grad()
-    def step(self):
-        self.t += 1
-        bc1 = 1.0 - self.beta1 ** self.t
-        bc2 = 1.0 - self.beta2 ** self.t
+    # 构造可分的合成任务（替换为你的真实 Dataset）
+    x_all = torch.randn(512, 32)
+    w_true = torch.randn(32, 4)
+    y_all = (x_all @ w_true).argmax(dim=-1)
+    train_ds = TensorDataset(x_all[:400], y_all[:400])
+    val_ds = TensorDataset(x_all[400:], y_all[400:])
 
-        for p, m, v in zip(self.params, self.m, self.v):
-            if p.grad is None:
-                continue
-            g = p.grad
-            # 1. 解耦权重衰减：直接乘性收缩权重，跳过 1D 参数（bias / norm scale）
-            if self.weight_decay &gt; 0.0 and p.ndim &gt;= 2:
-                p.mul_(1.0 - self.lr * self.weight_decay)
+    train_loader = DataLoader(train_ds, batch_size=32, shuffle=True, pin_memory=use_cuda)
+    val_loader = DataLoader(val_ds, batch_size=64, shuffle=False, pin_memory=use_cuda)
 
-            # 2. 仅用纯数据梯度更新一、二阶矩 EMA
-            m.mul_(self.beta1).add_(g, alpha=1.0 - self.beta1)
-            v.mul_(self.beta2).addcmul_(g, g, value=1.0 - self.beta2)
+    model = SimpleResMLP(in_dim=32, hidden=64, num_classes=4, dropout=0.0 if overfit_one_batch else 0.1).to(device)
+    criterion = nn.CrossEntropyLoss(label_smoothing=0.0 if overfit_one_batch else 0.05)
 
-            # 3. 零初始化偏差修正并更新参数
-            m_hat = m / bc1
-            v_hat = v / bc2
-            p.addcdiv_(m_hat, v_hat.sqrt().add_(self.eps), value=-self.lr)
+    grad_accum = 1 if overfit_one_batch else 2
+    epochs = 120 if overfit_one_batch else 20
+    lr = 1e-2 if overfit_one_batch else 3e-3
+    wd = 0.0 if overfit_one_batch else 0.02
 
-    def zero_grad(self):
-        for p in self.params:
-            p.grad = None
+    optimizer = build_optimizer(model, lr=lr, weight_decay=wd)
+    steps_per_epoch = 1 if overfit_one_batch else math.ceil(len(train_loader) / grad_accum)
+    total_steps = steps_per_epoch * epochs
+    scheduler = get_cosine_warmup_scheduler(optimizer, warmup_steps=max(1, int(0.08 * total_steps)), total_steps=total_steps)
 
+    # 第 0 步 sanity check：固定同一批小数据验证代码链路能过拟合到 loss ≈ 0
+    fixed_batch = next(iter(train_loader))
+    best_val_acc = -1.0
 
-if __name__ == "__main__":
-    torch.manual_seed(0)
-    norm = RMSNorm(128)
-    mha = MultiHeadSelfAttention(d_model=128, num_heads=4)
-    opt = CustomAdamW(list(norm.parameters()) + list(mha.parameters()), lr=1e-3)
+    for epoch in range(1, epochs + 1):
+        model.train()
+        optimizer.zero_grad(set_to_none=True)
+        running_loss, seen = 0.0, 0
+        iterable = [fixed_batch] if overfit_one_batch else train_loader
 
-    x = torch.randn(2, 16, 128)
-    y = mha(norm(x), causal=True)
-    loss = y.pow(2).mean()
-    loss.backward()
-    opt.step()
-    opt.zero_grad()
-    print(f"output shape: {tuple(y.shape)}, initial loss: {loss.item():.4f}")
-</code></pre>
-          </div>
+        for step_idx, (x, y) in enumerate(iterable, start=1):
+            x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
+            assert torch.isfinite(x).all(), "输入出现 NaN/Inf，请先检查数据预处理"
 
-          <div class="code-block">
-            <div class="code-header">
-              <span>python · 混合精度 16Φ 显存、ZeRO 分片与 1F1B 气泡核算器</span>
-              <button class="copy-btn" type="button">复制</button>
-            </div>
-            <pre><code class="language-python">def estimate_training_budget(
-    params_billion: float,
-    dp_size: int = 8,
-    zero_stage: int = 0,
-    pp_stages: int = 1,
-    micro_batches: int = 1,
-    tp_size: int = 1,
-    seq_len: int = 4096,
-    micro_batch_size: int = 1,
-    num_layers: int = 32,
-    hidden_dim: int = 4096,
-    num_heads: int = 32,
-    recompute_activations: bool = False,
-) -&gt; dict:
-    """估算混合精度（BF16/FP16 + FP32 主权重）AdamW 训练的显存与通信预算。"""
-    phi = params_billion * 1e9
-    gb = 1e9  # 十进制 GB（除以 1024**3 得 GiB）
+            with torch.amp.autocast(device_type="cuda" if use_cuda else "cpu", dtype=amp_dtype, enabled=use_cuda):
+                logits = model(x)
+                loss = criterion(logits, y) / grad_accum
 
-    # 静态显存（按 TP 与 ZeRO 切分后每卡字节量）
-    phi_per_tp = phi / tp_size
-    if zero_stage == 0:  # DDP 全量复制
-        static_bytes = 16 * phi_per_tp
-        dp_comm_factor = 2.0 * (dp_size - 1) / dp_size if dp_size &gt; 1 else 0.0
-    elif zero_stage == 1:  # 切分 FP32 优化器状态 + 主权重 (12Φ)
-        static_bytes = 4 * phi_per_tp + 12 * phi_per_tp / dp_size
-        dp_comm_factor = 2.0 * (dp_size - 1) / dp_size if dp_size &gt; 1 else 0.0
-    elif zero_stage == 2:  # 再切分 BF16 梯度 (2Φ)
-        static_bytes = 2 * phi_per_tp + 14 * phi_per_tp / dp_size
-        dp_comm_factor = 2.0 * (dp_size - 1) / dp_size if dp_size &gt; 1 else 0.0
-    elif zero_stage == 3:  # 再切分 BF16 权重 (2Φ)
-        static_bytes = 16 * phi_per_tp / dp_size
-        dp_comm_factor = 3.0 * (dp_size - 1) / dp_size if dp_size &gt; 1 else 0.0
-    else:
-        raise ValueError("zero_stage 必须为 0/1/2/3")
+            if not torch.isfinite(loss):
+                raise RuntimeError(f"Epoch {epoch} Step {step_idx} loss 变为 NaN/Inf")
 
-    static_bytes /= pp_stages
+            scaler.scale(loss).backward()
+            running_loss += loss.item() * grad_accum * y.size(0)
+            seen += y.size(0)
 
-    # 近似动态激活显存（Megatron-LM 标准口径，BF16=2B，忽略 FlashAttn 重算时含注意力矩阵）
-    layers_per_stage = num_layers / pp_stages
-    sbh = seq_len * micro_batch_size * hidden_dim
-    if recompute_activations:
-        # 全层激活重计算：仅保存每层输入激活 (2 * B * T * d)
-        act_per_layer = 2 * sbh
-    else:
-        # 无重计算（近似：34*sbh + 5*a*s^2*b，参见 Korthikanti et al.）
-        act_per_layer = 34 * sbh + 5 * num_heads * (seq_len ** 2) * micro_batch_size
-    act_bytes = act_per_layer * layers_per_stage / tp_size
+            is_update_step = (step_idx % grad_accum == 0) or (step_idx == len(iterable))
+            if is_update_step:
+                scaler.unscale_(optimizer)  # 裁剪梯度前必须先 unscale
+                torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+                scaler.step(optimizer)
+                scaler.update()
+                optimizer.zero_grad(set_to_none=True)
+                scheduler.step()
 
-    # 流水线 1F1B 气泡率
-    bubble_ratio = (pp_stages - 1) / (micro_batches + pp_stages - 1) if pp_stages &gt; 1 else 0.0
-    # Ring-AllReduce 通信量（每步每卡，基于低精度梯度字节 M = 2*phi_per_tp/pp_stages）
-    grad_bytes_local = 2 * phi_per_tp / pp_stages
-    comm_gb = dp_comm_factor * grad_bytes_local / gb
+        if overfit_one_batch:
+            if epoch in (1, 40, epochs):
+                print(f"[Sanity] Epoch {epoch:3d} | batch loss = {running_loss / seen:.5f}")
+            continue
 
-    return {
-        "static_per_gpu_GB": round(static_bytes / gb, 2),
-        "activation_per_gpu_GB": round(act_bytes / gb, 2),
-        "total_per_gpu_GB": round((static_bytes + act_bytes) / gb, 2),
-        "dp_comm_per_step_GB": round(comm_gb, 2),
-        "pp_1f1b_bubble_pct": round(bubble_ratio * 100, 2),
-    }
+        val_loss, val_acc = evaluate(model, val_loader, criterion, device)
+        if val_acc &gt; best_val_acc:
+            best_val_acc = val_acc
+            # 生产中在此保存 best_state = model.state_dict()
+        if epoch in (1, 5, 10, 20):
+            print(
+                f"Epoch {epoch:2d} | train_loss={running_loss / seen:.4f} | "
+                f"val_loss={val_loss:.4f} | val_acc={val_acc:.3f} | lr={scheduler.get_last_lr()[0]:.2e}"
+            )
 
 
 if __name__ == "__main__":
-    print("7B 单卡 DDP 基线:", estimate_training_budget(7.0, dp_size=1, zero_stage=0))
-    print("7B 8卡 ZeRO-3 (开重计算):", estimate_training_budget(
-        7.0, dp_size=8, zero_stage=3, recompute_activations=True
-    ))
-    print("70B 8机×8卡 (TP=8, PP=8, m=32, ZeRO-1):", estimate_training_budget(
-        70.0, dp_size=1, tp_size=8, pp_stages=8, micro_batches=32,
-        num_layers=80, hidden_dim=8192, num_heads=64, zero_stage=1,
-        recompute_activations=True,
-    ))
-</code></pre>
+    train(overfit_one_batch=True)   # 先跑通单 batch 过拟合 sanity check
+    train(overfit_one_batch=False)  # 再启动正式训练</code></pre>
           </div>
-          <p>
-            运行上述核算器可以直观看到数量级：7B 模型（<code>seq_len=4096, mbs=1</code>）在单卡无切分、无重计算下静态显存占 112.0 GB、激活显存约 104.15 GB（合计 216.15 GB）；开启 8 卡 ZeRO-3 与全层激活重计算后，每卡静态降至 14.0 GB、单微批激活检查点降至 1.07 GB（实际还需加上 CUDA 上下文、临时工作区与碎片预留），即可轻松放进单张 24 GB～80 GB 显卡。对于 1F1B 流水线并行，前序阶段最多同时保留 $p$ 个在飞微批的激活检查点，总气泡率则为 $(p-1)/(m+p-1) \approx 17.95\%$。
-          </p>
+          <div class="insight-box">
+            <div class="box-title">📋 模板里值得直接复用的 3 个细节</div>
+            <p>① <strong><code>scaler.unscale_(optimizer)</code> 必须写在 <code>clip_grad_norm_</code> 之前</strong>，否则裁剪到的是被放大了几千倍的假梯度；② <strong>最后一个不满 <code>grad_accum</code> 的微批</strong>也必须触发更新（<code>step_idx == len(iterable)</code>），避免尾部梯度残留到下一轮；③ 切记把 <code>weight_decay=0.0</code> 给 <code>bias</code> 和 <code>Norm</code>，这是迁移到更大模型时也通用的标准写法。</p>
+          </div>
         </section>
 
-        <!-- ==================== 思考题 ==================== -->
+        <!-- ==================== Q&A ==================== -->
         <section id="sec-qa">
-          <h2>思考题与核心自检（Q1～Q8）</h2>
-          <p>以下八道问题紧扣本模块的推导要点与工程边界，建议先独立推演，再展开核对。</p>
+          <h2>思考题与实战自检（Q1～Q8）</h2>
+          <p>面试和日常 code review 高频问题，先独立在脑子里过一遍排查步骤或关键数字，再点开参考答案核对。</p>
 
           <details class="qa-card">
-            <summary><span class="qa-tag">思考题 Q1</span> 为什么多层纯粹线性网络无法解决 XOR 问题？“ReLU 空间折叠”相比万能逼近定理多揭示了什么？</summary>
+            <summary><span class="qa-tag">思考题 Q1</span> 为什么多层纯线性网络解决不了 XOR 问题？加入 ReLU 后改变了什么？</summary>
             <div class="qa-body">
-              <p>因为矩阵乘法满足结合律，任意层数的仿射变换复合 $W^{(L)}(\cdots(W^{(1)}x + b^{(1)})\cdots)+b^{(L)}$ 总能合并为单一仿射变换 $W_{\text{eff}}x + b_{\text{eff}}$，其决策边界仍是单一超平面，无法切分对角同类的 XOR 数据。</p>
-              <p>万能逼近定理仅给出<strong>存在性保证</strong>：单隐层网络理论上可以逼近紧集上的任意连续函数，但未说明需要多少神经元、样本复杂度如何、梯度下降能否收敛。ReLU 分段线性“空间折叠”视角则给出了<strong>参数效率解释</strong>：深度 $L$、宽度 $n \ge d$ 的网络切分出的线性区域数随深度 $L$ 呈指数增长，而同等参数预算的浅层网络仅呈多项式增长，解释了深层架构为何擅长复用层次特征。</p>
+              <p>多个线性矩阵连乘依然等价于单个线性变换：$W_L \cdots W_2 W_1 x = W_{\text{eff}} x$。不管堆叠多少层，决策边界永远是一条直线（超平面），而 XOR 四个点 $(0,0),(1,1)$ 与 $(0,1),(1,0)$ 线性不可分。</p>
+              <p>加入 ReLU 等非线性激活函数后，网络能够对输入空间做分段线性折叠：第一层隐藏单元把负半轴截断，相当于重新构造坐标系，把原本对角交错的 XOR 四点拉到可被第二层一条直线切开的位置。</p>
             </div>
           </details>
 
           <details class="qa-card">
-            <summary><span class="qa-tag">思考题 Q2</span> 反向传播中为何常把 Softmax 与交叉熵合并计算？其梯度 $\partial L / \partial z = p - y$ 的简洁性来自何处？</summary>
+            <summary><span class="qa-tag">思考题 Q2</span> 为什么工程中要把 Softmax 和 CrossEntropy 合并在一起算，而不分开写？它的反向梯度为什么这么简洁？</summary>
             <div class="qa-body">
-              <p>单独看交叉熵导数为 $-y_k / p_k$，当预测概率 $p_k \to 0$ 时会产生数值除零爆炸；单独看 Softmax 的雅可比是 $\mathrm{diag}(p) - pp^T$。两者通过链式法则相乘时，$\frac{\partial \ln p_k}{\partial z_i} = \delta_{ik} - p_i$ 恰好消去了分母中的 $p_k$ 奇点，化简为 $\delta_i = p_i - y_i$。工程中同时结合 LogSumExp 技巧（先减去 $\max_j z_j$ 再取指数）计算交叉熵，彻底避免指数溢出与对数下溢，同时让梯度尺度有界且直观（预测概率减去真实标签）。</p>
+              <p>分开写容易触发两个数值事故：<code>exp(logit)</code> 在大数值下上溢为 <code>Inf</code>，<code>log(p)</code> 在概率接近 0 时下溢为 <code>-Inf / NaN</code>。合并实现（如 PyTorch 的 <code>nn.CrossEntropyLoss</code>）使用 Log-Sum-Exp 技巧先减去每行最大值 $m = \max_j z_j$：</p>
+              <p>$$\log p_c = (z_c - m) - \log \sum_j e^{z_j - m}$$</p>
+              <p>指数项最大只到 $e^0 = 1$，彻底杜绝上溢和取 $\log 0$。同时两层求导后复杂的雅可比交叉项完全抵消，对 logits 的梯度直接简化为 $\nabla_z L = p - y$（预测概率减 one-hot 标签）。</p>
             </div>
           </details>
 
           <details class="qa-card">
-            <summary><span class="qa-tag">思考题 Q3</span> 推导中 Kaiming 初始化为何比 Xavier 多出因子 $2$？若在 50 层无归一化 ReLU 网络中误用 Xavier 初始化会发生什么？</summary>
+            <summary><span class="qa-tag">思考题 Q3</span> BatchNorm 和 LayerNorm 最大的区别是什么？为什么部署或验证时忘写 <code>model.eval()</code> 会直接酿成事故？</summary>
             <div class="qa-body">
-              <p>Xavier 假设激活函数在零点附近近似线性（如 Tanh），从而 $\mathbb{E}[a^2] = \mathrm{Var}(z)$，要求 $\mathrm{Var}(W) = \frac{1}{n_{\text{in}}}$（折中取 $\frac{2}{n_{\text{in}}+n_{\text{out}}}$）。而 ReLU 将零均值对称分布的负半轴置零、正半轴保留，使二阶矩精确减半：$\mathbb{E}[\max(0,z)^2] = \frac{1}{2}\mathrm{Var}(z)$。为维持前向方差不变，权重方差必须补偿因子 $2$，即 $\mathrm{Var}(W) = \frac{2}{n_{\text{in}}}$。</p>
-              <p>若在 50 层无归一化 ReLU 网络（$n_{\text{in}}=n_{\text{out}}$）中误用 Xavier，每层方差都会缩水为上一层的 $\frac{1}{2}$，到输出层时方差坍缩至 $2^{-50} \approx 8.9\times 10^{-16}$，前向信号与反向梯度近乎归零，网络完全无法训练。</p>
+              <p><strong>核心区别是归约维度不同：</strong>BatchNorm 沿着 batch 和空间维 <code>(N, H, W)</code> 为每个通道统计均值方差，强依赖大 batch size，适合 CV CNN；LayerNorm 在单个样本/token 内部的特征维 <code>C</code> 统计，与 batch size 完全无关，适合 NLP/Transformer 和小 batch 微调。</p>
+              <p><strong>忘写 <code>model.eval()</code> 的后果：</strong>① BatchNorm 会继续拿当前推理请求的小 batch（甚至 <code>batch_size=1</code>）现算均值方差——单样本减去自身均值直接全变成 0，特征全部坍塌，同时污染 <code>running_mean/var</code>；② Dropout 继续随机丢弃神经元，导致同一输入每次推理结果随机变化。此外，验证/推理时还必须外包 <code>torch.inference_mode()</code> 或 <code>no_grad()</code>，因为 <code>eval()</code> 不关闭计算图。</p>
             </div>
           </details>
 
           <details class="qa-card">
-            <summary><span class="qa-tag">思考题 Q4</span> 为什么 Transformer 普遍采用 LayerNorm/RMSNorm 而非 BatchNorm？Pre-LN 解决了 Post-LN 的什么痛点，又带来了什么新问题？</summary>
+            <summary><span class="qa-tag">思考题 Q4</span> Adam 加上 L2 正则项，为什么和 AdamW 不等价？平时哪些参数不要加 Weight Decay？</summary>
             <div class="qa-body">
-              <p>BatchNorm 沿 $(N, H, W)$ 归约，强依赖较大批大小且维护跨样本统计：在 Transformer 中，微批往往很小、序列变长且含大量 padding，更重要的是因果自回归建模严禁前序 token 借助后序 token 的均值/方差（会造成未来信息穿越）。LayerNorm 与 RMSNorm 仅沿单个 token 的特征维 $D$ 归约，训练推理行为完全一致、无跨样本依赖。</p>
-              <p><strong>Post-LN</strong>（$x + F(x)$ 外再接 LN）使残差反向梯度反复穿过 LN 雅可比，导致初始化时顶层梯度显著大于底层，必须严格依赖 Warmup 才能不发散。<strong>Pre-LN</strong>（先 LN 再进 $F$，加回主干）保留了一条无阻挡的恒等高速路，极易训练稳定；但其新问题是主干残差方差随层数 $L$ 线性累积，使得深层归一化后的有效更新幅度 $\propto 1/\sqrt{\ell}$ 相对减弱，容易引起深层表征退化（常靠末层缩放初始化或 QK-Norm 缓解）。</p>
+              <p>在 Adam 中，L2 正则项产生的梯度 $\lambda \theta$ 会被塞进总梯度，一起参与一阶动量 $m_t$、二阶动量 $v_t$ 的累积，并最终除以 $\sqrt{\hat{v}_t}$。这导致历史梯度大的参数受到的正则惩罚反而被缩得很小，衰减强度与梯度幅值纠缠在一起。<strong>AdamW</strong> 将权重衰减解耦出来，直接做乘法收缩 $(1 - \eta\lambda)\theta_t$，所有参数按统一比例衰减，正则行为干净可预测。</p>
+              <p>工程惯例中，<strong>不对 <code>bias</code> 和归一化层（<code>LayerNorm / RMSNorm / BatchNorm</code>）的缩放/平移参数施加 Weight Decay</strong>，将它们单独放进 <code>weight_decay=0.0</code> 的参数组。</p>
             </div>
           </details>
 
           <details class="qa-card">
-            <summary><span class="qa-tag">思考题 Q5</span> 请说明为何在 Adam 优化器中“加入 L2 正则项”不再等价于“权重衰减”，以及 AdamW 是如何修复的？</summary>
+            <summary><span class="qa-tag">思考题 Q5</span> 新写好一个训练脚本，遇到 (a) Loss 纹丝不动、(b) 训练中途 Loss 变成 NaN，你各自按什么顺序排查？</summary>
             <div class="qa-body">
-              <p>SGD 中 $g_t^{\text{L2}} = g_t + \lambda\theta_t$ 直接乘以标量学习率，等价于 $(1-\eta\lambda)\theta_t - \eta g_t$。但在 Adam 中，$\lambda\theta_t$ 会进入一阶矩与自适应分母 $\sqrt{\hat{v}_t}+\epsilon$，实际乘在 $\theta_t$ 上的衰减系数近似变成 $\frac{\eta\lambda}{\sqrt{\hat{v}_t}+\epsilon}$。结果历史梯度大的参数几乎不被衰减，而梯度小、更新稀少的参数反而被过度向零压缩；同时学习率与正则强度强耦合。</p>
-              <p><strong>AdamW</strong> 将两者彻底解耦：仅用纯任务梯度 $g_t$ 更新 $m_t, v_t$，并在参数更新时直接施加统一的乘性收缩 $\theta_{t+1} = (1-\eta_t\lambda)\theta_t - \eta_t\frac{\hat{m}_t}{\sqrt{\hat{v}_t}+\epsilon}$，并通常跳过 bias 与归一化缩放等一维参数。</p>
+              <p><strong>(a) Loss 不降：</strong>① 先用固定 1 个 mini-batch（关 Dropout/WD/增强）试着过拟合到 loss≈0，排除代码 bug；② 查数据/标签对齐与量纲归一化；③ 查 Loss 函数是否重复套了 Softmax/Sigmoid；④ <code>backward()</code> 后查各层 <code>p.grad.norm()</code> 是否为 <code>None</code> 或 0（断链/忘传优化器）；⑤ 按对数级数扫学习率（<code>1e-5 ~ 1e-2</code>），并核对初始 CE Loss 是否接近 $\ln C$。</p>
+              <p><strong>(b) Loss = NaN/Inf：</strong>① 加 <code>assert torch.isfinite(x).all()</code> 排查输入脏值/全 pad 掩码；② 检查 NaN 前的 <code>grad_norm</code>，降 LR、开 Warmup、开 <code>clip_grad_norm_(1.0)</code>；③ 若用 FP16，排查上溢（优先切 BF16 或检查 <code>GradScaler</code>）；④ 排查手写 <code>log(x)</code>、<code>sqrt(x)</code>、除法是否缺少 <code>clamp_min/eps</code>。</p>
             </div>
           </details>
 
           <details class="qa-card">
-            <summary><span class="qa-tag">思考题 Q6</span> 从梯度传导角度对比普通 RNN、LSTM 与 ResNet；既然 LSTM 已缓解梯度消失，为何大规模序列建模仍转向了 Transformer？</summary>
+            <summary><span class="qa-tag">思考题 Q6</span> 为什么缩放点积注意力（Scaled Dot-Product Attention）要除以 $\sqrt{d_k}$？去掉会怎样？</summary>
             <div class="qa-body">
-              <p>普通 RNN 的状态递推完全穿过 $\tanh$ 与矩阵乘法，时间步长 $T$ 上的梯度是纯乘积 $\prod \mathrm{diag}(1-h_k^2)W_{hh}$，极易指数消失或爆炸。LSTM 的细胞状态 $c_t = f_t \odot c_{t-1} + i_t \odot \tilde{c}_t$ 引入了加法通路，当遗忘门 $f_t \approx 1$ 时梯度可直接回传，数学结构上相当于“沿时间轴展开的数据动态门控 ResNet”。</p>
-              <p>LSTM 仍被两个根本局限制约：① 训练时 $h_t$ 严格依赖 $h_{t-1}$，串行步数 $O(T)$，无法发挥 GPU 的长序列并行矩阵算力；② 所有历史上下文被压缩至固定维向量，长程记忆容量受限。Transformer 以 $O(T^2)$ 算力为代价换取 $O(1)$ 串行深度和 $O(1)$ 最短全局交互路径，更契合现代算力扩展。</p>
+              <p>假设 $q, k \in \mathbb{R}^{d_k}$ 的每个分量独立同分布、均值 $0$ 方差 $1$，则点积 $q^\top k = \sum_{j=1}^{d_k} q_j k_j$ 的均值为 $0$、方差为 $d_k$。除以 $\sqrt{d_k}$ 正好把方差重新拉回 $1$。</p>
+              <p>若 $d_k = 128$ 且去掉缩放，logits 标准差约为 $\sqrt{128} \approx 11.3$，进入 Softmax 后概率迅速饱和成近 one-hot 分布（最大值趋近 1、其余趋近 0），该处 Softmax 梯度接近于 0，注意力权重几乎无法更新。</p>
             </div>
           </details>
 
           <details class="qa-card">
-            <summary><span class="qa-tag">思考题 Q7</span> 为什么缩放点积注意力要除以 $\sqrt{d_k}$？若 $d_k=128$ 且去掉缩放项，训练初期会发生什么？</summary>
+            <summary><span class="qa-tag">思考题 Q7</span> LSTM 已经用门控缓解了梯度消失，为什么现代大规模训练还是广泛用 Transformer 取代了它？</summary>
             <div class="qa-body">
-              <p>若 $q, k \in \mathbb{R}^{d_k}$ 各分量独立同分布、均值 $0$ 方差 $1$，则点积 $q^T k = \sum_{j=1}^{d_k} q_j k_j$ 的均值为 $0$、方差为 $d_k$。除以 $\sqrt{d_k}$ 正好将方差拉回 $1$。</p>
-              <p>若 $d_k = 128$ 且去掉缩放，logits 标准差高达 $\sqrt{128} \approx 11.3$，进入 Softmax 后概率迅速饱和成近 one-hot 分布（最大项接近 $1$，其余接近 $0$）。由 Softmax 雅可比 $\mathrm{diag}(p) - pp^T$ 可知所有分量趋近于 $0$，反向传播梯度消失，注意力权重几乎无法继续学习和重新分配。</p>
+              <p>核心原因有两点：① <strong>并行性瓶颈：</strong>LSTM 的 $h_t$ 严格依赖 $h_{t-1}$，训练必须按时间步串行推进（深度 $O(T)$），长序列下无法喂满现代 GPU 的并行矩阵算力；② <strong>记忆容量与路径瓶颈：</strong>所有历史信息必须挤进固定维度的隐状态向量，长距离检索路径为 $O(T)$。Transformer 用 $O(T^2)$ 算力（配合 FlashAttention 优化显存）换取了 $O(1)$ 的串行训练深度和任意两个位置 $O(1)$ 的直连交互路径，更适合大规模数据和算力扩展。</p>
             </div>
           </details>
 
           <details class="qa-card">
-            <summary><span class="qa-tag">思考题 Q8</span> 计算一个 13B 模型在混合精度 AdamW 下的静态显存；为什么 ZeRO-3 通信量比 DDP 多出约 50%？当 $p=8, m=32$ 时 1F1B 流水线的气泡率是多少？</summary>
+            <summary><span class="qa-tag">思考题 Q8</span> 一个 13B 模型用 BF16 混合精度 + AdamW 训练，静态显存大概需要多少？如果单卡或 4 卡爆显存（OOM），按什么顺序处理？ZeRO-3 相比 DDP 的代价是什么？</summary>
             <div class="qa-body">
-              <p>按标准 $16\Phi$ Bytes 口径（2B BF16 权重 + 2B BF16 梯度 + 4B FP32 主权重 + 8B FP32 优化器状态）：$16 \times 13 \times 10^9 = \mathbf{208\ \text{GB}}$（约 $193.7\ \text{GiB}$）。</p>
-              <p>记低精度权重或梯度总字节数为 $M = 2\Phi$。DDP 的 Ring-AllReduce 总通信量约为 $2M$（等价于一次 ReduceScatter $1M$ + 一次 AllGather $1M$）；ZeRO-1/2 同样维持在 $\approx 2M$；而 <strong>ZeRO-3</strong> 连模型权重也做了分片，前向计算每层前需要一次 AllGather($1M$) 拉取完整权重，反向计算梯度前因释放了前向权重须<strong>再做一次 AllGather($1M$)</strong>，叠加梯度 ReduceScatter($1M$)，总通信量升至约 $3M$（即 DDP 的 $1.5\times$，多出约 $50\%$）。</p>
-              <p>对于 $p=8$ 阶段、$m=32$ 个微批的 1F1B 流水线，气泡率为 $\frac{p-1}{m+p-1} = \frac{7}{32+7} = \frac{7}{39} \approx \mathbf{17.95\%}$。</p>
+              <p><strong>静态显存估算：</strong>按 16 Bytes/参数口径（2B BF16 权重 + 2B BF16 梯度 + 4B FP32 主权重 + 8B FP32 AdamW 一/二阶矩），$16 \times 13\text{B} = \mathbf{208\ \text{GB}}$（不含激活值和框架开销；若仅 BF16 推理约需 $2 \times 13 = 26\ \text{GB}$）。</p>
+              <p><strong>OOM 处理顺序：</strong>① 降 <code>micro_batch_size</code> 并配合梯度累积维持有效 batch；② 确保开了 BF16 与 <code>SDPA/FlashAttention</code>；③ 开 Activation Checkpointing（多花约 25% 算力换大幅降激活显存）；④ 查代码泄漏（<code>loss.item()</code>、<code>inference_mode()</code>、<code>max_length</code> 截断）；⑤ 若静态权重本身大于显存，改用 LoRA/QLoRA 或切更多卡/启用 FSDP/ZeRO-3。</p>
+              <p><strong>DDP vs ZeRO-3 权衡：</strong>DDP 每卡保存全量状态、AllReduce 通信量最小（基准 $1\times$）；ZeRO-2 切分优化器和梯度但几乎不增通信量，是日常性价比最高的选择；<strong>ZeRO-3/FSDP</strong> 连模型权重也分片，显存最省，但前向和反向计算每层时都需要额外 <code>AllGather</code> 临时拼回完整权重，总通信量比 DDP <strong>多出约 50%</strong>（约 $1.5\times$）。</p>
             </div>
           </details>
         </section>

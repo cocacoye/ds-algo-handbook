@@ -104,13 +104,13 @@
             <text x="801" y="105" text-anchor="middle" font-size="10.2" fill="#475569">按经典课程节奏编排 · 独立可读</text>
 
             <rect x="678" y="116" width="246" height="23" rx="5" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
-            <text x="801" y="132" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">06 机器学习（回归/GD→分类→诊断→树→EM）</text>
+            <text x="801" y="132" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">06 机器学习（回归/分类→特征→GBDT→评估）</text>
             <rect x="678" y="143" width="246" height="23" rx="5" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
-            <text x="801" y="159" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">07 深度学习（神经元/反传→稳定→优化→架构）</text>
+            <text x="801" y="159" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">07 深度学习（反传→排错→架构→OOM急救）</text>
             <rect x="678" y="170" width="246" height="23" rx="5" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
-            <text x="801" y="186" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">08 大语言模型（基座→预训练→对齐→推理）</text>
+            <text x="801" y="186" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">08 大语言模型（基座→选型→LoRA→vLLM）</text>
             <rect x="678" y="197" width="246" height="23" rx="5" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
-            <text x="801" y="213" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">09 AI 工程（RAG→Workflow/Agent→评测→生产）</text>
+            <text x="801" y="213" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">09 AI 工程（RAG排错→Workflow→黄金集评测）</text>
 
             <!-- Reference Toolbox at Bottom -->
             <rect x="36" y="248" width="908" height="58" rx="10" fill="#eef2ff" stroke="#4338ca" stroke-width="1.8" stroke-dasharray="6,3"/>
@@ -190,36 +190,36 @@
           <a class="module-card" href="06-machine-learning.html">
             <span class="module-badge" style="width:fit-content;margin-bottom:10px;">MODULE 06</span>
             <h3>机器学习</h3>
-            <p>遵循经典课程（CS229 / Coursera ML）的清晰递进逻辑：线性回归假设、代价函数碗形直觉、梯度下降与特征缩放（对比正规方程）→ 逻辑回归、决策边界与凸交叉熵（及生成式 GDA/NB 对比）→ 偏差-方差、学习曲线诊断与 L1/L2 正则化 → SVM 大间隔与核方法 → 决策树/随机森林/XGBoost/LightGBM/CatBoost → 不平衡评估与概率校准 → K-Means/PCA/GMM-EM。</p>
+            <p>围绕真实业务表格建模主线编排：线性回归与梯度下降/特征缩放 → 逻辑回归与决策边界 → 特征工程、防数据泄漏（Pipeline 与 TimeSeries/Group/Stratified CV）、学习曲线诊断与 L1/L2 正则化 → 支持向量机直觉与工程边界 → 决策树、随机森林与 XGBoost/LightGBM/CatBoost 调参及 SHAP 归因 → 不平衡评估（PR-AUC/GAUC）与负采样概率校准 → K-Means/PCA/EM 实用速通。</p>
             <div class="module-card-tags">
-              <span>线性回归与 GD</span><span>逻辑回归</span><span>学习曲线/正则</span><span>SVM / GBDT</span><span>PCA / EM</span>
+              <span>特征工程 / 防泄漏</span><span>GBDT 调参 / SHAP</span><span>学习曲线 / 正则</span><span>GAUC / 概率校准</span><span>K-Means / PCA</span>
             </div>
           </a>
 
           <a class="module-card" href="07-deep-learning.html">
             <span class="module-badge" style="width:fit-content;margin-bottom:10px;">MODULE 07</span>
             <h3>深度学习</h3>
-            <p>遵循经典深度学习课程的循序渐进结构：单个神经元与计算图链式求导 → XOR 空间折叠与向量化小批量反向传播 → 深层训练稳定化（初始化、BN/LN/RMSNorm、残差与 Pre-LN）→ 优化器演化（SGD → Momentum → RMSProp → Adam → AdamW）与正则化 → CNN、LSTM 与 Transformer 架构 → 混合精度与大规模显存/并行核算。</p>
+            <p>去掉冗余索引推导，聚焦训练直觉与排错效率：单神经元计算图与 PyTorch Autograd 踩坑 → 激活/初始化、BN/LN 选型（含 eval() 事故）与残差连接 → AdamW 默认起步配方、单 batch 过拟合验证与 Loss 不降/NaN 排错 Checklist → CNN/LSTM/Transformer 架构选型 → BF16 混合精度、显存手算、OOM 急救箱 5 步法与多卡并行模板。</p>
             <div class="module-card-tags">
-              <span>神经元 / 反传</span><span>初始化 / 残差</span><span>AdamW</span><span>CNN / Transformer</span><span>显存核算</span>
+              <span>计算图 / Autograd</span><span>AdamW 起步配方</span><span>训练排错</span><span>架构选型</span><span>OOM 急救</span>
             </div>
           </a>
 
           <a class="module-card" href="08-llm.html">
             <span class="module-badge" style="width:fit-content;margin-bottom:10px;">MODULE 08</span>
             <h3>大语言模型（LLM）</h3>
-            <p>围绕现代大模型的完整生命周期展开：自回归建模与子词分词 → 基座架构三大进化（RoPE/YaRN、GQA/MLA、SwiGLU/MoE）→ 预训练算力分配（Chinchilla → 过训练经济学）→ 后训练三部曲（SFT/LoRA、RLHF/DPO、GRPO/RLVR）→ 高并发推理优化（Roofline、FlashAttention、PagedAttention、投机采样与量化）。</p>
+            <p>面向实际应用与部署工程，精简论文数学证明：Tokenizer 坑与 Prefill/Decode 瓶颈 → RoPE/GQA/MLA/MoE 核心工程收益 → 业务最高频的 Prompt vs RAG vs 微调决策表 → SFT 数据配比、LoRA/QLoRA 实战超参与 RLHF/DPO/GRPO 选型 → KV Cache 显存手算、vLLM 四大加速机制（FlashAttention/Continuous Batching/PagedAttention/Prefix Caching）与量化/采样参数。</p>
             <div class="module-card-tags">
-              <span>RoPE / MLA</span><span>Scaling Laws</span><span>DPO / GRPO</span><span>Roofline</span><span>FlashAttention</span>
+              <span>Prompt / RAG / SFT</span><span>LoRA / QLoRA</span><span>GQA / MoE</span><span>KV Cache 核算</span><span>vLLM 推理</span>
             </div>
           </a>
 
           <a class="module-card" href="09-ai-work.html">
             <span class="module-badge" style="width:fit-content;margin-bottom:10px;">MODULE 09</span>
             <h3>AI 工程与应用系统</h3>
-            <p>围绕把冻结大模型落地为可靠业务系统的四道工程关卡展开：混合 RAG 与精排突破知识边界 → 乘性错误率视角下的 Workflow vs Agent、受约束解码与上下文工程 → 分层评测指标与 LLM 裁判统计校准（Rogan-Gladen）→ 缓存路由、安全护栏、线上灰度验证与数据飞轮。</p>
+            <p>面向把大模型落地为可靠生产系统的四道工程关卡：混合 RAG（BM25+向量+RRF+Rerank）与先召回后生成排错二分法 → 串联错误率视角下的 Workflow vs Agent 与上下文工程（Prefix Cache 稳定性/MCP）→ 可落地分层评测体系（Golden Set 黄金集 + 代码断言 + LLM-as-a-Judge 人工校准 + Badcase 分类 + Pass@k/Pass^k）→ 分级路由、安全护栏、Trace 观测与数据飞轮。</p>
             <div class="module-card-tags">
-              <span>Hybrid RAG</span><span>Workflow/Agent</span><span>上下文工程</span><span>Eval 校准</span><span>数据飞轮</span>
+              <span>Hybrid RAG 排错</span><span>Workflow / Agent</span><span>上下文工程</span><span>Golden Set 评测</span><span>安全与飞轮</span>
             </div>
           </a>
         </div>

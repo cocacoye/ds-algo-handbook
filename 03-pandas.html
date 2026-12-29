@@ -557,23 +557,18 @@ print(s_nullable.nunique())               # 2（精确无损）</code></pre>
             在实践中，只需在读取时指定 <code>pd.read_parquet(..., dtype_backend="pyarrow")</code> 或 <code>pd.read_csv(..., engine="pyarrow", dtype_backend="pyarrow")</code>，便能直接享受到 Arrow 后端的完整收益。但需要注意的是，在 Pandas 与传统 Scikit-learn 等老式 NumPy 接口交界处，部分函数尚未原生识别 Arrow 数组，在模型训练入口通常需要通过 <code>to_numpy(dtype=np.float32, na_value=np.nan)</code> 或 <code>dtype="float64"</code> 完成显式边界转换。
           </p>
 
-          <h3 id="sec-2-mem">3.2.3 内存优化的数学判据：category 盈亏临界点与安全降精度</h3>
+          <h3 id="sec-2-mem">3.2.3 内存优化实战经验：category 转换判据与安全降精度</h3>
           <p>
-            在单机内存有限的情况下，把低基数字符串列（如城市、渠道、设备类型）转为 <code>category</code> 字典编码是最常见的压缩手段。但它并非“见字符串就转”——如果某列几乎全是唯一值（如 <code>order_id</code> 或用户备注），转成 <code>category</code> 反而会让内存变大。我们可以给出一个精确的盈亏临界推导。
+            在单机内存有限的情况下，把低基数字符串列（如城市、渠道、设备类型）转为 <code>category</code> 字典编码是最常见的压缩手段。但它并非“见字符串就转”——如果某列几乎全是唯一值（如 <code>order_id</code> 或用户备注），转成 <code>category</code> 反而会让内存变大。日常工作中记住下面几条经验法则就够了：
           </p>
 
-          <div class="derivation-box">
-            <div class="box-title">推导：category 字典编码的内存盈亏临界点</div>
-            <p>
-              设一列包含 $N$ 行字符串，去重后的唯一取值数为 $k$（即基数 Cardinality），每个字符串在当前后端的平均占用字节数为 $S$（例如传统 Python <code>object</code> 列包含指针与结构体头，$S$ 常在 60～80 字节以上；Arrow 字符串列约为平均 UTF-8 字节数加 4 字节偏移）。字典编码为每个取值分配一个占 $b$ 字节的整型编码（$k \le 127$ 时 $b=1$ 字节 <code>int8</code>，$k \le 32{,}767$ 时 $b=2$ 字节 <code>int16</code>，$k \le 2^{31}-1$ 时 $b=4$ 字节 <code>int32</code>）。
-            </p>
-            <p>
-              原始存储开销约为 $M_{\text{raw}} = N \cdot S$。字典编码后的存储开销由<strong>唯一值字典表</strong>与<strong>全量整型编码数组</strong>两部分组成：$M_{\text{cat}} \approx k \cdot S + N \cdot b$。当压缩真正带来收益时，需满足 $M_{\text{cat}} \lt M_{\text{raw}}$：
-            </p>
-            $$k \cdot S + N \cdot b \lt N \cdot S \iff \frac{k}{N} \lt 1 - \frac{b}{S}$$
-            <p class="derivation-takeaway">
-              <strong>工程判据：</strong>定义唯一率 $r = k/N$。对于常见 <code>object</code> 短字符串（$S \approx 64\,\text{B}$）与 <code>int8/int16</code> 编码（$b = 1\sim 2\,\text{B}$），理论临界值约为 $r \lt 97\%$；但考虑到索引哈希表与连接时的类别字典合并开销，工程上通常设定更保守的阈值 <strong>$k/N \lt 0.3 \sim 0.5$</strong>（或结合 Arrow 实际字节数动态核验 <code>cat.nbytes &lt; raw.nbytes</code>）。反之，对于近乎唯一的 UUID 列（$k \approx N$），强转 <code>category</code> 会同时保留整张字典表和整列整型编码，额外浪费 $N \cdot b$ 字节。
-            </p>
+          <div class="intuition-box">
+            <div class="box-title">经验法则：什么时候该把字符串列转成 category？</div>
+            <ul>
+              <li><strong>低基数果断转（唯一值比例远低于 50%）：</strong>例如城市、渠道、状态码、品类等重复度很高的列，转为 <code>category</code> 通常可省下 <strong>5～10 倍内存</strong>，并显著加快后续 <code>groupby</code> 与排序速度。</li>
+              <li><strong>高基数千万别转：</strong>如 <code>order_id</code>、<code>user_id</code>、UUID 或自由文本备注。这类列强转后既要保留整份字典表，又要存整列整型编码，反而更占内存。</li>
+              <li><strong>实用核验与避坑：</strong>拿不准时直接比较 <code>s.astype("category").memory_usage(deep=True) &lt; s.memory_usage(deep=True)</code>；多个 <code>category</code> 列做分组聚合时，务必显式传 <code>observed=True</code>，防止生成全笛卡尔积的空分组导致内存暴涨。</li>
+            </ul>
           </div>
 
           <p>
@@ -829,27 +824,13 @@ enriched = enriched.drop(columns=["_merge_flag"])</code></pre>
             等权滚动窗口还存在一个结构性弱点：第 7 天前的一笔大额交易在今天仍与昨天的交易权重完全相同，而到了明天会瞬间权重归零，造成特征曲线的阶梯状跳变。为了赋予近期观测更高的灵敏度并平滑衰减历史噪声，我们自然引入<strong>指数加权移动平均（EWM，<code>s.ewm(...)</code>）</strong>。
           </p>
 
-          <div class="derivation-box">
-            <div class="box-title">推导：ewm 中 adjust=True 与 adjust=False 的递推权重及半衰期换算</div>
-            <p>
-              给定平滑系数 $\alpha \in (0, 1]$，记 $r = 1 - \alpha$，时间序列为 $x_0, x_1, \dots, x_t$。Pandas 的 <code>ewm</code> 提供两种归一化口径：
-            </p>
+          <div class="intuition-box">
+            <div class="box-title">经验法则：ewm 的 adjust 与 halflife 怎么选？</div>
             <ul>
-              <li><strong><code>adjust=True</code>（默认，有限历史精确归一化）：</strong>直接按指数衰减权重对已观测样本做加权平均，避免序列起步时的初始化偏差：
-                $$\hat{y}_t = \frac{\sum_{i=0}^{t} (1 - \alpha)^{t - i} x_i}{\sum_{i=0}^{t} (1 - \alpha)^{t - i}} = \frac{x_t + r x_{t-1} + r^2 x_{t-2} + \cdots + r^t x_0}{1 + r + r^2 + \cdots + r^t}$$
-                当 $t \to \infty$ 时，分母趋近 $\frac{1}{1-r} = \frac{1}{\alpha}$，权重之和收敛于 $1$。</li>
-              <li><strong><code>adjust=False</code>（一阶 IIR 在线递推）：</strong>假定 $t=0$ 时 $\hat{y}_0 = x_0$，后续按标准指数平滑递推更新（工程流式系统最常用）：
-                $$\hat{y}_t = (1 - \alpha)\,\hat{y}_{t-1} + \alpha\,x_t = r^t x_0 + \alpha \sum_{i=1}^{t} r^{t - i} x_i$$
-                注意两者在序列前段差异显著（<code>adjust=False</code> 给首项 $x_0$ 赋予了远高于后续递推项的权重），但在 $t \gg 1/\alpha$ 后迅速趋同。</li>
+              <li><strong><code>adjust=False</code>（在线简单递推）：</strong>按标准公式 $s_t = \alpha x_t + (1 - \alpha) s_{t-1}$ 逐点更新（起点 $s_0 = x_0$），只需存一个上一时刻的值，流式任务和监控脚本里最直观。</li>
+              <li><strong><code>adjust=True</code>（默认，短前缀纠偏）：</strong>对有限长度的历史窗口重新按权重总和归一化，消除序列开头初值 $x_0$ 占比过高的问题，适合短历史或冷启动用户特征。序列足够长后（$t \gg 1/\alpha$），两者结果几乎一致。</li>
+              <li><strong>优先按业务直觉选 <code>halflife</code>：</strong>如果业务问“希望 $h$ 天前的数据权重衰减到一半”，直接传 <code>halflife=h</code>（不等间隔日志还可配合 <code>times=df["ts"], halflife="3D"</code>），不必自己手算 $\alpha$。</li>
             </ul>
-            <p>
-              业务上我们往往更喜欢用“<strong>半衰期 $h$（<code>halflife</code>）</strong>”来设定衰减速度，即经过 $h$ 个步长后旧观测权重恰好衰减为原来的一半：
-              $$(1 - \alpha)^h = \frac{1}{2} \implies \alpha = 1 - \exp\!\left(-\frac{\ln 2}{h}\right)$$
-              此外，<code>ewm</code> 还支持通过中心质量 <code>com</code> 或跨度 <code>span</code> 参数化，换算关系为 $\alpha = \frac{1}{1 + \text{com}} = \frac{2}{\text{span} + 1}$。若时间点间隔不等，Pandas 2.x 还可直接传入 <code>times=df["ts"]</code> 与 <code>halflife="3D"</code> 实现按真实物理时间差的连续指数衰减。
-            </p>
-            <p class="derivation-takeaway">
-              <strong>直觉小结：</strong>在短序列或冷启动用户特征中优先使用 <code>adjust=True</code> 以消除初值 $x_0$ 的过度主导；在超长序列在线维护状态时，<code>adjust=False</code> 只需保存单个标量 $\hat{y}_{t-1}$ 即可 $O(1)$ 内存递推。
-            </p>
           </div>
 
           <h3 id="sec-4-asof">3.4.2 异步时间序列点对点因果对齐：merge_asof</h3>

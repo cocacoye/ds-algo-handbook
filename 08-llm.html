@@ -53,32 +53,29 @@
     <aside class="sidebar" aria-label="本章目录">
       <div class="toc-title">本章目录</div>
       <ul class="toc">
-        <li><a href="#sec-intro">本章导言与演进路线</a></li>
-        <li><a href="#sec-1">8.1 自回归建模与基座三大进化</a></li>
-        <li class="toc-sub"><a href="#sec-1-1">Next-Token Prediction 与子词分词</a></li>
-        <li class="toc-sub"><a href="#sec-1-2">进化一：RoPE 与分频段外推</a></li>
-        <li class="toc-sub"><a href="#sec-1-3">进化二：MHA → GQA → MLA 压缩</a></li>
-        <li class="toc-sub"><a href="#sec-1-4">进化三：SwiGLU 与稀疏 MoE</a></li>
-        <li><a href="#sec-2">8.2 预训练科学：算力分配与过训练</a></li>
-        <li class="toc-sub"><a href="#sec-2-1">6ND 与 Chinchilla 幂律推导</a></li>
-        <li class="toc-sub"><a href="#sec-2-2">推理最优与过训练经济学</a></li>
-        <li class="toc-sub"><a href="#sec-2-3">数据管线与训练稳定性</a></li>
-        <li><a href="#sec-3">8.3 后训练三部曲：指令、偏好与推理</a></li>
-        <li class="toc-sub"><a href="#sec-3-1">SFT 指令微调与 LoRA/QLoRA</a></li>
-        <li class="toc-sub"><a href="#sec-3-2">偏好对齐：RLHF/PPO → DPO</a></li>
-        <li class="toc-sub"><a href="#sec-3-3">可验证推理强化学习与 GRPO</a></li>
-        <li><a href="#sec-4">8.4 高并发推理加速原理</a></li>
-        <li class="toc-sub"><a href="#sec-4-1">Roofline 模型与 KV Cache 精算</a></li>
-        <li class="toc-sub"><a href="#sec-4-2">FlashAttention 与 Online Softmax</a></li>
-        <li class="toc-sub"><a href="#sec-4-3">PagedAttention 与投机采样证明</a></li>
-        <li class="toc-sub"><a href="#sec-4-4">量化压缩与解码采样策略</a></li>
-        <li><a href="#sec-5">8.5 PyTorch 核心模块实战</a></li>
-        <li><a href="#sec-6">8.6 思考题与深入讨论</a></li>
+        <li><a href="#sec-intro">本章导言：工程师实用地图</a></li>
+        <li><a href="#sec-1">8.1 工作原理与现代基座演进</a></li>
+        <li class="toc-sub"><a href="#sec-1-1">Tokenizer 实战坑与费用估算</a></li>
+        <li class="toc-sub"><a href="#sec-1-2">Prefill 与 Decode 两阶段瓶颈</a></li>
+        <li class="toc-sub"><a href="#sec-1-3">现代基座三大进化直觉对比</a></li>
+        <li><a href="#sec-2">8.2 预训练常识与改造路线决策</a></li>
+        <li class="toc-sub"><a href="#sec-2-1">Scaling Laws 与过训练经济学</a></li>
+        <li class="toc-sub"><a href="#sec-2-2">Prompt vs RAG vs 微调决策表</a></li>
+        <li><a href="#sec-3">8.3 后训练与微调实战</a></li>
+        <li class="toc-sub"><a href="#sec-3-1">SFT 数据清洗与防遗忘清单</a></li>
+        <li class="toc-sub"><a href="#sec-3-2">LoRA / QLoRA 实战指南</a></li>
+        <li class="toc-sub"><a href="#sec-3-3">偏好对齐选型：PPO / DPO / GRPO</a></li>
+        <li><a href="#sec-4">8.4 高并发推理部署与成本优化</a></li>
+        <li class="toc-sub"><a href="#sec-4-1">延迟指标与 KV Cache 手算</a></li>
+        <li class="toc-sub"><a href="#sec-4-2">推理引擎四大加速机制</a></li>
+        <li class="toc-sub"><a href="#sec-4-3">量化、投机采样与解码参数</a></li>
+        <li><a href="#sec-5">8.5 显存与 LoRA 核算工具脚本</a></li>
+        <li><a href="#sec-6">8.6 高频面试与实战思考题</a></li>
       </ul>
       <div class="sidebar-meta">
-        <div><strong>定位：</strong>独立专题讲义 · 大语言模型</div>
-        <div><strong>背景基础：</strong>自注意力、残差连接与 LayerNorm 基本概念</div>
-        <div><strong>核心主线：</strong>建模 → 架构 → 预训练 → 后训练 → 推理系统</div>
+        <div><strong>定位：</strong>工程实战与面试专题 · 大语言模型</div>
+        <div><strong>前置基础：</strong>Transformer 自注意力与基本训练概念</div>
+        <div><strong>核心主线：</strong>架构直觉 → 路线选型 → 微调对齐 → 推理部署</div>
       </div>
     </aside>
 
@@ -86,1218 +83,1088 @@
       <div class="content-inner">
         <header class="module-hero">
           <div class="module-badge">MODULE 08 · LARGE LANGUAGE MODELS</div>
-          <h1>大语言模型：从自回归语言建模到现代架构、对齐与推理加速</h1>
-          <p class="module-subtitle">当标准 Decoder-only Transformer 的参数量从数亿扩展至百亿乃至数千亿、训练语料突破万亿 Token 时，原本看似平滑的架构设计与训练目标会依次撞上位置外推、显存带宽、算力配比、人类偏好对齐以及在线服务延迟五堵高墙。本章沿着大语言模型的完整生命周期，逐一拆解现代开源基座与推理系统给出的数学答案。</p>
+          <h1>大语言模型：架构直觉、改造选型、微调对齐与推理部署</h1>
+          <p class="module-subtitle">大多数工程师的日常工作不是从零预训练一个千亿参数基座，而是在明确的延迟、成本与质量约束下，回答四个工程问题：模型为什么会在这个环节变慢或出错？需求该走 Prompt、RAG 还是微调？微调数据与 LoRA 超参怎么定才不翻车？服务部署时如何算清显存、压低 TTFT/TPOT 并把 GPU 吞吐吃满？</p>
           <div class="meta-pills">
-            <span class="meta-pill">RoPE / YaRN</span>
-            <span class="meta-pill">GQA / DeepSeek MLA</span>
-            <span class="meta-pill">SwiGLU / 稀疏 MoE</span>
-            <span class="meta-pill">Chinchilla Scaling Laws</span>
-            <span class="meta-pill">LoRA / DPO / GRPO</span>
-            <span class="meta-pill">Roofline / FlashAttention / PagedAttention</span>
+            <span class="meta-pill">Tokenizer / Prefill vs Decode</span>
+            <span class="meta-pill">RoPE / GQA / MLA / MoE</span>
+            <span class="meta-pill">Prompt vs RAG vs SFT</span>
+            <span class="meta-pill">LoRA / QLoRA / DPO / GRPO</span>
+            <span class="meta-pill">KV Cache / vLLM / 量化</span>
           </div>
           <div class="prerequisites">
-            <strong>阅读基础：</strong>本模块为独立专题讲义，默认读者已了解标准 Transformer 中自注意力机制、残差连接与 LayerNorm 的基本形式。文中涉及正交变换、低秩分解、拉格朗日乘子法、数值稳定性与 KL 散度的通用定理不再重复证明，而是按需链接至 <a href="00-math-foundations.html#sec-2">00 数学基础 · 线性代数</a>、<a href="00-math-foundations.html#sec-3">数值分析</a>、<a href="00-math-foundations.html#sec-4">最优化</a> 与 <a href="00-math-foundations.html#sec-5">概率信息论</a> 的对应小节。
+            <strong>阅读基础：</strong>本章默认你已了解 Transformer 中 Query/Key/Value 注意力、前馈网络、残差连接和交叉熵损失的基本概念。本章略去纯论文式的代数证明，把篇幅集中在直接影响选型、调优、容量规划和面试问答的核心直觉、估算公式、对照表与排查清单上。
           </div>
         </header>
 
         <!-- ==================== 本章导言 ==================== -->
         <section id="sec-intro">
-          <h2>本章导言与演进路线</h2>
-          <p>在标准 Transformer 模块中，多头自注意力在序列内部建立了任意两个位置之间的直接依赖，前馈网络在每个位置独立完成非线性特征变换，残差连接与归一化则保证了深层网络梯度能够稳定回传。如果把这样一套模块直接放大到 7B、70B 甚至 671B 参数规模，并投入数万亿 Token 的文本语料进行自回归预训练，是否就能得到一个可靠、高效、听从人类指令的通用智能系统？</p>
-          <p>工程与科学实践给出的答案是否定的。规模放大并没有改变数学公式的写法，却急剧改变了各子模块之间的成本比例与失效边界：绝对位置编码在超出训练长度时迅速崩塌；多头注意力的键值缓存（KV Cache）在长对话场景下比模型权重本身更先耗尽显存；盲目增大参数量或数据量会导致昂贵的算力预算大幅浪费；仅靠预测下一个 Token 学会“续写”的基座模型既不懂得遵循指令，也无法区分事实与流畅的虚构；而在上线服务阶段，自回归逐词生成会让原本擅长矩阵乘法的 GPU 长期处于等待显存搬运的空闲状态。</p>
-          <p>因此，现代大语言模型（Large Language Model, LLM）并不是某种单一的新网络，而是一套围绕<strong>“建模—架构—预训练—后训练—推理系统”</strong>五个阶段协同演化的完整技术体系。图 8-1 概括了本章各节之间的逻辑递进关系。</p>
+          <h2>本章导言：工程师真正需要掌握的大模型知识</h2>
+          <p>学习大语言模型（LLM）时最容易走偏的地方，是花大量精力背诵某篇前沿论文里的矩阵吸收恒等式或拉格朗日推导，到了真正落地和面试时，却答不上来三个最朴素的问题：</p>
+          <ul>
+            <li><strong>模型为什么“看错了”或“算贵了”？</strong>比如为什么同一段中文比英文多花一半 Token 钱，为什么 <code>9.11 &gt; 9.9</code> 会判断错，为什么上下文一长首字延迟（TTFT）就飙升。</li>
+            <li><strong>业务需求该用哪条改造路线？</strong>面对一个回答不稳定、缺少私有知识或输出格式跑偏的原型，到底是改 Prompt、接 RAG、做 SFT 微调，还是上 DPO 偏好对齐？选错路线往往浪费数周数据和算力。</li>
+            <li><strong>线上服务怎么算账、怎么变快？</strong>给定一个 8B、32B 或 70B 模型，一张 24GB 或 80GB 显卡到底能并发多少个 4K/32K 会话？vLLM/SGLang 到底靠什么把吞吐拉高几倍？什么时候该做 INT4 量化，什么时候做了反而没加速？</li>
+          </ul>
+          <p>本章按日常研发与面试决策的真实顺序组织，图 8-0 概括了整条实战路线。</p>
 
           <figure class="figure-box">
-            <svg viewBox="0 0 860 220" width="860" height="220" role="img" aria-label="图 8-1 大语言模型完整生命周期演进路线图">
+            <svg viewBox="0 0 860 220" width="860" height="220" role="img" aria-label="图 8-0 大语言模型工程师实用路线图">
               <defs>
-                <marker id="arr-road" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569" />
+                <marker id="arr-llm-roadmap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--text-muted)" />
                 </marker>
               </defs>
-              <rect x="0" y="0" width="860" height="220" rx="8" fill="#ffffff" />
-              <text x="430" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">大语言模型完整生命周期与本章章节演进路线</text>
+              <rect x="0" y="0" width="860" height="220" rx="8" fill="var(--bg-elevated)" />
+              <text x="430" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)">大语言模型工程实战与面试知识路线图</text>
 
-              <!-- Step 1 -->
-              <rect x="20" y="54" width="144" height="114" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6" />
-              <rect x="20" y="54" width="144" height="26" rx="7" fill="#1d4ed8" />
-              <text x="92" y="71" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">8.1 建模思想</text>
-              <text x="92" y="99" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">Next-Token MLE</text>
-              <text x="92" y="117" text-anchor="middle" font-size="10.2" fill="#334155">交叉熵 ≡ 平均码长</text>
-              <text x="92" y="135" text-anchor="middle" font-size="10.2" fill="#334155">BPE / BBPE / Unigram</text>
-              <text x="92" y="153" text-anchor="middle" font-size="9.8" fill="#1d4ed8">痛点：拼写与算术弱点</text>
+              <!-- Box 1 -->
+              <rect x="18" y="54" width="152" height="118" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+              <rect x="18" y="54" width="152" height="26" rx="7" fill="var(--accent)" />
+              <text x="94" y="71" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">8.1 架构与瓶颈直觉</text>
+              <text x="94" y="99" text-anchor="middle" font-size="10.8" font-weight="600" fill="var(--text)">Tokenizer 分词陷阱</text>
+              <text x="94" y="118" text-anchor="middle" font-size="10.2" fill="var(--text-secondary)">Prefill vs Decode 瓶颈</text>
+              <text x="94" y="137" text-anchor="middle" font-size="10.2" fill="var(--text-secondary)">RoPE / GQA / MLA / MoE</text>
+              <text x="94" y="156" text-anchor="middle" font-size="9.8" fill="var(--accent)">看懂模型卡与费用单</text>
 
-              <line x1="164" y1="111" x2="186" y2="111" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-road)" />
+              <line x1="170" y1="113" x2="188" y2="113" stroke="var(--text-muted)" stroke-width="1.6" marker-end="url(#arr-llm-roadmap)" />
 
-              <!-- Step 2 -->
-              <rect x="188" y="54" width="150" height="114" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6" />
-              <rect x="188" y="54" width="150" height="26" rx="7" fill="#4338ca" />
-              <text x="263" y="71" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">8.1 基座三大进化</text>
-              <text x="263" y="99" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">RoPE + YaRN 外推</text>
-              <text x="263" y="117" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">GQA / DeepSeek MLA</text>
-              <text x="263" y="135" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">SwiGLU + 稀疏 MoE</text>
-              <text x="263" y="153" text-anchor="middle" font-size="9.8" fill="#4338ca">解决长度、缓存与容量</text>
+              <!-- Box 2 -->
+              <rect x="190" y="54" width="152" height="118" rx="8" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.5" />
+              <rect x="190" y="54" width="152" height="26" rx="7" fill="var(--teal)" />
+              <text x="266" y="71" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">8.2 改造路线选型</text>
+              <text x="266" y="99" text-anchor="middle" font-size="10.8" font-weight="600" fill="var(--text)">D ≈ 20N 与过训练常识</text>
+              <text x="266" y="118" text-anchor="middle" font-size="10.2" fill="var(--text-secondary)">Prompt → RAG → SFT</text>
+              <text x="266" y="137" text-anchor="middle" font-size="10.2" fill="var(--text-secondary)">知识更新 vs 行为格式</text>
+              <text x="266" y="156" text-anchor="middle" font-size="9.8" fill="var(--teal)">选对方案少走几周弯路</text>
 
-              <line x1="338" y1="111" x2="360" y2="111" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-road)" />
+              <line x1="342" y1="113" x2="360" y2="113" stroke="var(--text-muted)" stroke-width="1.6" marker-end="url(#arr-llm-roadmap)" />
 
-              <!-- Step 3 -->
-              <rect x="362" y="54" width="146" height="114" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6" />
-              <rect x="362" y="54" width="146" height="26" rx="7" fill="#0f766e" />
-              <text x="435" y="71" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">8.2 预训练科学</text>
-              <text x="435" y="99" text-anchor="middle" font-size="10.8" font-weight="600" fill="#0f172a">C ≈ 6ND 算力约束</text>
-              <text x="435" y="117" text-anchor="middle" font-size="10.2" fill="#334155">Chinchilla 最优幂律</text>
-              <text x="435" y="135" text-anchor="middle" font-size="10.2" fill="#334155">推理最优过训练转向</text>
-              <text x="435" y="153" text-anchor="middle" font-size="9.8" fill="#0f766e">去重 · 退火 · Z-Loss</text>
+              <!-- Box 3 -->
+              <rect x="362" y="54" width="152" height="118" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.5" />
+              <rect x="362" y="54" width="152" height="26" rx="7" fill="var(--amber)" />
+              <text x="438" y="71" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">8.3 后训练与对齐</text>
+              <text x="438" y="99" text-anchor="middle" font-size="10.8" font-weight="600" fill="var(--text)">SFT 数据清洗与配比</text>
+              <text x="438" y="118" text-anchor="middle" font-size="10.2" fill="var(--text-secondary)">LoRA / QLoRA 超参表</text>
+              <text x="438" y="137" text-anchor="middle" font-size="10.2" fill="var(--text-secondary)">PPO vs DPO vs GRPO</text>
+              <text x="438" y="156" text-anchor="middle" font-size="9.8" fill="var(--amber)">控成本、防遗忘、稳收益</text>
 
-              <line x1="508" y1="111" x2="530" y2="111" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-road)" />
+              <line x1="514" y1="113" x2="532" y2="113" stroke="var(--text-muted)" stroke-width="1.6" marker-end="url(#arr-llm-roadmap)" />
 
-              <!-- Step 4 -->
-              <rect x="532" y="54" width="148" height="114" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" />
-              <rect x="532" y="54" width="148" height="26" rx="7" fill="#b45309" />
-              <text x="606" y="71" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">8.3 后训练三部曲</text>
-              <text x="606" y="99" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">SFT + LoRA / QLoRA</text>
-              <text x="606" y="117" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">RLHF (PPO) → DPO</text>
-              <text x="606" y="135" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">RLVR + GRPO 慢思考</text>
-              <text x="606" y="153" text-anchor="middle" font-size="9.8" fill="#b45309">从续写走向对齐与推理</text>
+              <!-- Box 4 -->
+              <rect x="534" y="54" width="152" height="118" rx="8" fill="var(--indigo-soft)" stroke="var(--indigo)" stroke-width="1.5" />
+              <rect x="534" y="54" width="152" height="26" rx="7" fill="var(--indigo)" />
+              <text x="610" y="71" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">8.4 推理与部署优化</text>
+              <text x="610" y="99" text-anchor="middle" font-size="10.8" font-weight="600" fill="var(--text)">TTFT / TPOT / 吞吐</text>
+              <text x="610" y="118" text-anchor="middle" font-size="10.2" fill="var(--text-secondary)">KV Cache 手算与引擎</text>
+              <text x="610" y="137" text-anchor="middle" font-size="10.2" fill="var(--text-secondary)">量化 · 投机采样 · 解码</text>
+              <text x="610" y="156" text-anchor="middle" font-size="9.8" fill="var(--indigo)">算清显卡账、压低延迟</text>
 
-              <line x1="680" y1="111" x2="702" y2="111" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-road)" />
+              <line x1="686" y1="113" x2="704" y2="113" stroke="var(--text-muted)" stroke-width="1.6" marker-end="url(#arr-llm-roadmap)" />
 
-              <!-- Step 5 -->
-              <rect x="704" y="54" width="136" height="114" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.6" />
-              <rect x="704" y="54" width="136" height="26" rx="7" fill="#b91c1c" />
-              <text x="772" y="71" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">8.4 推理加速</text>
-              <text x="772" y="99" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">Roofline 瓶颈分析</text>
-              <text x="772" y="117" text-anchor="middle" font-size="10.2" fill="#334155">FlashAttention 分块</text>
-              <text x="772" y="135" text-anchor="middle" font-size="10.2" fill="#334155">PagedAttn · 投机采样</text>
-              <text x="772" y="153" text-anchor="middle" font-size="9.8" fill="#b91c1c">量化与解码采样控制</text>
+              <!-- Box 5 -->
+              <rect x="706" y="54" width="136" height="118" rx="8" fill="var(--crimson-soft)" stroke="var(--crimson)" stroke-width="1.5" />
+              <rect x="706" y="54" width="136" height="26" rx="7" fill="var(--crimson)" />
+              <text x="774" y="71" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">8.5–8.6 落地验证</text>
+              <text x="774" y="99" text-anchor="middle" font-size="10.8" font-weight="600" fill="var(--text)">容量核算脚本</text>
+              <text x="774" y="118" text-anchor="middle" font-size="10.2" fill="var(--text-secondary)">24G / 80G 并发估算</text>
+              <text x="774" y="137" text-anchor="middle" font-size="10.2" fill="var(--text-secondary)">Q1–Q8 高频面试题</text>
+              <text x="774" y="156" text-anchor="middle" font-size="9.8" fill="var(--crimson)">拿去就能用与答辩</text>
 
-              <!-- Bottom Feedback / Practice Bar -->
-              <rect x="20" y="182" width="820" height="24" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" />
-              <text x="430" y="198" text-anchor="middle" font-size="10.5" fill="#334155">8.5 PyTorch 核心实现（RoPE · GQA · OnlineSoftmax · DPO / GRPO Loss · Roofline 精算器）  |  8.6 思考题与深入讨论（Q1–Q8）</text>
+              <rect x="18" y="186" width="824" height="24" rx="6" fill="var(--bg-subtle)" />
+              <text x="430" y="202" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">工程主原则：先跑通 Prompt 与评测基准 → 再判断是否需要 RAG 补知识 → 仅在格式/风格/成本卡点明确时才投入微调与自建部署。</text>
             </svg>
-            <figcaption><strong>图 8-1：</strong>大语言模型完整生命周期路线图。每一阶段都源于上一阶段暴露的具体瓶颈：基座进化回应长序列、KV Cache 与容量瓶颈；预训练法则回答固定预算下的最优分配；后训练把续写概率转化为指令遵循与可验证推理；推理系统则克服自回归解码的显存带宽限制。</figcaption>
+            <figcaption><strong>图 8-0：</strong>大语言模型工程实用路线图。先建立对分词、两阶段推理与架构进化的直觉，再做低成本高回报的方案选型，最后落实到微调超参、显存估算与服务优化。</figcaption>
           </figure>
         </section>
 
         <!-- ==================== 8.1 ==================== -->
         <section id="sec-1">
-          <h2>8.1 自回归语言建模与现代基座架构的三处关键进化</h2>
-          <p>在讨论任何架构改动之前，我们首先需要明确大语言模型究竟在优化什么数学目标，以及离散符号是如何变成连续向量的。只有看清这两个起点，后续的每一处结构进化才会显得顺理成章。</p>
+          <h2>8.1 大模型工作原理与现代基座演进直觉</h2>
+          <p>现代主流开源大模型（Llama 3、Qwen 2.5/3、DeepSeek-V3、Mistral 等）在训练目标上高度统一：<strong>Decoder-only 自回归语言建模（Next-Token Prediction）</strong>。给定前序 Token 序列 $(x_1, x_2, \dots, x_{t-1})$，模型输出词表上关于下一个 Token $x_t$ 的概率分布 $P_\theta(x_t \mid x_{\lt t})$，最小化负对数似然（交叉熵损失）：</p>
+          $$\mathcal{L}(\theta) = -\frac{1}{T}\sum_{t=1}^{T} \log P_\theta(x_t \mid x_1, \dots, x_{t-1})$$
+          <p>理解这个极简目标能解释大量“反直觉”的现象：大模型天生擅长<strong>按上文统计规律续写最顺口的文本</strong>，而不是先建好逻辑树再查数据库。要让它既准又省，工程上最先需要看懂的三个环节是：文本如何切成 Token、推理为什么裂成两个瓶颈截然不同的阶段，以及现代基座在标准 Transformer 上做的三处关键改进。</p>
 
-          <h3 id="sec-1-1">Next-Token Prediction、无损压缩与子词分词的代价</h3>
-          <p>设一段文本经过分词器切分为长度为 $T$ 的离散符号序列 $(x_1, x_2, \dots, x_T)$，每个符号取自规模为 $V$ 的词表 $\mathcal{V}$。根据概率链式法则，该序列的联合概率可以无损分解为一系列条件概率的乘积：</p>
-          $$P(x_1, x_2, \dots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_{\lt t})$$
-          <p>其中 $x_{\lt t} = (x_1, \dots, x_{t-1})$。自回归语言模型用参数为 $\theta$ 的神经网络去拟合这些条件分布，并在给定训练语料时执行<strong>最大似然估计（MLE）</strong>，即最小化负对数似然（等价于单步交叉熵损失的均值）：</p>
-          $$\mathcal{L}_{\text{NLL}}(\theta) = -\frac{1}{T} \sum_{t=1}^{T} \log P_\theta(x_t \mid x_{\lt t})$$
-          <p>这个目标看似极其朴素——只是在不断“猜下一个词”，但从香农信息论的角度看，它与<strong>无损数据压缩</strong>在数学上严格等价。设真实语言分布为 $P_{\text{data}}$，依据 <a href="00-math-foundations.html#sec-5">第 0 章 KL 散度与交叉熵恒等式</a>，模型在真实分布上的期望负对数似然（以 2 为底）为：</p>
-          $$H(P_{\text{data}}, P_\theta) = H(P_{\text{data}}) + D_{\text{KL}}(P_{\text{data}} \,\|\, P_\theta) \ge H(P_{\text{data}})$$
-          <p>如果配合算术编码（Arithmetic Coding），用模型给出的概率分布 $P_\theta(x_t \mid x_{\lt t})$ 对真实符号进行编码，所需的平均比特数恰恰就是 $\mathbb{E}[-\log_2 P_\theta(x_t \mid x_{\lt t})]$。因此，<strong>模型对下一个 Token 的预测越准确，它对人类语料的压缩率就越高</strong>。为了在极短的比特数内精准预测代码语法、算术步骤、历史事实与逻辑蕴含，模型被迫在参数空间中提取出生成这些文本的潜在世界规律——这正是简单目标下能够涌现复杂能力的底层直觉。另外，实践中常报告的<strong>困惑度（Perplexity, PPL）</strong>定义为 $\text{PPL} = \exp(\mathcal{L}_{\text{NLL}})$，可以理解为模型在每一步平均面临的“有效分支因子”（等效于从多少个等概率候选词中随机挑选）。</p>
+          <h3 id="sec-1-1">Tokenizer 实战坑：BPE、中文膨胀与费用估算</h3>
+          <p>LLM 并不直接“看见”汉字或英文字母，它只看见一串整数 ID。主流模型采用<strong>字节级 BPE（Byte-Pair Encoding, BBPE）</strong>或其变体：先将文本转成 UTF-8 字节，再迭代把语料中最高频相邻符号合并成新子词（Token），词表规模通常在 32K～152K 之间（如 Llama 3 为 128,256，Qwen 2.5 为 152,064）。这样永远不会遇到 OOV（未知词），但也埋下了四个高频工程坑：</p>
 
-          <p>在把原始字符串映射为 $(x_1, \dots, x_T)$ 时，最朴素的两个极端基线都存在明显缺陷：</p>
-          <ul>
-            <li><strong>按字符（Character-level）或字节（Byte-level）切分：</strong>词表极小（如字节级仅 256），完全不会出现未登录词（OOV），但同一段语义会被拉长数倍，导致自注意力的 $O(T^2)$ 计算开销与生成步数急剧膨胀。</li>
-            <li><strong>按完整单词（Word-level）切分：</strong>序列很短、语义单元清晰，但词表需要容纳大量形态变化、专业术语与错别字（动辄数百万），导致输入嵌入表 $V \times d$ 与输出分类头参数过大，且无法处理新词或非空格分词语言（如中文）。</li>
-          </ul>
-          <p>为折中序列长度与词表规模，现代 LLM 普遍采用<strong>子词分词（Subword Tokenization）</strong>，主流算法有三类：</p>
           <div class="table-wrap">
             <table class="compare-table">
               <thead>
                 <tr>
-                  <th>分词算法</th>
-                  <th>核心构建策略</th>
-                  <th>优点</th>
-                  <th>局限与典型代表</th>
+                  <th>常见现象 / 实战坑</th>
+                  <th>根因直觉</th>
+                  <th>工程影响与应对建议</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>BPE</strong><br />（Byte Pair Encoding）</td>
-                  <td>自底向上：从基础字符出发，反复统计语料中相邻符号对频率，贪心合并最高频对直至达到目标词表规模 $V$。</td>
-                  <td>实现简洁、确定性强，高频词保持完整，低频词退化为子词组合。</td>
-                  <td>依赖预分词规则与字符集，遇到罕见 Unicode 字符仍可能出现 <code>&lt;unk&gt;</code>（早期 GPT）。</td>
+                  <td><strong>中文 Token 膨胀</strong></td>
+                  <td>英文词表训练占比高的老模型（如早期 Llama 2，32K 词表）缺少常见中文词组，一个汉字常被拆成 2～3 个 UTF-8 字节 Token。</td>
+                  <td>同样的中文内容，在老模型上既更慢（序列更长）、又变相缩短可用上下文窗口、API 账单也贵 2～3 倍。中文业务优先选大词表、中文语料充分的模型（如 Qwen 系列、DeepSeek 系列、Llama 3 及以上）。</td>
                 </tr>
                 <tr>
-                  <td><strong>BBPE</strong><br />（Byte-level BPE）</td>
-                  <td>在 UTF-8 字节序列（基础字母表固定为 256）上执行 BPE 合并，无需字符级预置全集。</td>
-                  <td>理论上对任意多语言、Emoji 与代码字符零 OOV；配合正则预分词防止跨标点乱合并。</td>
-                  <td>非拉丁语系若训练语料占比不足，单个汉字可能被拆为 2–3 个字节 Token（GPT-2/3/4、Llama 3、Qwen）。</td>
+                  <td><strong>数字与版本号切分</strong></td>
+                  <td>BPE 按出现频次合并数字：<code>12345</code> 可能被切成 <code>123</code> + <code>45</code>，或某些模型强行逐位切分（Llama 3 固定最多 3 位一组）。</td>
+                  <td>导致模型对大数加减、小数点对齐（<code>9.11</code> vs <code>9.9</code>）和精确计数天生脆弱。需要算术、汇总或比大小的业务步骤，交给 Python 工具/SQL 执行，不要让模型心算。</td>
                 </tr>
                 <tr>
-                  <td><strong>Unigram LM</strong></td>
-                  <td>自顶向下：先初始化超大候选词表，基于一元语言模型概率用 EM 算法迭代估计子词概率，每次剪枝使总似然下降最少的子词。</td>
-                  <td>切分基于概率而非贪心频次，天然支持多种切分采样（Subword Regularization）。</td>
-                  <td>训练代价高于 BPE，词表构建更依赖正则化与初始候选集（SentencePiece、T5、早期 Llama 1/2）。</td>
+                  <td><strong>字符级任务翻车</strong></td>
+                  <td>模型看到的是子词 ID <code>"strawberry"</code> 对应的整体向量，而不是拆开的 10 个字母。</td>
+                  <td>问“某词有几个字母 r”或让它按精确字符数截断标题时极易数错。需要严格字数校验或正则替换时，用后处理代码兜底。</td>
+                </tr>
+                <tr>
+                  <td><strong>JSON / 缩进与空白开销</strong></td>
+                  <td>大量空格缩进、重复字段名、Markdown 装饰线和长 URL 都会被切成独立 Token；<code>pretty-print</code> JSON 会比紧凑 JSON 多出 20%～40% Token。</td>
+                  <td>给模型喂结构化上下文时，先用 <code>json.dumps(..., separators=(",", ":"), ensure_ascii=False)</code> 压紧；必要时改用更省 Token 的紧凑表格/CSV 形式。</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           <div class="intuition-box">
-            <div class="box-title">为什么大模型容易数错字母、算错多位加法？</div>
-            <p>子词分词把连续字符打包成离散整数 ID，对模型而言，<code>"strawberry"</code> 可能被切成两个黑盒 Token，<code>"123456"</code> 可能被切成 <code>"123"</code> 与 <code>"456"</code>。模型在输入端根本看不到“第 3 个字母是 r”或“个位与十位的对齐位置”，除非依靠大量训练样本强行记忆每个 Token 内部包含哪些字符。这就是现代 tokenizer 在设计上普遍把数字拆为<strong>单个数字 Token</strong>（如 Llama 3、Qwen、DeepSeek）的直接原因——牺牲少量序列长度，换取清晰的数位对齐结构。同时，词表规模 $V$ 也存在典型权衡：词表从 32K 扩到 128K～150K 会显著提升中文与代码的压缩率（相同文本消耗更少 Token、推理更快），但也使 Embedding 与 LM Head 矩阵增大 4 倍（例如 $d=4096$、$V=128256$ 时，仅非绑定的输出头就占约 5.25 亿参数）。</p>
+            <div class="box-title">经验口算：Token 与字数 / 费用怎么快速估算？</div>
+            <p>正式上线前一定要用目标模型自己的 <code>tokenizer.encode()</code> 跑一遍真实样本分布，别拍脑袋。但在方案评审和面试现场，可以记一条实用经验值：</p>
+            <ul>
+              <li><strong>英文普通文本：</strong>1 Token $\approx 0.75$ 个英文单词（或约 4 个字符）；1,000 英文词 $\approx 1,330$ Tokens。</li>
+              <li><strong>中文普通文本（现代大词表模型如 Qwen / GPT-4o / DeepSeek）：</strong>1 个汉字 $\approx 0.6 \sim 0.8$ Token；1,000 汉字 $\approx 600 \sim 800$ Tokens。</li>
+              <li><strong>中文普通文本（早期小词表如 Llama 2）：</strong>1 个汉字 $\approx 1.5 \sim 2.5$ Token，成本直接翻倍。</li>
+              <li><strong>代码 / JSON / 复杂符号：</strong>普遍比自然语言更碎，1,000 字符常消耗 $300 \sim 500$ Tokens。</li>
+            </ul>
+            <p><strong>隐蔽大头：</strong>输出 Token 单价通常是输入 Token 的 <strong>2～5 倍</strong>（因为 Decode 阶段更耗 GPU 带宽），而且长思维链（Reasoning）模型可能悄悄吐出数千个不可见的思考 Token，预算估算时务必把 <code>output_tokens</code>（含思考 Token）分开计价。</p>
           </div>
 
-          <p>解决了文本到向量的映射与训练目标后，我们把标准 Decoder-only Transformer 推向长上下文（32K～128K+）与千亿参数规模。此时，原始架构立刻暴露出<strong>三个具体瓶颈</strong>：位置外推失灵、推理期 KV Cache 显存爆炸、以及容量与计算量的强耦合。下面我们依次推导对应的三大现代进化。</p>
-
-          <h3 id="sec-1-2">进化一：相对位置与长上下文外推——RoPE、PI/NTK 与 YaRN</h3>
-          <p>自注意力本身对输入序列是<strong>置换等变</strong>的：如果不注入位置信息，打乱句子顺序不会改变注意力权重的相对结构。原始 Transformer 的最朴素方案是<strong>绝对正弦/可学习位置编码</strong> $x_m \leftarrow x_m + p_m$。然而，在 $q_m^T k_n$ 的展开式里会混入交叉项 $x_m^T p_n$、$p_m^T x_n$ 和 $p_m^T p_n$，模型难以干净地抽离出“只依赖相对距离 $n - m$”的关系；更严重的是，可学习绝对位置编码对训练中从未见过的位置索引 $m \gt L_{\text{train}}$ 根本没有对应参数，导致长度外推完全失效。</p>
-          <p>另一种直觉是在注意力打分上直接加相对位置偏置（如 ALiBi 使用固定斜率的线性惩罚 $-s|m-n|$），虽然外推稳定，但衰减模式过于刚性，难以在超长距离上精确检索特定信息（例如长文档中的“大海捞针”）。理想的方案应当是：<strong>依然通过绝对位置对 $q_m$ 和 $k_n$ 各自做一次轻量变换，但在做内积时，结果自动只依赖相对距离 $m - n$</strong>。</p>
-
-          <div class="derivation-box">
-            <div class="box-title">推导 8-1：RoPE（旋转位置编码）的二维正交矩阵与相对位置不变性</div>
-            <p>先在二维子空间 $\mathbb{R}^2$ 中考虑向量 $q, k$，将其等同于复数 $q = q^{(0)} + i q^{(1)}$ 与 $k = k^{(0)} + i k^{(1)}$。我们希望找到一个位置变换 $f(x, m)$，满足内积条件 $\langle f(q, m), f(k, n) \rangle = g(q, k, m - n)$。</p>
-            <p>利用复数内积的几何性质 $\langle a, b \rangle = \operatorname{Re}(a^* b)$，如果让变换只是将向量在二维平面上旋转角度 $m\theta$，即 $f(x, m) = x e^{i m \theta}$，对应于二维正交旋转矩阵（性质见 <a href="00-math-foundations.html#sec-2">第 0 章正交变换</a>）：</p>
-            $$R_{\theta, m} = \begin{pmatrix} \cos(m\theta) &amp; -\sin(m\theta) \\ \sin(m\theta) &amp; \cos(m\theta) \end{pmatrix}$$
-            <p>由于旋转矩阵满足正交性 $R_{\theta, m}^T = R_{\theta, -m}$ 且满足群相加性 $R_{\theta, -m} R_{\theta, n} = R_{\theta, n-m}$，两个经旋转后的查询与键做内积时：</p>
-            $$\begin{aligned}
-            (R_{\theta, m} q)^T (R_{\theta, n} k)
-            &amp;= q^T R_{\theta, m}^T R_{\theta, n} k \\
-            &amp;= q^T \begin{pmatrix} \cos((n-m)\theta) &amp; -\sin((n-m)\theta) \\ \sin((n-m)\theta) &amp; \cos((n-m)\theta) \end{pmatrix} k \\
-            &amp;= q^T R_{\theta, n-m} k = \operatorname{Re}\!\left(q^* k \, e^{i(n-m)\theta}\right)
-            \end{aligned}$$
-            <p>对于高维头向量 $q, k \in \mathbb{R}^{d_h}$（$d_h$ 为偶数），将其相邻元素两两配对为 $d_h/2$ 个独立的二维平面，构成块对角矩阵 $R_m = \operatorname{diag}(R_{\theta_0, m}, R_{\theta_1, m}, \dots, R_{\theta_{d_h/2-1}, m})$。各频率按指数递减设定：</p>
-            $$\theta_j = b^{-2j / d_h}, \qquad j = 0, 1, \dots, \frac{d_h}{2} - 1$$
-            <p>其中 $b$ 称为 <strong>RoPE 基频（base）</strong>，原始论文与 Llama 1/2 取 $b = 10000$，Llama 3 扩至 $500000$，Qwen 系列甚至取 $10^6$ 以上。此时高维内积自然写成各频段旋转内积之和：$(R_m q)^T (R_n k) = \sum_{j=0}^{d_h/2-1} q_{(j)}^T R_{\theta_j, n-m} k_{(j)}$。而且该变换不改变任何向量的欧氏范数（$\|R_m q\|_2 = \|q\|_2$），对数值尺度极其友好。</p>
-            <div class="derivation-takeaway">
-              <strong>工程实现与长期衰减特性：</strong>利用稀疏性，$R_m x$ 无需构造完整矩阵，只需逐元素计算 $x \odot \cos(m\boldsymbol{\theta}) + \operatorname{rotate\_half}(x) \odot \sin(m\boldsymbol{\theta})$，复杂度为 $O(d_h)$。同时，高频分量（小 $j$）旋转迅速，刻画局部精确词序；低频分量（大 $j$）旋转缓慢，跨越数千上万 Token 仍保持相近相位，支撑远程语义关联。
-            </div>
-          </div>
-
-          <figure class="figure-box">
-            <svg viewBox="0 0 820 260" width="820" height="260" role="img" aria-label="图 8-2 RoPE 二维复平面旋转相对位置几何图">
-              <defs>
-                <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8" />
-                </marker>
-                <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f766e" />
-                </marker>
-                <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748b" />
-                </marker>
-              </defs>
-              <rect x="0" y="0" width="820" height="260" rx="8" fill="#ffffff" />
-
-              <!-- Left plane: Absolute rotation at positions m and n -->
-              <text x="195" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">(a) 在二维子空间中分别施加绝对旋转</text>
-              <circle cx="195" cy="142" r="90" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="4 3" stroke-width="1.2" />
-              <line x1="85" y1="142" x2="305" y2="142" stroke="#64748b" stroke-width="1.1" marker-end="url(#arr-g)" />
-              <line x1="195" y1="242" x2="195" y2="38" stroke="#64748b" stroke-width="1.1" marker-end="url(#arr-g)" />
-              <text x="311" y="146" font-size="11" fill="#475569">Re</text>
-              <text x="200" y="45" font-size="11" fill="#475569">Im</text>
-
-              <!-- Original q and k (faded dashed) -->
-              <line x1="195" y1="142" x2="275" y2="112" stroke="#93c5fd" stroke-width="1.6" stroke-dasharray="4 3" />
-              <text x="280" y="114" font-size="10.5" fill="#3b82f6">q</text>
-              <line x1="195" y1="142" x2="262" y2="85" stroke="#5eead4" stroke-width="1.6" stroke-dasharray="4 3" />
-              <text x="267" y="84" font-size="10.5" fill="#0f766e">k</text>
-
-              <!-- Rotated R_m q (angle = +35 deg extra) -->
-              <line x1="195" y1="142" x2="244" y2="66" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arr-b)" />
-              <text x="242" y="57" font-size="11" font-weight="700" fill="#1d4ed8">Rₘq</text>
-              <!-- Rotated R_n k (angle = +85 deg extra) -->
-              <line x1="195" y1="142" x2="152" y2="63" stroke="#0f766e" stroke-width="2.4" marker-end="url(#arr-t)" />
-              <text x="128" y="56" font-size="11" font-weight="700" fill="#0f766e">Rₙk</text>
-
-              <!-- Angle arcs -->
-              <path d="M 248 122 A 56 56 0 0 0 225 95" fill="none" stroke="#1d4ed8" stroke-width="1.4" />
-              <text x="248" y="103" font-size="9.8" fill="#1d4ed8">+mθⱼ</text>
-              <path d="M 225 117 A 39 39 0 0 0 176 108" fill="none" stroke="#0f766e" stroke-width="1.4" />
-              <text x="172" y="100" font-size="9.8" fill="#0f766e">+nθⱼ</text>
-              <!-- Relative angle between R_m q and R_n k -->
-              <path d="M 216 109 A 39 39 0 0 0 176 108" fill="none" stroke="#b91c1c" stroke-width="1.9" />
-              <text x="195" y="248" text-anchor="middle" font-size="10.5" fill="#475569">模长严格不变：‖Rₘq‖ = ‖q‖，‖Rₙk‖ = ‖k‖</text>
-
-              <!-- Divider arrow -->
-              <line x1="340" y1="138" x2="392" y2="138" stroke="#4338ca" stroke-width="2" />
-              <polygon points="392,133 402,138 392,143" fill="#4338ca" />
-              <text x="370" y="126" text-anchor="middle" font-size="10" font-weight="700" fill="#4338ca">内积只看</text>
-              <text x="370" y="154" text-anchor="middle" font-size="10" font-weight="700" fill="#4338ca">相对夹角</text>
-
-              <!-- Right panel: Relative angle & frequency bands -->
-              <rect x="420" y="42" width="380" height="86" rx="8" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.3" />
-              <text x="610" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="#4338ca">(b) 平移不变性：绝对位置同时 +Δ，夹角严格不变</text>
-              <text x="610" y="88" text-anchor="middle" font-size="11.5" fill="#0f172a">(Rₘ₊Δ q)ᵀ (Rₙ₊Δ k) = qᵀ R₍ₙ₊Δ₎₋₍ₘ₊Δ₎ k = qᵀ Rₙ₋ₘ k</text>
-              <text x="610" y="112" text-anchor="middle" font-size="10.5" fill="#334155">夹角差 = φ₀ + (n − m)θⱼ ，完全消除绝对坐标 m、n</text>
-
-              <!-- Frequency spectrum bar -->
-              <rect x="420" y="142" width="380" height="100" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
-              <text x="610" y="162" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">(c) 多频段波长 λⱼ = 2π / θⱼ 与外推策略（YaRN）</text>
-
-              <!-- High freq -->
-              <rect x="438" y="175" width="106" height="52" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.2" />
-              <text x="491" y="193" text-anchor="middle" font-size="10.2" font-weight="700" fill="#b91c1c">高频（小 j）</text>
-              <text x="491" y="208" text-anchor="middle" font-size="9.5" fill="#334155">λⱼ ≪ L_train</text>
-              <text x="491" y="221" text-anchor="middle" font-size="9.2" fill="#475569">不插值，保留局部</text>
-
-              <!-- Mid freq -->
-              <rect x="557" y="175" width="106" height="52" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.2" />
-              <text x="610" y="193" text-anchor="middle" font-size="10.2" font-weight="700" fill="#b45309">中频（过渡）</text>
-              <text x="610" y="208" text-anchor="middle" font-size="9.5" fill="#334155">λⱼ ≈ L_train</text>
-              <text x="610" y="221" text-anchor="middle" font-size="9.2" fill="#475569">线性斜坡平滑过渡</text>
-
-              <!-- Low freq -->
-              <rect x="676" y="175" width="106" height="52" rx="6" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.2" />
-              <text x="729" y="193" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f766e">低频（大 j）</text>
-              <text x="729" y="208" text-anchor="middle" font-size="9.5" fill="#334155">λⱼ &gt; L_train</text>
-              <text x="729" y="221" text-anchor="middle" font-size="9.2" fill="#475569">按 s 缩放（PI）</text>
-            </svg>
-            <figcaption><strong>图 8-2：</strong>RoPE 在二维复平面上的几何含义与 YaRN 分频段外推直觉。(a) 对 $q$ 和 $k$ 分别旋转绝对角度 $m\theta_j$ 与 $n\theta_j$；(b) 内积只取决于相对角度 $(n-m)\theta_j$，实现严格的平移不变性；(c) 扩长时若统一压缩频率会破坏高频局部解析力，YaRN 根据波长 $\lambda_j$ 与训练长度之比对不同频段差异化处理。</figcaption>
-          </figure>
-
-          <p>尽管 RoPE 在训练长度 $L_{\text{train}}$ 内表现极佳，直接将上下文拉长到 $L' = s \cdot L_{\text{train}}$（例如 $s=4$ 或 $8$）时，困惑度仍会急剧恶化，因为低频旋转角 $m\theta_j$ 进入了训练阶段从未覆盖的相位区间。针对这一痛点，社区先后提出三代外推方法：</p>
+          <h3 id="sec-1-2">Decoder-only 自回归与 Prefill vs Decode 两阶段瓶颈</h3>
+          <p>大模型每次收到一条请求，都会经历两个物理特性完全相反的计算阶段，这也是几乎所有推理延迟指标、量化选型和部署架构的底层原因：</p>
           <ol>
-            <li><strong>位置内插（PI, Position Interpolation）：</strong>直接把位置索引按比例压缩为 $m' = m / s$（等价于所有频率除以 $s$）。这避免了未见过的相位，但也把相邻两个词的旋转角差缩小了 $s$ 倍，高频分量分辨相邻词序的能力明显受损。</li>
-            <li><strong>NTK-Aware 缩放：</strong>观察到神经切线核（NTK）理论指出网络难以学习高频剧烈变化，因此不均匀压缩频率，而是直接放大基频 $b' = b \cdot s^{d_h / (d_h - 2)}$。高频几乎不动，低频被大幅拉慢，但未区分“已经转过完整周期”与“尚未转完一周期”的临界频段。</li>
-            <li><strong>YaRN（Yet another RoPE extensioN）：</strong>以训练窗口内完成的旋转圈数 $r_j = L_{\text{train}} / \lambda_j = L_{\text{train}}\theta_j / (2\pi)$ 为判据，引入分段斜坡函数 $\gamma(r_j) \in [0, 1]$ 做<strong>分频段插值（NTK-by-parts）</strong>：对圈数足够多的高频分量（$r_j \gt \beta$）保持 $\theta_j$ 不变以保护局部语法；对连一圈都未转完的低频分量（$r_j \lt \alpha$）完全做位置内插 $\theta_j / s$；中间频段线性过渡：
-              $$\theta_j^{\text{YaRN}} = \left(1 - \gamma(r_j)\right)\frac{\theta_j}{s} + \gamma(r_j)\theta_j$$
-              同时，YaRN 发现上下文变长后注意力熵会增大（分数更分散），因此在 softmax 前对缩放因子引入微小的温度修正：$\sqrt{1/t} \approx 0.1 \ln s + 1$（等价于在进入注意力前将 $q, k$ 同乘该系数），只需极少量的长文本微调即可将上下文平滑扩展数倍乃至数十倍。</li>
+            <li><strong>Prefill（预填充 / 首字阶段）：</strong>把用户输入的所有 Prompt Token（例如 4,000 个 Token）<strong>一次性并行</strong>送入网络，并行算出所有层的 Attention 与 FFN，同时把每一层算出的历史 Key、Value 向量存进显存（即 <strong>KV Cache</strong>），最终采样出第 1 个输出 Token。这一步是典型的大矩阵乘大矩阵（GEMM），算术强度极高，处于<strong>计算密集（Compute-bound）</strong>区。</li>
+            <li><strong>Decode（逐词解码阶段）：</strong>因为自回归依赖上一个词，此后每次只能送入<strong>刚生成的 1 个 Token</strong>，读取全部历史 KV Cache 和全部模型权重来做矩阵乘向量（GEMV），再把新产生的这 1 个 Token 的 K/V 追加到缓存里。每吐 1 个词都要把几十 GB 模型权重从显存（HBM）重新搬进计算核心一遍，处于极端的<strong>显存带宽密集（Memory-bandwidth-bound）</strong>区。</li>
           </ol>
 
-          <h3 id="sec-1-3">进化二：缓解 KV Cache 显存压力——MHA → MQA → GQA → DeepSeek MLA</h3>
-          <p>在自回归生成第 $t$ 个 Token 时，第 $l$ 层需要用到此前所有位置 $1, \dots, t-1$ 的键（Key）和值（Value）向量。若每生成一步都重算历史，总计算量将从 $O(T^2)$ 退化为 $O(T^3)$；因此线上推理必须将历史 $K, V$ 缓存在显存中，即 <strong>KV Cache</strong>。</p>
-          <p>在标准多头注意力（MHA）中，每个头拥有独立的 $W_Q^{(h)}, W_K^{(h)}, W_V^{(h)}$，缓存大小与头数 $n_h$ 线性成正比。当序列长到 32K～128K、并发批大小 $B$ 增大时，KV Cache 动辄占据数十 GB 显存，且每生成一个 Token 都要把整份历史 KV 从显存读入计算单元一次，成为解码延迟的主导瓶颈（精确字节数公式见 8.4 节）。为了压低 KV Cache 而不显著损失表达能力，架构沿一条清晰主线演进了三步：</p>
-          <ul>
-            <li><strong>MQA（Multi-Query Attention）：</strong>所有 $n_h$ 个 Query 头共享<strong>唯一一组</strong> Key 和 Value 头（$n_{kv} = 1$）。KV Cache 直接缩减为原来的 $1/n_h$，解码吞吐大幅提升；但键值子空间表达能力被过度压缩，大模型容易出现质量退化与训练波动。</li>
-            <li><strong>GQA（Grouped-Query Attention）：</strong>在 MHA（$n_{kv} = n_h$）与 MQA（$n_{kv} = 1$）之间取折中，将 Query 头分为 $g = n_{kv}$ 组（例如 Llama 3 70B 取 $n_h = 64, n_{kv} = 8$），每组内的 $n_h / g$ 个 Query 头共享一组 KV 头。KV Cache 减少为原来的 $g / n_h$（例如 $1/8$），同时质量几乎与 MHA 持平，成为当今绝大多数开源稠密模型的默认标准。</li>
-            <li><strong>MLA（Multi-Head Latent Attention，DeepSeek-V2 / V3）：</strong>提出一个更根本的问题——既然 GQA 通过“共享参数”硬性裁掉部分键值头，能否改用<strong>低秩联合压缩</strong>，把整个高维的 $K, V$ 投影到一个紧凑的潜在向量 $c_t^{KV} \in \mathbb{R}^{d_c}$（如 $d_c = 512 \ll n_h d_h$）中，推理时<strong>只缓存 $c_t^{KV}$</strong>？</li>
-          </ul>
-
-          <div class="derivation-box">
-            <div class="box-title">推导 8-2：DeepSeek MLA 的低秩压缩、矩阵吸收与解耦 RoPE</div>
-            <p>设当前层输入隐状态为 $h_t \in \mathbb{R}^d$。不带位置编码时，MLA 先将其压缩为低秩潜在向量，再在需要时由上投影矩阵恢复出多头键值（低秩结构背景见 <a href="00-math-foundations.html#sec-2">第 0 章 SVD 与低秩近似</a>）：</p>
-            $$c_t^{KV} = W^{DKV} h_t \in \mathbb{R}^{d_c}, \qquad k_t^C = W^{UK} c_t^{KV}, \qquad v_t^C = W^{UV} c_t^{KV}$$
-            <p>Query 侧同样可做低秩压缩（主要用于降低训练期激活显存）：$c_t^Q = W^{DQ} h_t$，$q_t^C = W^{UQ} c_t^Q$。表面上看，推理期似乎还要把缓存里的 $c_j^{KV}$ 重新乘以 $W^{UK}$ 和 $W^{UV}$ 还原出庞大的 $k_j^C, v_j^C$。但利用矩阵乘法的结合律，<strong>还原矩阵可以被严格“吸收”到 Query 与 Output 投影权重中</strong>（以第 $h$ 个头为例）：</p>
-            $$\begin{aligned}
-            (q_t^{C,h})^T k_j^{C,h}
-            &amp;= \left(W^{UQ,h} c_t^Q\right)^T \left(W^{UK,h} c_j^{KV}\right)
-            = \left(\underbrace{(W^{UK,h})^T W^{UQ,h}}_{\text{离线合并为 } \tilde{W}^{Q,h}} c_t^Q\right)^T c_j^{KV} \\
-            \sum_{j \le t} \alpha_{t,j}^h v_j^{C,h}
-            &amp;= W^{UV,h} \sum_{j \le t} \alpha_{t,j}^h c_j^{KV}
-            \quad\Longrightarrow\quad
-            W^{O,h} \text{ 可提前吸收 } W^{UV,h} \text{ 得到 } \tilde{W}^{O,h} = W^{O,h} W^{UV,h}
-            \end{aligned}$$
-            <p><strong>与 RoPE 的冲突及解耦方案：</strong>上述矩阵吸收之所以成立，前提是 $q_t^{C,h}$ 与 $k_j^{C,h}$ 之间没有依赖位置的矩阵夹在中间。如果直接对 $k_j^{C,h}$ 施加 $R_j$，内积变为 $(c_t^Q)^T (W^{UQ,h})^T R_{j-t} W^{UK,h} c_j^{KV}$——因为 $R_{j-t}$ 随相对位置变化，$(W^{UQ,h})^T R_{j-t} W^{UK,h}$ 无法提前合并成静态矩阵！</p>
-            <p>MLA 的巧妙解法是<strong>解耦 RoPE（Decoupled RoPE）</strong>：把每个头的 $Q, K$ 拆为两段拼接——一段不带位置编码、专供低秩压缩与矩阵吸收的 $q_t^{C,h}, k_t^{C,h}$；另一段极小维度（如 $d_h^R = 64$）且<strong>所有头共享同一个键</strong>、专门施加 RoPE 的 $k_t^R = \operatorname{RoPE}(W^{KR} h_t) \in \mathbb{R}^{d_h^R}$ 与每头独立的 $q_t^{R,h} = \operatorname{RoPE}(W^{QR,h} c_t^Q)$。于是总注意力打分为：</p>
-            $$s_{t,j}^h = \frac{(q_t^{C,h})^T k_j^{C,h} + (q_t^{R,h})^T k_j^R}{\sqrt{d_h + d_h^R}}$$
-            <div class="derivation-takeaway">
-              <strong>KV Cache 压缩账单：</strong>每层每 Token 只需缓存 $c_t^{KV}$ 与共享的 $k_t^R$，总计仅 $d_c + d_h^R$ 个标量（DeepSeek-V3 中为 $512 + 64 = 576$ 维），完全独立于头数 $n_h = 128$！若对比同头数的 MHA（$2 \times 128 \times 128 = 32768$ 维），缓存压缩率高达 <strong>98.2%</strong>，甚至比 $n_{kv}=2$ 的 GQA（约 512 维）相当却保留了 128 个多头各自独特的语义投影子空间。
-            </div>
-          </div>
-
           <figure class="figure-box">
-            <svg viewBox="0 0 860 250" width="860" height="250" role="img" aria-label="图 8-3 MHA 到 GQA 到 MQA 到 DeepSeek MLA 缓存压缩架构对比图">
-              <rect x="0" y="0" width="860" height="250" rx="8" fill="#ffffff" />
-              <text x="430" y="25" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">注意力键值缓存（KV Cache）架构演进对比（以 nₕ = 8 个 Query 头为例）</text>
+            <svg viewBox="0 0 860 278" width="860" height="278" role="img" aria-label="图 8-1 Prefill 与 Decode 两阶段计算特性与瓶颈对比">
+              <defs>
+                <marker id="arr-llm-stage-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--accent)" />
+                </marker>
+                <marker id="arr-llm-stage-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--amber)" />
+                </marker>
+              </defs>
+              <rect x="0" y="0" width="860" height="278" rx="8" fill="var(--bg-elevated)" />
+              <text x="430" y="27" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)">自回归推理的两副面孔：Prefill（计算密集）vs Decode（显存带宽密集）</text>
 
-              <!-- 1. MHA -->
-              <rect x="18" y="42" width="184" height="190" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3" />
-              <text x="110" y="63" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">MHA（多头）</text>
-              <text x="110" y="79" text-anchor="middle" font-size="9.5" fill="#64748b">nₖᵥ = nₕ = 8</text>
-              <!-- 8 Q boxes -->
-              <g fill="#dbeafe" stroke="#1d4ed8" stroke-width="1">
-                <rect x="28" y="92" width="18" height="16" rx="2" /><rect x="49" y="92" width="18" height="16" rx="2" />
-                <rect x="70" y="92" width="18" height="16" rx="2" /><rect x="91" y="92" width="18" height="16" rx="2" />
-                <rect x="112" y="92" width="18" height="16" rx="2" /><rect x="133" y="92" width="18" height="16" rx="2" />
-                <rect x="154" y="92" width="18" height="16" rx="2" /><rect x="175" y="92" width="18" height="16" rx="2" />
-              </g>
-              <text x="110" y="122" text-anchor="middle" font-size="9.2" fill="#1d4ed8">Q₁ … Q₈</text>
-              <!-- 8 vertical arrows -->
-              <g stroke="#64748b" stroke-width="1.1">
-                <line x1="37" y1="127" x2="37" y2="145" /><line x1="58" y1="127" x2="58" y2="145" />
-                <line x1="79" y1="127" x2="79" y2="145" /><line x1="100" y1="127" x2="100" y2="145" />
-                <line x1="121" y1="127" x2="121" y2="145" /><line x1="142" y1="127" x2="142" y2="145" />
-                <line x1="163" y1="127" x2="163" y2="145" /><line x1="184" y1="127" x2="184" y2="145" />
-              </g>
-              <!-- 8 K, 8 V cached -->
-              <rect x="26" y="147" width="168" height="44" rx="5" fill="#fef2f2" stroke="#b91c1c" stroke-dasharray="3 2" stroke-width="1.2" />
-              <g fill="#fecaca" stroke="#b91c1c" stroke-width="0.9">
-                <rect x="29" y="152" width="17" height="15" rx="2" /><rect x="50" y="152" width="17" height="15" rx="2" />
-                <rect x="71" y="152" width="17" height="15" rx="2" /><rect x="92" y="152" width="17" height="15" rx="2" />
-                <rect x="113" y="152" width="17" height="15" rx="2" /><rect x="134" y="152" width="17" height="15" rx="2" />
-                <rect x="155" y="152" width="17" height="15" rx="2" /><rect x="176" y="152" width="17" height="15" rx="2" />
-              </g>
-              <g fill="#fed7aa" stroke="#b45309" stroke-width="0.9">
-                <rect x="29" y="171" width="17" height="15" rx="2" /><rect x="50" y="171" width="17" height="15" rx="2" />
-                <rect x="71" y="171" width="17" height="15" rx="2" /><rect x="92" y="171" width="17" height="15" rx="2" />
-                <rect x="113" y="171" width="17" height="15" rx="2" /><rect x="134" y="171" width="17" height="15" rx="2" />
-                <rect x="155" y="171" width="17" height="15" rx="2" /><rect x="176" y="171" width="17" height="15" rx="2" />
-              </g>
-              <text x="110" y="207" text-anchor="middle" font-size="9.8" font-weight="600" fill="#b91c1c">缓存：2 × nₕ × dₕ（100%）</text>
-              <text x="110" y="222" text-anchor="middle" font-size="9.3" fill="#475569">表达最强，显存压力最大</text>
+              <!-- Left Panel: Prefill -->
+              <rect x="20" y="44" width="398" height="214" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+              <rect x="20" y="44" width="398" height="30" rx="7" fill="var(--accent)" />
+              <text x="219" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">阶段 1：Prefill（预填充）— 计算密集 Compute-bound</text>
 
-              <!-- 2. GQA -->
-              <rect x="218" y="42" width="184" height="190" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3" />
-              <text x="310" y="63" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">GQA（分组查询）</text>
-              <text x="310" y="79" text-anchor="middle" font-size="9.5" fill="#64748b">nₖᵥ = 2 组（每组 4 个 Q）</text>
-              <g fill="#dbeafe" stroke="#1d4ed8" stroke-width="1">
-                <rect x="228" y="92" width="18" height="16" rx="2" /><rect x="249" y="92" width="18" height="16" rx="2" />
-                <rect x="270" y="92" width="18" height="16" rx="2" /><rect x="291" y="92" width="18" height="16" rx="2" />
-                <rect x="312" y="92" width="18" height="16" rx="2" /><rect x="333" y="92" width="18" height="16" rx="2" />
-                <rect x="354" y="92" width="18" height="16" rx="2" /><rect x="375" y="92" width="18" height="16" rx="2" />
+              <!-- Input tokens batch -->
+              <g font-size="10" font-weight="600" text-anchor="middle">
+                <rect x="40" y="92" width="44" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--accent)" />
+                <text x="62" y="108" fill="var(--text)">x₁</text>
+                <rect x="88" y="92" width="44" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--accent)" />
+                <text x="110" y="108" fill="var(--text)">x₂</text>
+                <rect x="136" y="92" width="44" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--accent)" />
+                <text x="158" y="108" fill="var(--text)">x₃</text>
+                <text x="196" y="108" fill="var(--text-muted)">···</text>
+                <rect x="212" y="92" width="44" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--accent)" />
+                <text x="234" y="108" fill="var(--text)">xₙ</text>
               </g>
-              <text x="268" y="122" text-anchor="middle" font-size="9" fill="#1d4ed8">Group 1</text>
-              <text x="352" y="122" text-anchor="middle" font-size="9" fill="#1d4ed8">Group 2</text>
-              <!-- Merging lines -->
-              <g stroke="#64748b" stroke-width="1.1">
-                <line x1="237" y1="127" x2="268" y2="147" /><line x1="258" y1="127" x2="268" y2="147" />
-                <line x1="279" y1="127" x2="268" y2="147" /><line x1="300" y1="127" x2="268" y2="147" />
-                <line x1="321" y1="127" x2="352" y2="147" /><line x1="342" y1="127" x2="352" y2="147" />
-                <line x1="363" y1="127" x2="352" y2="147" /><line x1="384" y1="127" x2="352" y2="147" />
-              </g>
-              <rect x="236" y="147" width="148" height="44" rx="5" fill="#fffbeb" stroke="#b45309" stroke-dasharray="3 2" stroke-width="1.2" />
-              <rect x="252" y="152" width="32" height="15" rx="2" fill="#fecaca" stroke="#b91c1c" stroke-width="1" />
-              <text x="268" y="163" text-anchor="middle" font-size="8.5" fill="#7f1d1d">K₁</text>
-              <rect x="252" y="171" width="32" height="15" rx="2" fill="#fed7aa" stroke="#b45309" stroke-width="1" />
-              <text x="268" y="182" text-anchor="middle" font-size="8.5" fill="#78350f">V₁</text>
-              <rect x="336" y="152" width="32" height="15" rx="2" fill="#fecaca" stroke="#b91c1c" stroke-width="1" />
-              <text x="352" y="163" text-anchor="middle" font-size="8.5" fill="#7f1d1d">K₂</text>
-              <rect x="336" y="171" width="32" height="15" rx="2" fill="#fed7aa" stroke="#b45309" stroke-width="1" />
-              <text x="352" y="182" text-anchor="middle" font-size="8.5" fill="#78350f">V₂</text>
-              <text x="310" y="207" text-anchor="middle" font-size="9.8" font-weight="600" fill="#b45309">缓存：2 × g × dₕ（25%）</text>
-              <text x="310" y="222" text-anchor="middle" font-size="9.3" fill="#475569">开源稠密模型主流折中</text>
+              <text x="328" y="108" text-anchor="middle" font-size="10" fill="var(--accent)" font-weight="600">整段 Prompt 并行输入</text>
 
-              <!-- 3. MQA -->
-              <rect x="418" y="42" width="174" height="190" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3" />
-              <text x="505" y="63" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">MQA（多查询）</text>
-              <text x="505" y="79" text-anchor="middle" font-size="9.5" fill="#64748b">nₖᵥ = 1（全体共享）</text>
-              <g fill="#dbeafe" stroke="#1d4ed8" stroke-width="1">
-                <rect x="428" y="92" width="16" height="16" rx="2" /><rect x="447" y="92" width="16" height="16" rx="2" />
-                <rect x="466" y="92" width="16" height="16" rx="2" /><rect x="485" y="92" width="16" height="16" rx="2" />
-                <rect x="504" y="92" width="16" height="16" rx="2" /><rect x="523" y="92" width="16" height="16" rx="2" />
-                <rect x="542" y="92" width="16" height="16" rx="2" /><rect x="561" y="92" width="16" height="16" rx="2" />
-              </g>
-              <g stroke="#64748b" stroke-width="1">
-                <line x1="436" y1="108" x2="505" y2="147" /><line x1="455" y1="108" x2="505" y2="147" />
-                <line x1="474" y1="108" x2="505" y2="147" /><line x1="493" y1="108" x2="505" y2="147" />
-                <line x1="512" y1="108" x2="505" y2="147" /><line x1="531" y1="108" x2="505" y2="147" />
-                <line x1="550" y1="108" x2="505" y2="147" /><line x1="569" y1="108" x2="505" y2="147" />
-              </g>
-              <rect x="472" y="147" width="66" height="44" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-dasharray="3 2" stroke-width="1.2" />
-              <rect x="486" y="152" width="38" height="15" rx="2" fill="#fecaca" stroke="#b91c1c" stroke-width="1" />
-              <text x="505" y="163" text-anchor="middle" font-size="8.5" fill="#7f1d1d">K</text>
-              <rect x="486" y="171" width="38" height="15" rx="2" fill="#fed7aa" stroke="#b45309" stroke-width="1" />
-              <text x="505" y="182" text-anchor="middle" font-size="8.5" fill="#78350f">V</text>
-              <text x="505" y="207" text-anchor="middle" font-size="9.8" font-weight="600" fill="#1d4ed8">缓存：2 × dₕ（12.5%）</text>
-              <text x="505" y="222" text-anchor="middle" font-size="9.3" fill="#475569">极省显存，易损表达力</text>
+              <!-- Arrow down -->
+              <line x1="148" y1="118" x2="148" y2="136" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-llm-stage-b)" />
 
-              <!-- 4. DeepSeek MLA -->
-              <rect x="608" y="42" width="234" height="190" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6" />
-              <text x="725" y="63" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">DeepSeek MLA（低秩潜在）</text>
-              <text x="725" y="79" text-anchor="middle" font-size="9.5" fill="#0f766e">矩阵吸收 + 解耦 RoPE</text>
+              <!-- GEMM Box -->
+              <rect x="40" y="138" width="216" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--accent)" stroke-width="1.4" />
+              <text x="148" y="156" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">大矩阵 × 大矩阵 (GEMM)</text>
+              <text x="148" y="172" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">权重读 1 次，复用 N 个 Token 算力打满</text>
 
-              <!-- h_t input -->
-              <rect x="678" y="88" width="94" height="20" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
-              <text x="725" y="101" text-anchor="middle" font-size="9.6" font-weight="600" fill="#0f172a">输入隐状态 hₜ</text>
+              <!-- KV Cache write -->
+              <line x1="256" y1="160" x2="278" y2="160" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-llm-stage-b)" />
+              <rect x="280" y="138" width="118" height="44" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.4" />
+              <text x="339" y="156" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--teal)">写入 KV Cache</text>
+              <text x="339" y="172" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">缓存 1..N 层 K/V</text>
 
-              <!-- Projection arrows -->
-              <line x1="703" y1="108" x2="675" y2="127" stroke="#0f766e" stroke-width="1.2" />
-              <text x="668" y="121" font-size="8.2" fill="#0f766e">W^DKV</text>
-              <line x1="747" y1="108" x2="778" y2="127" stroke="#4338ca" stroke-width="1.2" />
-              <text x="772" y="121" font-size="8.2" fill="#4338ca">W^KR</text>
+              <!-- Metrics and knobs -->
+              <rect x="40" y="196" width="358" height="48" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
+              <text x="52" y="215" font-size="10.1" fill="var(--text)"><tspan font-weight="700" fill="var(--accent)">决定指标：</tspan>TTFT（首字延迟）— 输入越长、并发越多越慢</text>
+              <text x="52" y="233" font-size="9.8" fill="var(--text)"><tspan font-weight="700" fill="var(--accent)">优化抓手：</tspan>Prefix Caching · FlashAttention · FP8 · Chunked Prefill</text>
 
-              <!-- Dashed KV Cache box -->
-              <rect x="622" y="127" width="206" height="44" rx="5" fill="#ffffff" stroke="#0f766e" stroke-dasharray="4 2" stroke-width="1.5" />
-              <text x="725" y="139" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f766e">仅缓存此虚线框内向量</text>
-              <rect x="631" y="144" width="112" height="21" rx="3" fill="#99f6e4" stroke="#0f766e" stroke-width="1.1" />
-              <text x="687" y="158" text-anchor="middle" font-size="9.3" font-weight="700" fill="#0f172a">cₜ^KV (d_c=512)</text>
-              <rect x="750" y="144" width="69" height="21" rx="3" fill="#c7d2fe" stroke="#4338ca" stroke-width="1.1" />
-              <text x="784" y="158" text-anchor="middle" font-size="9" font-weight="700" fill="#312e81">kₜ^R (64)</text>
+              <!-- Transition Arrow -->
+              <line x1="418" y1="152" x2="442" y2="152" stroke="var(--text-muted)" stroke-width="1.8" marker-end="url(#arr-llm-stage-a)" />
+              <text x="430" y="141" text-anchor="middle" font-size="9.2" fill="var(--text-muted)" font-weight="600">首词</text>
 
-              <!-- Absorption note -->
-              <rect x="631" y="176" width="188" height="20" rx="3" fill="#ccfbf1" stroke="#5eead4" stroke-width="0.9" />
-              <text x="725" y="189" text-anchor="middle" font-size="8.7" fill="#0f766e">W^UK 并入 Q 端 · W^UV 并入 W^O 端</text>
-              <text x="725" y="209" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0f766e">缓存：d_c + dₕ^R（独立于 nₕ！）</text>
-              <text x="725" y="223" text-anchor="middle" font-size="9.2" fill="#334155">128 头下较 MHA 压减 98.2%</text>
+              <!-- Right Panel: Decode -->
+              <rect x="444" y="44" width="396" height="214" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.5" />
+              <rect x="444" y="44" width="396" height="30" rx="7" fill="var(--amber)" />
+              <text x="642" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">阶段 2：Decode（逐词解码）— 带宽密集 Memory-bound</text>
+
+              <!-- Single token -->
+              <rect x="464" y="92" width="58" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--amber)" stroke-width="1.4" />
+              <text x="493" y="108" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">yₜ₋₁</text>
+              <text x="624" y="108" text-anchor="middle" font-size="10" fill="var(--amber)" font-weight="600">串行循环：每步只进 1 个 Token → 吐 1 个词</text>
+
+              <!-- Arrow down -->
+              <line x1="493" y1="118" x2="493" y2="136" stroke="var(--amber)" stroke-width="1.6" marker-end="url(#arr-llm-stage-a)" />
+
+              <!-- GEMV Box -->
+              <rect x="464" y="138" width="214" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--amber)" stroke-width="1.4" />
+              <text x="571" y="156" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">大矩阵 × 向量 (GEMV)</text>
+              <text x="571" y="172" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">算力大量闲置，卡在反复从 HBM 搬权重</text>
+
+              <!-- KV Cache read/append -->
+              <line x1="698" y1="160" x2="679" y2="160" stroke="var(--teal)" stroke-width="1.6" />
+              <rect x="698" y="138" width="122" height="44" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.4" />
+              <text x="759" y="156" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--teal)">读+追加 KV Cache</text>
+              <text x="759" y="172" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">读取 1..t-1，追加 t</text>
+
+              <!-- Metrics and knobs -->
+              <rect x="464" y="196" width="356" height="48" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
+              <text x="476" y="215" font-size="10.1" fill="var(--text)"><tspan font-weight="700" fill="var(--amber)">决定指标：</tspan>TPOT（每词耗时）— 越长越慢、低并发吃不满 GPU</text>
+              <text x="476" y="233" font-size="9.8" fill="var(--text)"><tspan font-weight="700" fill="var(--amber)">优化抓手：</tspan>Continuous Batching · INT4/FP8 · GQA/MLA · 投机采样</text>
             </svg>
-            <figcaption><strong>图 8-3：</strong>四种注意力机制的 KV Cache 结构对比。虚线框内标示每个历史 Token 必须驻留显存的向量。MHA→GQA→MQA 通过头间参数共享压缩缓存；MLA 则改用低秩潜在投影 $c_t^{KV}$ 并在推理期通过矩阵结合律吸收上投影矩阵，同时分离出共享的小维 $k_t^R$ 专门承载 RoPE。</figcaption>
+            <figcaption><strong>图 8-1：</strong>Prefill 与 Decode 两阶段物理反差。同一块 GPU 在 Prefill 阶段常被算力卡住（决定 TTFT），在 Decode 阶段却被显存带宽卡住（决定 TPOT 与最大并发吞吐），因此针对两阶段的优化手段必须对症下药。</figcaption>
           </figure>
 
-          <h3 id="sec-1-4">进化三：解耦容量与计算——SwiGLU 参数守恒与稀疏 MoE</h3>
-          <p>解决了长序列位置外推与显存缓存之后，最后一个架构瓶颈落在前馈网络（FFN）上——在大模型中，FFN 通常占据约 2/3 的参数量与算力。这一层的进化分为两步：先在稠密层内部提升非线性表达效率（SwiGLU），再在宏观上打破“参数量等于单步计算量”的铁律（稀疏 MoE）。</p>
-          <p><strong>1. RMSNorm 与 SwiGLU 参数守恒：</strong>顺带一提，现代基座普遍将 LayerNorm 替换为 <strong>RMSNorm</strong>：去掉减均值操作，仅按均方根缩放 $\operatorname{RMSNorm}(x) = \frac{x}{\sqrt{\frac{1}{d}\sum_i x_i^2 + \epsilon}} \odot \gamma$，在几乎不损失收敛质量的前提下省去一次均值归约与偏置搬运，并采用 <strong>Pre-Norm</strong> 布局以保持深层残差主干通畅。而在 FFN 中，原始两层结构为 $W_2 \cdot \operatorname{GELU}(W_1 x)$，其中 $W_1 \in \mathbb{R}^{d_{\text{ff}} \times d}, W_2 \in \mathbb{R}^{d \times d_{\text{ff}}}$，标准配置取 $d_{\text{ff}} = 4d$，总参数量为 $8d^2$。门控线性单元变体 <strong>SwiGLU</strong> 引入一条乘性门控分支：</p>
-          $$\operatorname{SwiGLU}(x) = W_{\text{down}}\Big(\operatorname{SiLU}(W_{\text{gate}} x) \odot (W_{\text{up}} x)\Big), \qquad \operatorname{SiLU}(z) = z \cdot \sigma(z)$$
-          <p>因为它包含三个投影矩阵（$W_{\text{gate}}, W_{\text{up}}, W_{\text{down}}$），若仍沿用 $d_{\text{ff}} = 4d$，参数量会膨胀至 $12d^2$。为了保持与标准 FFN <strong>参数量与 FLOPs 严格守恒</strong>，只需令 $3 d \cdot d_{\text{ff}} = 8 d^2$，即自然得出经典的系数：</p>
-          $$d_{\text{ff}} = \frac{8}{3} d$$
-          <p>工程实现中通常再向上取整到硬件 Tensor Core 友好的倍数（如 128 或 256 的整数倍），例如 Llama 3 8B 中 $d = 4096$，取 $d_{\text{ff}} = 14336$（略高于 $\frac{8}{3}\times 4096 \approx 10923$ 以匹配更优的 FFN 配比）。</p>
+          <p>用一句话记住这个反差：<strong>如果单卡上只跑 1 个用户，Prefill 算力吃满，而 Decode 阶段 GPU 90% 的算力都在“干等显存把几十 GB 参数搬过来”</strong>。这就是为什么提高 Batch Size（让 32 个并发请求共享同一遍权重搬运）能把系统总吞吐拉高十几倍，而单请求速度却几乎不变慢。</p>
 
-          <p><strong>2. 稀疏专家混合（Sparse MoE）：</strong>在稠密模型中，想让模型记住更多世界知识就必须增加参数量 $N$，而每个 Token 都必须穿过所有参数，单步推理与训练算力随之同比例上涨。<strong>混合专家（Mixture of Experts）</strong>用 $E$ 个并行的独立 FFN（专家 $f_1, \dots, f_E$）替换单个 FFN，并配备轻量路由器（Router）为每个 Token $x$ 只激活得分最高的 $K$ 个专家（$K \ll E$）：</p>
-          $$y = \sum_{i \in \operatorname{TopK}(g(x))} \tilde{g}_i(x) f_i(x), \qquad g(x) = \operatorname{Softmax}(W_r x)$$
-          <p>以 DeepSeek-V3 为例，总参数量高达 671B，但每个 Token 仅激活约 37B 参数（含注意力与共享专家），以稠密 37B 级别的计算量获得了远超该算力尺度的知识容量。然而，稀疏路由会带来两个固有挑战：</p>
-          <ul>
-            <li><strong>路由坍缩（Load Imbalance）：</strong>训练早期某几个专家稍占优势，就会吸引更多 Token、更新更充分、进而吸引更多 Token，形成马太效应——既浪费其余专家的容量，又在多卡专家并行（Expert Parallelism）时造成严重的木桶等待效应。传统的补救方式是在主损失上叠加<strong>辅助负载均衡损失（Auxiliary Load-Balancing Loss）</strong>：
-              $$\mathcal{L}_{\text{aux}} = \alpha E \sum_{i=1}^{E} f_i P_i$$
-              其中 $f_i$ 是该 batch 内实际被路由到专家 $i$ 的 Token 占比，$P_i$ 是路由器对专家 $i$ 输出的平均软概率。由 Cauchy-Schwarz 不等式可知（见 <a href="00-math-foundations.html#sec-2">第 0 章线性代数</a>），当各专家负载均匀 $f_i = P_i = 1/E$ 时下界取最小值。</li>
-            <li><strong>DeepSeek 的两项改进：</strong>首先，叠加 $\mathcal{L}_{\text{aux}}$ 会引入与语言建模目标冲突的干扰梯度（强行把语法专属 Token 塞给不擅长的专家）。DeepSeek-V3 提出<strong>无辅助损失负载均衡（Aux-Loss-Free）</strong>：不改反向传播梯度，而是为每个专家维护一个动态偏置项 $b_i$，仅在前向 Top-$K$ <strong>选择索引时</strong>使用 $s_i + b_i$（但加权求和仍用原始 $s_i$）；每一步训练后，若专家 $i$ 过载则微调 $b_i \leftarrow b_i - \gamma$，欠载则 $b_i \leftarrow b_i + \gamma$。其次，引入<strong>共享专家（Shared Experts）</strong>——划出少量始终被所有 Token 激活的专家专门吸收标点、常见虚词等共性知识，避免多个路由专家各自重复学习同一类通用模式，让路由专家真正专精于细分领域。</li>
-          </ul>
+          <h3 id="sec-1-3">现代基座三大进化：长上下文、KV 压缩与稀疏 MoE</h3>
+          <p>相比原始 GPT/Transformer 论文，今天你在 Hugging Face 模型卡（<code>config.json</code>）里看到的现代大模型，几乎都完成了三项核心改进。这里只抓住<strong>解决什么痛点、直觉是什么、部署时要注意什么</strong>：</p>
 
-          <div class="pitfall-box">
-            <div class="box-title">常见误区：MoE 模型“省算力”是否也“省显存”？</div>
-            <p>并非如此。稀疏激活减少的是每个 Token 的 <strong>FLOPs</strong>（计算量），但只要存在任意 Token 可能被路由到任意专家，<strong>全部 $E$ 个专家的权重仍必须常驻显存</strong>。因此 MoE 显著降低了单 Token 推理的计算成本与训练周期，但对显存容量以及分布式 All-to-All 通信带宽的要求极高——在内存受限的端侧或单卡场景，总参数量较小的稠密模型往往更实用。</p>
-          </div>
-
-          <p>至此，我们已经装配出一座现代开源大模型的完整骨架：BBPE 分词、RoPE/YaRN 位置编码、GQA/MLA 低秩注意力、RMSNorm + SwiGLU 与可选的稀疏 MoE。下一节面临的是一个更宏观的科学问题：给定一笔固定的训练算力预算，我们应当造一座多大的骨架、并给它喂多少数据？</p>
-        </section>
-
-        <!-- ==================== 8.2 ==================== -->
-        <section id="sec-2">
-          <h2>8.2 预训练科学：算力最优分配法则与过训练转向</h2>
-          <p>在早期深度学习时代，确定模型参数量与数据集规模大多依赖经验试错。但在大语言模型上，一次完整预训练动辄耗费数百万至上千万美元的 GPU 集群租金，绝不允许先盲目开训再推倒重来。工程师必须在开机之前，通过小规模实验定量回答一个核心资源分配问题：<strong>当总训练算力预算 $C$ 固定时，我们应当训练“更大的模型看更少的数据”，还是训练“更小的模型看更多的数据”？</strong></p>
-
-          <h3 id="sec-2-1">单 Token 训练算力 $C \approx 6ND$ 与 Chinchilla 最优幂律</h3>
-          <p>要建立优化问题，先得把训练算力 $C$（单位：FLOPs）与非嵌入参数量 $N$、训练总 Token 数 $D$ 联系起来。对于线性层 $y = W x$（$W \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}}$，包含 $p = d_{\text{out}} d_{\text{in}}$ 个参数），每个输入 Token 执行一次乘加运算需要 $2p$ 次浮点运算（一次乘法加一次加法）。因此在<strong>前向传播</strong>中，整网所有线性层的算力近似为 $2N$ FLOPs/token。</p>
-          <p>在<strong>反向传播</strong>中，链式法则需要同时计算两部分矩阵乘：① 关于激活值的梯度 $\nabla_x \mathcal{L} = W^T \nabla_y \mathcal{L}$（算力 $2p$）；② 关于权重的梯度 $\nabla_W \mathcal{L} = (\nabla_y \mathcal{L}) x^T$（算力 $2p$）。因此反向传播约为 $4N$ FLOPs/token。将前向与反向相加，并乘以总训练 Token 数 $D$（忽略短中序列下相对较小的注意力 $O(L d)$ 项），即得到广为使用的经验法则：</p>
-          $$C \approx (2N + 4N) D = 6 N D$$
-          <p>顺便指出，如果训练期开启了<strong>激活重计算（Gradient Checkpointing / Activation Recomputation）</strong>以节省显存，前向传播会多算一遍，总算力升至约 $8ND$；而仅做前向的<strong>推理阶段</strong>，单 Token 算力则约为 $2N$。</p>
-
-          <div class="derivation-box">
-            <div class="box-title">推导 8-3：Chinchilla Scaling Law 最优配比求解</div>
-            <p>Hoffmann 等人（DeepMind, 2022）在系统扫描大量模型规模与训练步数后，提出预训练交叉熵损失 $L(N, D)$ 可由一个三项经验幂律精准拟合：</p>
-            $$L(N, D) = E + \frac{A}{N^\alpha} + \frac{B}{D^\beta}$$
-            <p>其中 $E$ 为自然语言固有的不可约熵下界（约 $1.69$ nats），$A/N^\alpha$ 衡量模型容量受限导致的近似误差，$B/D^\beta$ 衡量样本量有限导致的估计误差（Chinchilla 论文拟合值约为 $\alpha \approx 0.34, \beta \approx 0.28$，两者近似相等）。现在我们要在总算力约束 $6ND = C$ 下最小化损失 $L(N, D)$：</p>
-            $$\min_{N, D \gt 0} \left( E + \frac{A}{N^\alpha} + \frac{B}{D^\beta} \right) \quad \text{s.t.} \quad 6ND = C$$
-            <p>借助 <a href="00-math-foundations.html#sec-4">第 0 章拉格朗日乘子法</a>，构造拉格朗日函数 $\mathcal{J}(N, D, \lambda) = E + A N^{-\alpha} + B D^{-\beta} + \lambda(6ND - C)$，分别对 $N, D$ 求偏导并令其为零：</p>
-            $$\begin{aligned}
-            \frac{\partial \mathcal{J}}{\partial N} &amp;= -\alpha A N^{-\alpha - 1} + 6\lambda D = 0 \implies 6\lambda ND = \alpha A N^{-\alpha} \\
-            \frac{\partial \mathcal{J}}{\partial D} &amp;= -\beta B D^{-\beta - 1} + 6\lambda N = 0 \implies 6\lambda ND = \beta B D^{-\beta}
-            \end{aligned}$$
-            <p>两式右侧都等于同一个 $6\lambda ND = \lambda C$，因此立刻得到最优解处的平衡条件：$\alpha A N^{-\alpha} = \beta B D^{-\beta}$。将其改写为 $D$ 关于 $N$ 的函数 $D = \left(\frac{\beta B}{\alpha A}\right)^{1/\beta} N^{\alpha/\beta}$，代入约束 $6ND = C$ 即可解出闭式幂律：</p>
-            $$N_{\text{opt}}(C) = G \left(\frac{C}{6}\right)^{a}, \qquad D_{\text{opt}}(C) = G^{-1} \left(\frac{C}{6}\right)^{b}$$
-            <p>其中幂指数与常数分别为：</p>
-            $$a = \frac{\beta}{\alpha + \beta}, \qquad b = \frac{\alpha}{\alpha + \beta}, \qquad G = \left(\frac{\alpha A}{\beta B}\right)^{\frac{1}{\alpha + \beta}}$$
-            <div class="derivation-takeaway">
-              <strong>核心结论：</strong>注意到 $a + b = 1$。由于实测 $\alpha \approx 0.34, \beta \approx 0.28$ 接近相等，最优指数 $a \approx 0.45 \sim 0.50$、$b \approx 0.50 \sim 0.55$。也就是说，<strong>算力每扩大 $100$ 倍，模型参数量 $N$ 和训练 Token 数 $D$ 应当同步各扩大约 $10$ 倍</strong>！这推翻了早期 Kaplan 等人认为“参数应远快于数据扩展（$a \approx 0.73, b \approx 0.27$）”的结论，并给出了著名的经验比例：<strong>$D_{\text{opt}} \approx 20 N_{\text{opt}}$</strong>（如 70B 参数 Chinchilla 配 1.4T Tokens，表现全面超过 280B 参数却仅喂 0.3T Tokens 的 Gopher）。
-            </div>
-          </div>
-
-          <h3 id="sec-2-2">从训练最优到推理最优：工业界的过训练经济学</h3>
-          <p>既然 Chinchilla 证明了 $D \approx 20N$ 能够在给定算力下达到最低的预训练损失，为何近年来几乎所有主流开源基座（Llama 3、Qwen、Gemma）都系统性地“违背”了这一比例？下表展示了这种鲜明的转向：</p>
           <div class="table-wrap">
             <table class="compare-table">
               <thead>
                 <tr>
-                  <th>模型</th>
-                  <th>参数量 $N$</th>
-                  <th>训练语料 $D$</th>
-                  <th>Token / 参数比 ($D/N$)</th>
-                  <th>相对 Chinchilla（20）的倍数</th>
+                  <th>进化维度</th>
+                  <th>传统方案痛点</th>
+                  <th>现代主流方案与直觉</th>
+                  <th>实际工程收益与注意点</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>Gopher (2021)</td>
-                  <td>280B</td>
-                  <td>0.3T</td>
-                  <td>~1.1</td>
-                  <td>严重欠训练（0.05×）</td>
+                  <td><strong>1. 位置编码与长文本外推</strong><br /><code>RoPE → PI → YaRN</code></td>
+                  <td>绝对位置编码超出训练长度后完全没见过对应位置向量，效果断崖崩塌；早期 <strong>PI（位置内插）</strong>把超长位置等比例压缩回训练区间，但会把相邻 Token 挤得过近，损伤近距离局部细节。</td>
+                  <td><strong>RoPE（旋转位置编码）</strong>给 $Q$、$K$ 的每对维度按位置做不同转速的旋转（高频维度转得快，盯紧局部邻近关系；低频维度转得慢，抓长距离跨度），让注意力打分只依赖相对距离 $(n-m)$。<br /><strong>YaRN</strong> 按频率波段差异化缩放：高频几乎不动（保局部细节），低频大幅插值（撑长窗口），再微调少量长文本即可把 4K/8K 扩到 128K。</td>
+                  <td>看模型卡时要区分“原生训练长度”和“扩长后可用长度”。宣传 128K 的模型在“大海捞针”测试里不一定每段都稳，超长文档仍需配合检索切块或实测验证。</td>
                 </tr>
                 <tr>
-                  <td>Chinchilla (2022)</td>
-                  <td>70B</td>
-                  <td>1.4T</td>
-                  <td>20</td>
-                  <td>训练算力最优基线（1×）</td>
+                  <td><strong>2. 注意力缓存压缩</strong><br /><code>MHA → GQA → MLA</code></td>
+                  <td>标准 <strong>MHA（多头注意力）</strong>每个头各自保存独立的 K 和 V 向量。模型一旦做到 70B 级、上下文 32K，仅单个用户的 KV Cache 就能吃掉 80GB 显存。</td>
+                  <td><strong>MQA</strong> 让所有 Q 头共用 1 组 K/V（极省显存但掉质量）；<strong>GQA（分组查询注意力）</strong>折中成每组 4～8 个 Q 头共享 1 组 K/V（Llama 3 / Qwen 主流）；<strong>MLA（多头潜在注意力，DeepSeek-V2/V3）</strong>更进一步，不直接缓存各头 K/V，而是先把输入压成一个低维潜在向量存进显存，用时再还原，把缓存体积再压一个数量级。</td>
+                  <td>部署成本直接取决于 KV 头数（<code>num_key_value_heads</code>）或潜空间维度。70B 采用 8 组 GQA 后 KV Cache 直接缩减为 MHA 的 <strong>1/8</strong>；MLA 在超长并发场景下的单 Token 缓存可比同规模 MHA 小几十倍。</td>
                 </tr>
                 <tr>
-                  <td>Llama 2 7B (2023)</td>
-                  <td>7B</td>
-                  <td>2.0T</td>
-                  <td>~286</td>
-                  <td>14× 过训练</td>
-                </tr>
-                <tr>
-                  <td>Llama 3 8B (2024)</td>
-                  <td>8B</td>
-                  <td>15.0T</td>
-                  <td><strong>~1875</strong></td>
-                  <td><strong>~94× 过训练</strong></td>
-                </tr>
-                <tr>
-                  <td>Qwen 2.5 7B / 14B (2024)</td>
-                  <td>7B / 14B</td>
-                  <td>18.0T</td>
-                  <td>~2570 / ~1285</td>
-                  <td>极端推理最优转向</td>
+                  <td><strong>3. FFN 激活与容量解耦</strong><br /><code>SwiGLU / 稀疏 MoE</code></td>
+                  <td>稠密模型（Dense）想多记知识就必须扩大参数，而扩大参数会让每次推理计算量线性暴涨、延迟变慢。</td>
+                  <td><strong>SwiGLU</strong> 在前馈层引入门控分支，表达力强于 ReLU/GELU，几乎成为所有现代开源基座标配。<br /><strong>稀疏 MoE（混合专家）</strong>把大 FFN 拆成几十到上百个小专家，每个 Token 经路由器（Router）只激活其中少数几个（例如 DeepSeek-V3 总参数 671B，每词只激活约 37B；Mixtral 8×7B 总 47B，激活 13B）。</td>
+                  <td><strong>计算省、显存不省！</strong>MoE 的推理计算量按<strong>激活参数</strong>算（快），但所有专家都必须常驻显存，所以显卡容量仍按<strong>总参数</strong>算（占卡）。同时，专家路由负载不均会影响训练与并行通信开销；本地单卡/小集群部署通常不如同显存容量的 Dense 模型省心。</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p>答案并不复杂，因为 Chinchilla 优化的仅仅是<strong>一次性预训练成本 $C_{\text{train}}$</strong>，完全没有把模型上线后的<strong>长期累计推理成本 $C_{\text{infer}}$</strong> 纳入目标函数。假设一个模型发布后累计需要服务 $D_{\text{serve}}$ 个推理 Token，其全生命周期总拥有成本（TCO）近似为：</p>
-          $$C_{\text{total}}(N, D) \approx 6 N D + 2 N D_{\text{serve}}$$
-          <p>对于一个会被全球开发者与海量业务反复调用数万亿次的基础模型，$D_{\text{serve}}$ 往往远远超过 $D$。此时模型大小 $N$ 的边际成本被推理吞吐量与显存部署门槛放大了数十倍。只要损失函数 $L(N, D) = E + A/N^\alpha + B/D^\beta$ 在“固定较小 $N$、持续增加 $D$”的方向上依然保持对数线性下降（尚未触及数据枯竭或饱和平台），<strong>多投入一次性训练算力把 8B 模型喂到 15T Tokens，换取它逼近甚至超过旧一代 70B 模型的质量，在商业与工程账本上具有压倒性的收益</strong>。</p>
 
-          <h3 id="sec-2-3">预训练数据管线与训练稳定性：去重、退火、Z-Loss 与 QK-Norm</h3>
-          <p>当训练 Token 数推高到 15T 量级时，语料质量与数值稳定性直接决定了模型能否顺利收敛到理论幂律曲线上。</p>
+          <div class="pitfall-box">
+            <div class="box-title">看模型卡与选型时最常见的两个误读</div>
+            <ul>
+              <li><strong>误读一：“总参数 47B 的 MoE 只要 13B 的显存”。</strong>错。13B 决定的是单 Token 计算速度（FLOPs），47B 决定的是权重需要装进多少 GB 显存（因为路由器可能随时挑到任意一个专家）。</li>
+              <li><strong>误读二：“能塞进 128K 上下文，就不用做检索了”。</strong>即使显存扛得住，把 10 万字全塞进 Prompt 也会带来三件事：首字延迟 TTFT 变慢、按输入 Token 计费成本暴涨、以及“Lost in the Middle”（关键信息放在中段时更容易被忽略或遗漏）。</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ==================== 8.2 ==================== -->
+        <section id="sec-2">
+          <h2>8.2 预训练常识与改造路线决策（Prompt vs RAG vs 微调）</h2>
+          <p>即使你不做预训练，了解两条预训练常识也能让你在选基座模型和判断项目预算时少走弯路；而本节真正的重头戏，是工作和面试中出场频率最高的<strong>改造路线决策表</strong>。</p>
+
+          <h3 id="sec-2-1">Scaling Laws 核心结论与“小模型过训练”经济学</h3>
+          <p>预训练一个 Dense 模型时，总计算量有一条极好记的经验公式：<strong>$C \approx 6ND$</strong>（$N$ 为非嵌入参数量，$D$ 为训练 Token 数；前向传播约 $2ND$，反向传播约 $4ND$）。</p>
+          <p>DeepMind 的 <strong>Chinchilla 幂律</strong>给出了一个经典结论：如果<strong>只追求“花同样的训练算力，得到最低预训练 Loss”</strong>，模型参数量和训练数据量应该同步等比例放大，最佳比例大约在：</p>
+          $$D \approx 20N \quad \text{（即平均每个参数“看”约 20 个 Token）}$$
+          <p>例如 70B 参数的训练最优数据量约 $1.4\text{T}$ Tokens。然而今天你看到的开源小模型几乎全部严重“违反”了这个比例——<strong>Llama 3 8B 竟然喂了高达 $15\text{T}$ Tokens（$D/N \approx 1875$，超出 Chinchilla 近百倍）</strong>，Qwen 2.5 7B 也喂了 $18\text{T}$ Tokens。原因非常现实，就是<strong>算清了推理账</strong>：</p>
           <ul>
-            <li><strong>模糊去重（MinHash + LSH）：</strong>互联网网页抓取语料中充斥着大量模板化页脚、转载新闻与近重复代码片段。重复数据不仅浪费算力，还会诱导模型死记硬背（甚至加重隐私泄露风险）。在万亿级文本上做精确两两相似度比较的复杂度是 $O(M^2)$，完全不可行。标准工业做法是用 <strong>$n$-gram（Shingling）集合的 Jaccard 相似度</strong>刻画文档重合度，通过一组独立的哈希函数提取每篇文档的最小哈希签名（<strong>MinHash</strong>，其碰撞概率严格等于 Jaccard 相似度），再利用<strong>局部敏感哈希（LSH, Banding Technique）</strong>把高维签名分桶，只对落入同一桶的候选文档做精确比对，将去重复杂度压至近似线性 $O(M)$。</li>
-            <li><strong>数据课程与退火阶段（Cooldown / Annealing）：</strong>Llama 3 与 MiniCPM/Qwen 等报告一致证实，在预训练最后约 5%～10% 的步数、学习率线性/余弦衰减至接近零的<strong>退火阶段</strong>，将通用网页占比下调、显著抬高高质量教科书、数学证明、代码与合成推理数据的比例（并适度拉长上下文窗口），能让最终评估指标出现远超前 90% 阶段同样 Token 数的跃升。</li>
-            <li><strong>训练尖峰与稳定手段：</strong>千亿级大模型训练中，偶发的数据异常或激活值爆炸常引发 Loss Spike（损失突然飙升并难以恢复）。除梯度裁剪与 AdamW 参数调节外，两项轻量架构约束已成为现代标准：
-              <ol>
-                <li><strong>Z-Loss（Router / Logit 正则）：</strong>输出分类头（或 MoE 路由器）的配分函数 $Z(x) = \sum_v e^{z_v}$ 若随训练无约束漂移增大，即使概率分布不变，softmax 的浮点精度也会劣化并加剧梯度抖动。PaLM 与 Gemma/Chameleon 在主损失中加入极小权重正则项 $\mathcal{L}_z = \lambda_z (\log Z(x))^2$（如 $\lambda_z = 10^{-4}$），将 log-sum-exp 温和锚定在 0 附近。</li>
-                <li><strong>QK-Norm：</strong>随着模型加深和学习率升高，注意力中 $Q$ 与 $K$ 的范数会不断膨胀，导致内积 $q^T k / \sqrt{d_h}$ 饱和，注意力熵坍缩为独热脉冲、梯度消失。在施加 RoPE 之前分别对每个头的 $q$ 与 $k$ 做一次 RMSNorm（或 LayerNorm），直接锁死内积尺度上界，极大提升高学习率与长上下文训练的稳定性。</li>
-              </ol>
-            </li>
+            <li><strong>训练只付一次钱，推理要付几亿次钱。</strong>一个 70B 模型如果少训点数据、按 Chinchilla 最优交付，虽然训练阶段省了电费，但上线后每次推理都要 8 张卡级算力，TPOT 慢、账单高。</li>
+            <li><strong>“小模型过训练（Over-training）”：</strong>多花几周训练算力，把远超 $20N$ 的高质量语料“灌”进一个 8B 小模型里，虽然边际收益递减，但损失函数仍在稳定下降；最终得到一个能力接近旧时代 70B、但单张 24GB 显卡就能低延迟跑起来的模型。对有海量调用量的企业来说，这笔账极其划算。</li>
           </ul>
+          <p>顺带记两条预训练实操常识：① <strong>数据质量比数量更敏感</strong>（MinHash 去重、低质过滤、退火阶段切入高质量代码/数学/教科书语料，提分立竿见影）；② 大模型训练靠大规模数据配比和退火决定“上限智商”，后训练微调主要负责把已有能力<strong>“激发和规整出来”</strong>，而不是靠几百条 SFT 硬灌全新领域通识。</p>
 
-          <p>至此，我们得到了一个在万亿语料上充分训练、拥有渊博世界知识与流畅续写能力的<strong>基座模型（Base Model）</strong>。但如果你直接向它提问“请总结这份合同的违约风险”，它很可能只是顺着句式继续编造第二道、第三道类似的问题——因为它从未学过“作为助手回答人类指令”这一行为模式，也不知道什么样的回答更安全、更符合人类偏好、更经过深思熟虑。下一节，我们将进入决定模型实用上限的<strong>后训练三部曲</strong>。</p>
+          <h3 id="sec-2-2">工作最高频决策表：Prompt vs RAG vs 微调（SFT）</h3>
+          <p>面对一个 LLM 业务需求，90% 的团队失误在于<strong>跳步骤</strong>——Prompt 还没调顺、评测集还没建好，就急着租卡做微调。请直接按下面这张表做路由决策：</p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>决策维度</th>
+                  <th>Prompt Engineering<br />（提示词 + Few-shot）</th>
+                  <th>RAG<br />（检索增强生成）</th>
+                  <th>SFT 微调<br />（LoRA / QLoRA / 全参）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>核心解决什么问题</strong></td>
+                  <td>快速定义任务边界、角色、推理步骤、少量示例风格和输出约束。</td>
+                  <td>给模型注入<strong>外部、私有、实时、高频变更</strong>的事实知识，并附带可溯源引用。</td>
+                  <td>固化<strong>复杂输出格式、特定语气/文风、领域专用协议</strong>，或把大模型能力蒸馏到小模型以降延迟/降成本。</td>
+                </tr>
+                <tr>
+                  <td><strong>知识更新成本</strong></td>
+                  <td>极低（改文本即生效）</td>
+                  <td>低（更新文档索引即可生效，无需重训）</td>
+                  <td>高（需重整数据集、重新训练、回归评测）</td>
+                </tr>
+                <tr>
+                  <td><strong>可解释与溯源性</strong></td>
+                  <td>中（受限于上下文）</td>
+                  <td><strong>高</strong>（可给出段落出处与页码，易核查幻觉）</td>
+                  <td>低（知识隐式压入权重，难精准溯源与撤回）</td>
+                </tr>
+                <tr>
+                  <td><strong>对数据和算力的门槛</strong></td>
+                  <td>几乎为零（准备 20～50 条测试样例即可开工）</td>
+                  <td>中等（文档清洗、切分、Embedding、混合检索与重排）</td>
+                  <td>中高（几百到数万条高质量样本、清洗质检、GPU 训练）</td>
+                </tr>
+                <tr>
+                  <td><strong>在线延迟与单次成本</strong></td>
+                  <td>上下文适中，成本低；Few-shot 过长会增加输入费用</td>
+                  <td>多了检索/重排耗时与召回段落 Token 消耗</td>
+                  <td><strong>极省在线 Token！</strong>可省掉长 System Prompt 和 Few-shot 示例，甚至换用更小模型</td>
+                </tr>
+                <tr>
+                  <td><strong>典型适合场景</strong></td>
+                  <td>信息抽取、摘要分类、初版 MVP 验证、规则简单的文本改写</td>
+                  <td>企业内部知识库问答、客服/法规政策、财报检索、实时商品信息</td>
+                  <td>特定 JSON/SQL 方言/Tool Schema 稳定输出、品牌口吻、医疗/法律术语习惯、70B→7B 蒸馏</td>
+                </tr>
+                <tr>
+                  <td><strong>典型反模式（别这么干）</strong></td>
+                  <td>把 200 页规则手册全塞进 System Prompt（又贵又容易漏规则）</td>
+                  <td>想靠 RAG 教模型学会一种陌生的输出格式或写作节奏</td>
+                  <td>把每天在变的商品价格、公司公告、FAQ 塞进权重微调指望它“背牢”</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="insight-box">
+            <div class="box-title">推荐的现实落地顺序（以及组合拳怎么打）</div>
+            <p>真实项目很少是“三选一”，而是<strong>逐级叠加</strong>：</p>
+            <ol>
+              <li><strong>第 1 周（先立尺子）：</strong>准备 50～200 条覆盖高频与边界情况的评测集（Golden Set），用强基座模型 + Prompt + 结构化输出跑出基线得分。只要基线够用，项目就可以上线了。</li>
+              <li><strong>第 2～3 周（补知识与准确率）：</strong>如果错误集中在“不知道公司内部事实、引用过时或编造细节”，优先接 <strong>RAG</strong>（并先排查召回率问题，别把检索漏掉的锅甩给生成模型）。</li>
+              <li><strong>第 4 周以后（稳格式 / 降成本 / 提专有技能）：</strong>当业务逻辑已验证成立、数据积累够多，且出现“Prompt 已经很长但格式仍偶发崩坏”“调用量太大、强模型 API 账单太贵”“需要把通用大模型能力蒸馏到私有部署 7B/8B”时，再启动 <strong>SFT 微调</strong>；而 RAG + 微调组合（先检索出最新事实，再用微调后的小模型严格按业务格式与拒答规则作答）往往是中大型生产系统的最优解。</li>
+            </ol>
+          </div>
         </section>
 
         <!-- ==================== 8.3 ==================== -->
         <section id="sec-3">
-          <h2>8.3 后训练三部曲：学会遵循指令、对齐偏好与慢思考推理</h2>
-          <p>如果说预训练赋予了大模型海量的潜藏知识与语言表征（“知道很多”），那么后训练（Post-Training）的核心使命就是把这些潜藏能力可靠地<strong>激发并对齐</strong>为可信的对话、工具使用与复杂推理行为。现代大模型后训练已收敛为层次分明的三部曲：<strong>SFT 指令微调 → 偏好对齐（RLHF / DPO） → 可验证推理强化学习（RLVR / GRPO）</strong>。</p>
+          <h2>8.3 后训练与微调实战：数据、LoRA/QLoRA 与偏好对齐</h2>
+          <p>预训练基座像一个读过海量书但没上过班的毕业生，知道很多词和知识，却不知道怎么好好回答问题。后训练的核心工作分两步：先用 <strong>SFT（有监督微调）</strong>教会它“听懂指令、按规范格式作答”；如果还需要“更符合人类偏好、少说废话、或把多步推理做对”，再做 <strong>偏好对齐（RLHF/DPO/GRPO）</strong>。</p>
 
-          <h3 id="sec-3-1">第一步：SFT 指令微调与参数高效适配（LoRA / QLoRA）</h3>
-          <p><strong>监督微调（Supervised Fine-Tuning, SFT）</strong>的目标极其直接：构造高质量的对话模板数据 $\{(x^{(i)}, y^{(i)})\}$（$x$ 为系统提示与用户提问，$y$ 为理想助手回复），沿用与预训练完全相同的交叉熵损失，但引入一项关键改动——<strong>Loss Masking（仅对助手回复 Token 计算损失）</strong>：</p>
-          $$\mathcal{L}_{\text{SFT}}(\theta) = -\frac{1}{\sum_i |y^{(i)}|} \sum_i \sum_{t=1}^{|y^{(i)}|} \log P_\theta\!\left(y_t^{(i)} \mid x^{(i)}, y_{\lt t}^{(i)}\right)$$
-          <p>若不对用户指令部分 $x$ 做掩码，模型就会浪费宝贵的梯度预算去拟合“用户可能如何提出问题”（包括语法错误或随意表述），而不是专注学习“如何给出清晰准确的回答”。正如 LIMA 等研究所揭示的，SFT 阶段往往只需要数千至数十万条高多样性高质量样本，就能激发出基座的格式与对话能力——预训练决定了知识的广度上限，SFT 主要负责塑造输出风格与交互契约。</p>
+          <h3 id="sec-3-1">SFT 数据决定上限：清洗、配比与防遗忘清单</h3>
+          <p>微调界最被反复验证的铁律是：<strong>1,000 条经过精挑细选、格式统一、答案无歧义的高质量数据，效果常远超 50,000 条拼凑的噪声数据。</strong>因为 SFT 并不是给模型塞新知识，而是帮它校准“什么叫一次好回答”的格式与分布。模型如果学进了错误、冗余或互相矛盾的样本，在线就会放大幻觉。</p>
+          <p>开工训练前，逐项过一遍这份 SFT 数据质检清单：</p>
+          <ul>
+            <li><strong>精确与语义去重：</strong>去除完全重复的样本，并用 MinHash 或 Embedding 相似度合并高度近似的问题，避免模型把高频模板背死、泛化变差。</li>
+            <li><strong>多样性优先于盲目堆量：</strong>确保覆盖核心意图、不同提问口吻（口语/错别字/简写）、长短输入、边界案例（以及该说“不知道/无法判断”的<strong>拒答样本</strong>）。</li>
+            <li><strong>格式与对话模板严格一致：</strong>确认训练与推理使用完全相同的 <strong>Chat Template</strong>（<code>system</code>/<code>user</code>/<code>assistant</code> 特殊 Token、BOS/EOS 结束符）。大量微调后“模型停不下来无限复读”的 Bug，根源就是训练样本末尾漏加了 <code>eos_token</code> 或推理时模板对不上。</li>
+            <li><strong>Loss Mask（只对助手回答算损失）：</strong>确认把 <code>system</code> 和 <code>user</code> 部分的标签设为 <code>-100</code>，只在 <code>assistant</code> 的输出 Token 上计算交叉熵，否则模型会把宝贵容量浪费在拟合用户的提问方式上。</li>
+            <li><strong>混入 10%～20% 通用指令数据（Replay）：</strong>垂直领域微调极易引发<strong>灾难性遗忘</strong>（如学会了输出业务 JSON，但基本的常识问答和推理变笨了）。混入少量高质量通用多轮/推理/写作数据能显著稳住基座智商。</li>
+            <li><strong>评估集防污染（Data Contamination）：</strong>验证集与测试集必须按文档/实体/会话来源与训练集严格物理切分，并做相似度去重；千万不要把同一篇文档拆分后的两条问答分别丢进训练集和测试集，否则离线指标虚高、上线立刻露馅。</li>
+            <li><strong>人工抽检金标准：</strong>任何批量合成或脚本清洗后的数据集，训练前至少人工抽读 50～100 条。花 30 分钟看真实数据，比盲调 3 天学习率管用得多。</li>
+          </ul>
 
-          <p>在垂直领域微调时，全参数更新百亿/千亿模型不仅耗费数倍于权重的优化器状态显存（如 AdamW 需保存 FP32 主权重、一阶矩 $m$ 与二阶矩 $v$），也容易引发对通用能力的<strong>灾难性遗忘</strong>。研究发现，微调引起的权重增量 $\Delta W = W - W_0$ 在绝大多数任务上具有极低的<strong>内在秩（Intrinsic Rank）</strong>。<strong>LoRA（Low-Rank Adaptation）</strong>据此冻结预训练基座权重 $W_0 \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}}$，仅在旁路并联两个小矩阵 $A \in \mathbb{R}^{r \times d_{\text{in}}}, B \in \mathbb{R}^{d_{\text{out}} \times r}$（秩 $r \ll \min(d_{\text{in}}, d_{\text{out}})$，通常取 $8\sim 64$）：</p>
-          $$h = W_0 x + \frac{\alpha}{r} B A x$$
-          <p>其中 $\alpha$ 为固定缩放超参，使调节秩 $r$ 时无需剧烈重调学习率。关于初始化有一个至关重要的细节：<strong>$A$ 按高斯分布 $\mathcal{N}(0, \sigma^2)$ 随机初始化，而 $B$ 严格初始化为全零矩阵 $0$</strong>。如此设计的原因有二：① 训练第 0 步时 $\Delta W = BA = 0$，保证模型输出与原始预训练基座完全一致，不破坏已学表征；② 对 $A, B$ 求梯度得 $\nabla_B \mathcal{L} = (\nabla_h \mathcal{L})(Ax)^T \neq 0$（因为 $A \neq 0$），第一步即可让 $B$ 离开零点，随后 $\nabla_A \mathcal{L} = B^T(\nabla_h \mathcal{L}) x^T$ 也立即非零。反之若两者同时置零，梯度会永久锁死在零鞍点无法启动！而且推理部署时，可将 $\frac{\alpha}{r}BA$ 直接加回 $W_0$ 离线合并，带来<strong>零额外推理延迟</strong>。</p>
-          <p><strong>QLoRA</strong> 在此基础上进一步将冻结基座 $W_0$ 量化为信息论上对正态权重最优的 <strong>4-bit NormalFloat（NF4）</strong> 格式，并对量化常数本身再做一次二次量化（Double Quantization），配合 Paged Optimizers 管理显存峰值，使得在单张消费级 24GB 显卡上微调数十亿乃至 48GB 卡微调 65B 参数模型成为现实（前向时临时反量化回 BF16 执行矩阵乘，反向只更新 BF16 的 $A, B$）。</p>
+          <h3 id="sec-3-2">LoRA / QLoRA 实战指南：原理、初始化与超参表</h3>
+          <p>全参数微调（Full SFT）一个 7B 模型，光是 BF16 权重 + 梯度 + AdamW 一二阶动量就需要 <strong>112 GB 左右显存</strong>（不含激活值），单卡根本吃不下，且全量更新很容易破坏预训练积累的通用能力。<strong>LoRA（Low-Rank Adaptation）</strong>提供了一个极简洁的替代思路：冻结预训练主权重 $W \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}}$，在旁边并联一条低秩旁路：</p>
+          $$h = Wx + \Delta W x = Wx + \frac{\alpha}{r}\, B A x, \qquad A \in \mathbb{R}^{r \times d_{\text{in}}},\; B \in \mathbb{R}^{d_{\text{out}} \times r},\; r \ll \min(d_{\text{in}}, d_{\text{out}})$$
+          <p>这里有一个高频面试考点：<strong>为什么 $A$ 用高斯/Kaiming 随机初始化，而 $B$ 必须初始化为全零？</strong></p>
+          <ul>
+            <li>首先，在训练第 0 步时必须满足 $\Delta W = BA = 0$，保证模型起点与预训练基座<strong>完全一致</strong>，不会一上来就用随机噪声把原本学好的特征冲垮。</li>
+            <li>其次，<strong>为什么不能 $A$ 和 $B$ 都初始化为全零？</strong>如果两个都为 0，反向传播时各自对另一方的梯度也都是 0，参数陷入对称死锁、永远学不动。让 $A$ 随机、$B$ 为 0，第 0 步输出依然零扰动，同时 $B$ 的初始梯度（取决于 $A x$）非零，第一步就能正常启动更新，第二步起 $A$ 也会收到非零梯度。</li>
+          </ul>
+          <p>推理上线时，还可以直接把 $\frac{\alpha}{r}BA$ 合并加回主权重 $W$，实现<strong>零额外推理延迟</strong>；而在多租户场景下，也可保持基座一份权重常驻显存，按请求动态切换多个轻量 LoRA 适配器（体积通常只有几十到几百 MB）。</p>
 
-          <h3 id="sec-3-2">第二步：人类偏好对齐——从 RLHF（PPO）到 DPO 闭式解</h3>
-          <p>SFT 仍存在一个根本局限：它只告诉模型“一个参考好答案长什么样”，采用纯正似然推高，却没有直接教它“避免幻觉、拒绝讨好、不要冗长废话”这类<strong>负向偏好边界</strong>。为此，我们需要引入成对人类偏好数据 $\mathcal{D} = \{(x, y_w, y_l)\}$，其中在相同提示 $x$ 下，标注者认为 $y_w$（chosen）优于 $y_l$（rejected）。</p>
+          <p><strong>QLoRA 为什么能把微调显存再砍一半以上？</strong>三板斧：① 把冻结的主权重 $W$ 量化成 <strong>4-bit NF4</strong>（专为正态分布权重设计的 4-bit 浮点分桶，精度损失远小于均匀 INT4）；② <strong>双重量化（Double Quantization）</strong>连量化缩放因子本身也再量化一次，平均每个参数再省约 0.37 bit；③ <strong>分页优化器（Paged Optimizers）</strong>利用统一内存，在显存峰值溢出时临时把优化器状态换出到 CPU 内存，避免长序列突然 OOM。代价是训练时需实时反量化，速度比 BF16 LoRA 慢约 20%～35%，但它让单张 24GB 显卡也能微调 7B/14B 乃至 32B 模型。</p>
 
-          <p><strong>经典 RLHF（基于 PPO 的两阶段方案）：</strong>先利用 <strong>Bradley-Terry 模型</strong>训练一个独立的奖励模型（Reward Model, RM）$r_\phi(x, y)$，假设人类偏好的概率由奖励差值的 Sigmoid 决定：</p>
-          $$P(y_w \succ y_l \mid x) = \sigma\!\left(r_\phi(x, y_w) - r_\phi(x, y_l)\right)$$
-          <p>通过最大化对数似然 $\mathcal{L}_{\text{RM}}(\phi) = -\mathbb{E}_{(x,y_w,y_l)}[\log \sigma(r_\phi(x, y_w) - r_\phi(x, y_l))]$ 学出打分器。随后，把语言模型视为策略 $\pi_\theta(y \mid x)$，在防止它偏离 SFT 参考模型 $\pi_{\text{ref}}$ 太远的 KL 散度约束下，用 <strong>PPO（Proximal Policy Optimization）</strong> 最大化期望奖励：</p>
-          $$\max_{\pi_\theta} \; \mathbb{E}_{x \sim \mathcal{D},\, y \sim \pi_\theta(\cdot \mid x)}\big[r_\phi(x, y)\big] - \beta \, D_{\text{KL}}\!\big(\pi_\theta(\cdot \mid x) \,\|\, \pi_{\text{ref}}(\cdot \mid x)\big)$$
-          <p>这里故意使用<strong>反向 KL（Reverse KL）</strong> $D_{\text{KL}}(\pi_\theta \,\|\, \pi_{\text{ref}})$。正如 <a href="00-math-foundations.html#sec-5">第 0 章 KL 散度不对称性分析</a> 所示，反向 KL 具有<strong>寻峰（Mode-Seeking）</strong>特性：如果参考模型对某些荒谬或离谱词给出的概率接近 0，策略 $\pi_\theta$ 若敢在这些区域分配正概率，惩罚项 $\log(\pi_\theta / \pi_{\text{ref}})$ 会趋近无穷大，从而迫使模型紧紧贴住合理语言的支撑集。</p>
-          <p>然而，PPO 工程复杂度与显存开销极高：训练时必须同时驻留<strong>四个大模型</strong>——Actor（$\pi_\theta$，可训）、Reference（$\pi_{\text{ref}}$，冻结）、Reward Model（$r_\phi$，冻结）以及与 Actor 同规模的 Critic 价值网络（$V_\psi$，可训）；并且当策略为了刷高 $r_\phi$ 分数而钻代理奖励模型的空子（输出看似礼貌实则空洞的套话）时，会发生典型的<strong>奖励劫持（Reward Hacking / Goodhart's Law）</strong>。</p>
-
-          <div class="derivation-box">
-            <div class="box-title">推导 8-4：DPO（Direct Preference Optimization）闭式解与配分函数对消</div>
-            <p>Rafailov 等人（2023）提出一个洞见：<strong>带 KL 约束的 RLHF 优化目标其实存在解析最优解！</strong>我们可以把上面期望目标改写为分布间的 KL 最小化问题（引入归一化配分函数 $Z(x) = \sum_y \pi_{\text{ref}}(y \mid x) \exp\big(\frac{1}{\beta} r(x, y)\big)$）：</p>
-            $$\begin{aligned}
-            &amp;\mathbb{E}_{y \sim \pi}\left[\frac{1}{\beta} r(x, y) - \log \frac{\pi(y \mid x)}{\pi_{\text{ref}}(y \mid x)}\right] \\
-            &amp;= \mathbb{E}_{y \sim \pi}\left[\log \frac{\pi_{\text{ref}}(y \mid x)\exp\!\left(\frac{1}{\beta}r(x, y)\right)}{\pi(y \mid x)}\right] \\
-            &amp;= -D_{\text{KL}}\!\Big(\pi(\cdot \mid x) \,\Big\|\, \pi^*(\cdot \mid x)\Big) + \log Z(x)
-            \end{aligned}$$
-            <p>由于 $Z(x)$ 与待优化策略 $\pi$ 无关，且 KL 散度非负并在两分布相等时取零（见 <a href="00-math-foundations.html#sec-5">第 0 章 Gibbs 不等式</a>），最优策略 $\pi^*$ 唯一满足：</p>
-            $$\pi^*(y \mid x) = \frac{1}{Z(x)} \pi_{\text{ref}}(y \mid x) \exp\!\left(\frac{1}{\beta} r(x, y)\right)$$
-            <p>对上式两侧取对数并<strong>反解出奖励函数 $r(x, y)$</strong>，用当前参数化策略 $\pi_\theta$ 替代 $\pi^*$，即得到著名的<strong>隐式奖励（Implicit Reward）</strong>重参数化：</p>
-            $$r(x, y) = \beta \log \frac{\pi_\theta(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \beta \log Z(x)$$
-            <p>最精妙的一步来了：将该式直接代入 Bradley-Terry 偏好概率 $P(y_w \succ y_l \mid x) = \sigma(r(x, y_w) - r(x, y_l))$ 中，因为 $y_w$ 与 $y_l$ 共享同一个提示 $x$，难以计算的全局配分函数项 <strong>$\beta \log Z(x)$ 在相减时严格对消</strong>！于是无需训练独立的奖励模型，也无需 PPO 在线采样与 Critic 网络，直接得到纯粹的监督式损失 <strong>DPO Loss</strong>：</p>
-            $$\mathcal{L}_{\text{DPO}}(\theta) = -\mathbb{E}_{(x, y_w, y_l) \sim \mathcal{D}}\!\left[\log \sigma\!\left(\beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)}\right)\right]$$
-            <p>对 $\theta$ 求梯度更直观地揭示了 DPO 的自适应机制（记隐式奖励差 $\hat{r}_\Delta = \hat{r}_\theta(x, y_w) - \hat{r}_\theta(x, y_l)$）：</p>
-            $$\nabla_\theta \mathcal{L}_{\text{DPO}}(\theta) = -\beta \, \mathbb{E}\!\Big[\underbrace{\sigma\!\left(\hat{r}_\theta(x, y_l) - \hat{r}_\theta(x, y_w)\right)}_{\text{难样本自适应权重}} \Big(\nabla_\theta \log \pi_\theta(y_w \mid x) - \nabla_\theta \log \pi_\theta(y_l \mid x)\Big)\Big]$$
-            <div class="derivation-takeaway">
-              <strong>机制与局限：</strong>当模型把劣质回复 $y_l$ 的隐式奖励打得比优质回复 $y_w$ 还高（即排错顺序的难样本）时，权重 $\sigma(\hat{r}_l - \hat{r}_w)$ 逼近 $1$，产生强劲修正梯度；已分清好坏时权重自动趋近 $0$。但 DPO 也有已知局限：① 它是离线（Off-policy）目标，容易出现 <strong>Likelihood Displacement</strong>——梯度在压低 $\log \pi_\theta(y_l)$ 时，因共享词元而在某些情况下<strong>连带拉低优质答案 $\log \pi_\theta(y_w)$ 的绝对概率</strong>，只是差值仍在变大；② 对偏好数据分布漂移较敏感，线上迭代中常需采用 Online/Iterative DPO 或补充少量 SFT 正则项（NLL Anchor）加以缓解。
-            </div>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>超参数</th>
+                  <th>推荐起步值 / 经验范围</th>
+                  <th>调参直觉与常见误区</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>r</code>（秩 / Rank）</td>
+                  <td><code>16</code> 或 <code>32</code>（简单格式任务 <code>8</code>；复杂推理/新领域 <code>64</code>）</td>
+                  <td><code>r</code> 决定旁路容量。通常不需要设到 256 以上——容量过大反而更易过拟合小数据集；当数据量 &gt; 1 万且风格差异大时再考虑升 <code>r</code> 或转全参微调。</td>
+                </tr>
+                <tr>
+                  <td><code>lora_alpha</code></td>
+                  <td>设为 <code>2 × r</code>（或与 <code>r</code> 相等，如 <code>r=16, alpha=32</code>）</td>
+                  <td>实际缩放系数是 $\alpha / r$。固定 <code>alpha / r = 2</code> 后，调整 <code>r</code> 时不需要每次都剧烈重调学习率，实验对比更稳。</td>
+                </tr>
+                <tr>
+                  <td><code>target_modules</code></td>
+                  <td><strong>全部线性层</strong>：<code>q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj</code></td>
+                  <td>早年教程常只挂 <code>q_proj, v_proj</code>，省了一点点显存，但效果明显弱于全线性层（尤其涉及新知识格式与复杂指令时）。优先挂满 Attention + FFN 全部投影层。</td>
+                </tr>
+                <tr>
+                  <td><code>learning_rate</code></td>
+                  <td><code>1e-4</code> ～ <code>2e-4</code>（全参微调则低一个数量级，约 <code>1e-5</code> ～ <code>2e-5</code>）</td>
+                  <td>LoRA 可训练参数少且从零旁路起步，能承受比全参高约 10 倍的学习率。配合 Cosine 衰减与 3%～5% Warmup；如果 Loss 剧烈震荡或回答崩坏，先砍半学习率。</td>
+                </tr>
+                <tr>
+                  <td><code>epochs</code></td>
+                  <td><code>2 ～ 3</code> 轮（数据量大时 <code>1 ～ 2</code> 轮即可）</td>
+                  <td>SFT 非常容易过拟合。盯紧<strong>验证集 Loss</strong> 和<strong>实际生成样例</strong>：如果训练 Loss 一路降到接近 0，但验证集 Loss 从第 2 轮开始反弹，果断早停。</td>
+                </tr>
+                <tr>
+                  <td><code>lora_dropout</code> / <code>weight_decay</code></td>
+                  <td>Dropout <code>0.05</code>（小数据可设 <code>0.1</code>），Weight Decay <code>0.01</code></td>
+                  <td>数据少于 2,000 条时适当加一点正则防背题；大数据或用 Unsloth 等加速内核时常设 <code>dropout=0</code> 以开启融合优化。</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
-          <h3 id="sec-3-3">第三步：可验证推理强化学习（RLVR）与 GRPO</h3>
-          <p>人类偏好对齐显著改善了对话礼貌度与安全性，但在数学证明、代码竞赛、形式逻辑这类存在<strong>客观唯一正确答案</strong>的硬核任务上，人类标注偏好往往既昂贵又容易被冗长但错误的推演迷惑。2024—2025 年间，以 OpenAI o1 与 DeepSeek-R1 为代表的突破指明了新方向：<strong>RLVR（Reinforcement Learning with Verifiable Rewards）</strong>——放弃容易被劫持的神经网络奖励模型，直接用编译器单元测试、数学符号校验器或精确匹配规则给出客观二元奖励 $R \in \{0, 1\}$（可辅以格式奖励），让模型通过强化学习自主涌现出长链条思维（Chain-of-Thought）、自我反思、回溯纠错等“慢思考”行为。这开辟了预训练与模型参数扩展之外的新维度：<strong>Test-time Compute Scaling（测试期算力扩展）</strong>。</p>
-          <p>然而，当思维链长达数千至上万 Token 时，沿用 PPO 需要维护一个与主模型一样庞大的 Critic 价值网络 $V_\psi(s_t)$ 来估计每个中间步骤的基线价值，不仅显存翻倍，而且在“只有序列末尾才有 0/1 奖励”的极度稀疏信号下，Critic 很难学准。DeepSeekMath 与 DeepSeek-R1 提出的 <strong>GRPO（Group Relative Policy Optimization）</strong> 给出了优雅的简化方案：<strong>彻底砍掉 Critic 网络，改为对同一个问题 $q$ 采样一组 $G$ 条回答 $\{o_1, o_2, \dots, o_G\}$，直接用组内奖励的均值与标准差充当基线并归一化优势！</strong></p>
-          $$\hat{A}_i = \frac{r_i - \operatorname{mean}(\{r_1, \dots, r_G\})}{\operatorname{std}(\{r_1, \dots, r_G\}) + \epsilon}$$
-          <p>与 PPO 类似，GRPO 使用重要性采样比率 $\rho_{i,t}(\theta) = \frac{\pi_\theta(o_{i,t} \mid q, o_{i,\lt t})}{\pi_{\text{old}}(o_{i,t} \mid q, o_{i,\lt t})}$ 与截断代理目标防止单步更新过大，并在损失中显式加入无偏非负的 <strong>Schulman KL 估计器（$k_3$ 估计）</strong>：</p>
-          $$\mathbb{D}_{\text{KL}}^{\text{Schulman}}(\pi_\theta \,\|\, \pi_{\text{ref}}) = \frac{\pi_{\text{ref}}(o_{i,t})}{\pi_\theta(o_{i,t})} - \log \frac{\pi_{\text{ref}}(o_{i,t})}{\pi_\theta(o_{i,t})} - 1 \ge 0$$
-          <p>注意由不等式 $e^u - u - 1 \ge 0$ 可知该估计量对<strong>每一个单样本 Token 恒为非负</strong>（不像简单的 $-\log(\pi_{\text{ref}}/\pi_\theta)$ 可能出现剧烈正负震荡），且当 $\pi_\theta = \pi_{\text{ref}}$ 时一阶导数为 0、二阶曲率精确匹配 Fisher 信息。</p>
-          <p><strong>Dr. GRPO 的长度偏差修正：</strong>后续研究（Liu et al., 2025）发现原始 GRPO 目标存在两处微妙的<strong>长度与难度偏差</strong>：① 按每条序列长度 $1/|o_i|$ 求平均时，如果某条答案<strong>答对了（$\hat{A}_i \gt 0$）</strong>，它倾向于偏向简短；如果<strong>答错了（$\hat{A}_i \lt 0$）</strong>，除以更大的 $|o_i|$ 反而稀释了每 Token 的负向惩罚，导致模型学会“不会做就写得越长越好”；② 除以组内标准差 $\operatorname{std}(\mathbf{r})$ 会把几乎全对或几乎全错的极端题目（方差极小）的梯度异常放大。<strong>Dr. GRPO</strong> 只需两处微改：去掉 $1/\operatorname{std}(\mathbf{r})$ 只保留中心化优势 $r_i - \operatorname{mean}(\mathbf{r})$，并用固定常数 $L_{\max}$ 替代逐样本 $1/|o_i|$ 归一化，有效遏制了无意义的冗长复读。</p>
+          <h3 id="sec-3-3">偏好对齐与推理增强选型：RLHF/PPO vs DPO vs GRPO</h3>
+          <p>SFT 只教会模型“像参考答案那样写”，但存在两个局限：一是不擅长表达<strong>“哪种写法比另一种更好、但别那样踩雷”</strong>（例如安全拒答、减少啰嗦、避免胡说）；二是不容易突破教师答案本身的质量上限。这时才会考虑偏好对齐或可验证强化学习（RLVR）。下面直接对比三种主流路线：</p>
 
-          <figure class="figure-box">
-            <svg viewBox="0 0 860 256" width="860" height="256" role="img" aria-label="图 8-4 后训练演进图 RLHF PPO 到 DPO 到 GRPO RLVR">
-              <defs>
-                <marker id="arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569" />
-                </marker>
-              </defs>
-              <rect x="0" y="0" width="860" height="256" rx="8" fill="#ffffff" />
-              <text x="430" y="25" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">后训练对齐与推理范式演进：模型常驻数与监督信号对比</text>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>对比维度</th>
+                  <th>RLHF / PPO</th>
+                  <th>DPO（直接偏好优化）</th>
+                  <th>GRPO（组相对策略优化）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>核心直觉</strong></td>
+                  <td>先训一个奖励模型（RM）学会给回答打分，再用 PPO 在线强化学习让策略模型追高分，同时用 KL 散度拉住它别偏离 SFT 模型太远。</td>
+                  <td>绕开奖励模型和在线采样，直接拿成对偏好数据 $(x, y_w \succ y_l)$ 做离线分类式训练：抬高“好回答”相对参考模型的概率比值，压低“差回答”的比值。</td>
+                  <td>面对<strong>答案客观可验证</strong>的任务（数学、代码单测、SQL 对比），直接用规则/判题机打 0/1 分；对同一题采样一组回答（如 $G=8\sim 64$），用<strong>组内平均分当基线</strong>算相对优势，彻底省掉 Critic 价值网络。</td>
+                </tr>
+                <tr>
+                  <td><strong>需维护的大模型数量</strong></td>
+                  <td><strong>4 个</strong>（Actor + Reference + Reward + Critic），显存与工程复杂度最高</td>
+                  <td><strong>2 个</strong>（Policy + Reference；Reference 的 logprob 可预先算好缓存，甚至只加载 1 个训练）</td>
+                  <td><strong>2 个</strong>（Policy + Reference，无需独立 Critic 和 RM；可验证任务直接规则判分）</td>
+                </tr>
+                <tr>
+                  <td><strong>数据形式与在线性</strong></td>
+                  <td>在线生成（On-policy）+ 奖励模型打分</td>
+                  <td>离线成对偏好 $(x, y_{\text{chosen}}, y_{\text{rejected}})$</td>
+                  <td>在线组采样（On-policy）+ 可验证规则/单元测试奖励</td>
+                </tr>
+                <tr>
+                  <td><strong>最大优势</strong></td>
+                  <td>上限高，可处理主观、多维度复杂人类偏好</td>
+                  <td><strong>实现最简单、显存最省、训练最稳定</strong>，中小团队首选偏好对齐工具</td>
+                  <td>极大降低 RL 显存门槛，解锁大规模长思维链推理（如 DeepSeek-R1 路线）</td>
+                </tr>
+                <tr>
+                  <td><strong>常见坑与风险</strong></td>
+                  <td>超参敏感、易出现 Reward Hacking（模型学会拍 RM 马屁而非真答对）</td>
+                  <td>对偏好数据分布偏移敏感；离线数据过时后不如在线采样，且易出现<strong>概率同步下滑（Likelihood Displacement）</strong></td>
+                  <td>需要可靠、难以作弊的自动验证器；纯主观写作/客服场景没有天然 0/1 判分规则</td>
+                </tr>
+                <tr>
+                  <td><strong>工程选型建议</strong></td>
+                  <td>大厂多团队专职基础设施成熟时才上</td>
+                  <td><strong>绝大多数业务团队首选</strong>（如纠偏语气、降低幻觉率、压制特定坏答案）</td>
+                  <td>有明确判题器/编译器/执行结果的垂直推理任务（Text-to-SQL、代码生成、数值推理）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
-              <!-- Panel 1: RLHF / PPO -->
-              <rect x="18" y="42" width="260" height="196" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.4" />
-              <rect x="18" y="42" width="260" height="28" rx="7" fill="#b45309" />
-              <text x="148" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">1. RLHF (PPO) — 四模型驻留</text>
-
-              <rect x="34" y="82" width="106" height="32" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2" />
-              <text x="87" y="102" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1e3a8a">Actor πθ (可训)</text>
-              <rect x="156" y="82" width="106" height="32" rx="5" fill="#e2e8f0" stroke="#475569" stroke-width="1.1" />
-              <text x="209" y="102" text-anchor="middle" font-size="10.2" font-weight="600" fill="#334155">Ref π_ref (冻结)</text>
-
-              <rect x="34" y="126" width="106" height="32" rx="5" fill="#fecaca" stroke="#b91c1c" stroke-width="1.2" />
-              <text x="87" y="146" text-anchor="middle" font-size="10.2" font-weight="700" fill="#7f1d1d">Critic Vψ (可训)</text>
-              <rect x="156" y="126" width="106" height="32" rx="5" fill="#fed7aa" stroke="#b45309" stroke-width="1.2" />
-              <text x="209" y="146" text-anchor="middle" font-size="10.2" font-weight="600" fill="#78350f">RM rφ (冻结)</text>
-
-              <rect x="34" y="170" width="228" height="54" rx="5" fill="#ffffff" stroke="#fde68a" stroke-width="1.2" />
-              <text x="148" y="188" text-anchor="middle" font-size="9.8" font-weight="600" fill="#0f172a">信号：人类偏好 RM 打分 − β·KL</text>
-              <text x="148" y="203" text-anchor="middle" font-size="9.4" fill="#475569">GAE 依赖 Critic 估计逐 Token 优势</text>
-              <text x="148" y="217" text-anchor="middle" font-size="9.2" fill="#b45309">瓶颈：显存极重、易出现奖励劫持</text>
-
-              <line x1="278" y1="140" x2="298" y2="140" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-p)" />
-
-              <!-- Panel 2: DPO -->
-              <rect x="300" y="42" width="260" height="196" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.4" />
-              <rect x="300" y="42" width="260" height="28" rx="7" fill="#4338ca" />
-              <text x="430" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">2. DPO — 闭式解（两模型）</text>
-
-              <rect x="316" y="82" width="106" height="32" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2" />
-              <text x="369" y="102" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1e3a8a">Policy πθ (可训)</text>
-              <rect x="438" y="82" width="106" height="32" rx="5" fill="#e2e8f0" stroke="#475569" stroke-width="1.1" />
-              <text x="491" y="102" text-anchor="middle" font-size="10.2" font-weight="600" fill="#334155">Ref π_ref (可缓存)</text>
-
-              <!-- Implicit reward formula box -->
-              <rect x="316" y="126" width="228" height="32" rx="5" fill="#c7d2fe" stroke="#4338ca" stroke-width="1.1" />
-              <text x="430" y="146" text-anchor="middle" font-size="9.7" font-weight="700" fill="#312e81">隐式奖励 r̂ = β·log(πθ / π_ref)  [Z(x) 对消]</text>
-
-              <rect x="316" y="170" width="228" height="54" rx="5" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.2" />
-              <text x="430" y="188" text-anchor="middle" font-size="9.8" font-weight="600" fill="#0f172a">信号：离线成对数据 (x, y_w ≻ y_l)</text>
-              <text x="430" y="203" text-anchor="middle" font-size="9.4" fill="#475569">无 RM / 无 Critic / 纯监督交叉熵形式</text>
-              <text x="430" y="217" text-anchor="middle" font-size="9.2" fill="#4338ca">局限：Off-policy · 似然位移现象</text>
-
-              <line x1="560" y1="140" x2="580" y2="140" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-p)" />
-
-              <!-- Panel 3: GRPO / RLVR -->
-              <rect x="582" y="42" width="260" height="196" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5" />
-              <rect x="582" y="42" width="260" height="28" rx="7" fill="#0f766e" />
-              <text x="712" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">3. GRPO + RLVR — 无 Critic 慢思考</text>
-
-              <rect x="598" y="82" width="106" height="32" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2" />
-              <text x="651" y="102" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1e3a8a">Actor πθ (可训)</text>
-              <rect x="720" y="82" width="106" height="32" rx="5" fill="#e2e8f0" stroke="#475569" stroke-width="1.1" />
-              <text x="773" y="102" text-anchor="middle" font-size="10.2" font-weight="600" fill="#334155">Ref π_ref (冻结)</text>
-
-              <!-- Group outputs visual -->
-              <rect x="598" y="124" width="228" height="36" rx="5" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.1" />
-              <text x="650" y="139" text-anchor="middle" font-size="8.8" font-weight="600" fill="#0f766e">同题采样 G 条轨迹</text>
-              <text x="650" y="153" text-anchor="middle" font-size="8.8" fill="#0f172a">o₁, o₂, …, o_G</text>
-              <line x1="704" y1="142" x2="722" y2="142" stroke="#0f766e" stroke-width="1.4" marker-end="url(#arr-p)" />
-              <rect x="724" y="129" width="96" height="26" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1" />
-              <text x="772" y="146" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f766e">规则校验 r ∈ {0,1}</text>
-
-              <rect x="598" y="170" width="228" height="54" rx="5" fill="#ffffff" stroke="#99f6e4" stroke-width="1.2" />
-              <text x="712" y="188" text-anchor="middle" font-size="9.8" font-weight="600" fill="#0f172a">优势：Aᵢ = (rᵢ − mean) / std</text>
-              <text x="712" y="203" text-anchor="middle" font-size="9.4" fill="#475569">无 Critic · 非负 Schulman k₃ KL</text>
-              <text x="712" y="217" text-anchor="middle" font-size="9.2" fill="#0f766e">驱动长链条反思与测试期算力扩展</text>
-            </svg>
-            <figcaption><strong>图 8-4：</strong>后训练三大对齐范式的架构与监督信号对比。RLHF/PPO 通用但需维护四个大模型并承受奖励劫持风险；DPO 利用 KL 约束闭式解将配分函数对消，退化为极简两模型离线目标；GRPO 结合客观可验证规则奖励（RLVR），用组内相对归一化彻底省去 Critic 网络，解锁了大规模长思维链强化学习。</figcaption>
-          </figure>
-
-          <p>至此，我们已经拥有了一台聪明、守规矩、会思考的大语言模型。但当成千上万名并发用户同时向服务端发起请求时，问题瞬间从算法转向计算机体系结构：<strong>为什么生成 100 个 Token 往往比一次读入 1000 个 Token 还要慢得多？</strong>下一节我们将用物理硬件第一性原理拆解大模型推理系统。</p>
+          <div class="pitfall-box">
+            <div class="box-title">实操提醒：DPO 的 Likelihood Displacement（似然同步偏移）</div>
+            <p>跑 DPO 时，有时会发现训练指标（reward margin、准确率）一路变好，但线上回答质量却莫名变差，甚至连正样本 <code>chosen</code> 自己的生成概率都在往下降——只要 <code>rejected</code> 降得更快，margin 依然显得在涨，这就是 <strong>Likelihood Displacement</strong>。排查与缓解办法很简单：① 监控日志里 <code>rewards/chosen</code> 和 <code>rewards/rejected</code> 的绝对走势，而不只看差值；② 调小学习率（通常 <code>5e-7</code>～<code>5e-6</code>，远小于 SFT）或适当增大 $\beta$；③ 尽量用当前 SFT 模型自己采样构造同分布偏好对（On-policy DPO），少直接抄网上的异构偏好集；④ 必要时给目标加一小项正样本 NLL（SFT 损失）做锚定。</p>
+          </div>
         </section>
 
         <!-- ==================== 8.4 ==================== -->
         <section id="sec-4">
-          <h2>8.4 大模型高并发推理加速原理</h2>
-          <p>在训练阶段，整段文本已知，所有位置的矩阵乘法都可以沿序列维度高度并行；而在在线推理（Serving）阶段，一个完整的用户请求被天然拆成物理特性截然相反的两个阶段：</p>
-          <ul>
-            <li><strong>预填充（Prefill）：</strong>一次性并行处理用户输入的全部 Prompt（长度 $L_{\text{in}}$），生成所有历史 KV Cache 并吐出第一个输出 Token。它直接决定了首字延迟 <strong>TTFT（Time To First Token）</strong>。</li>
-            <li><strong>解码（Decode）：</strong>每次仅输入刚刚生成的 1 个 Token（批大小为 $B$），结合历史 KV Cache 自回归预测下一个 Token，直至遇到结束符。每步耗时直接决定了单字生成延迟 <strong>TPOT（Time Per Output Token）</strong>。</li>
-          </ul>
+          <h2>8.4 高并发推理部署与成本延迟优化</h2>
+          <p>模型练完上线，关注点立刻从 Loss 切换到<strong>延迟（Latency）、吞吐（Throughput）和每百万 Token 成本</strong>。本节先立好三个线上指标与 KV Cache 手算公式，再拆解 vLLM/SGLang 靠什么拉高吞吐，最后给出量化、投机采样和解码参数的实用选型。</p>
 
-          <h3 id="sec-4-1">Prefill 与 Decode 的物理反差：Roofline 模型与 KV Cache 精算</h3>
-          <p>要看清这两个阶段各自的瓶颈，最直接的工具是体系结构中的 <strong>Roofline 模型</strong>。定义算子的<strong>算术强度（Arithmetic Intensity, AI）</strong>为每搬运 1 字节显存数据所执行的浮点运算次数（单位：FLOPs/Byte）。设 GPU 的峰值算力为 $\Pi$（FLOPs/s）、显存（HBM）峰值带宽为 $\beta$（Byte/s），定义硬件<strong>脊点（Ridge Point）</strong>为 $\text{AI}^* = \Pi / \beta$。例如一张典型的数据中心 GPU（以 NVIDIA H100 SXM BF16 稠密峰值为例：$\Pi \approx 989\text{ TFLOPs/s}$，$\beta \approx 3.35\text{ TB/s}$），脊点约为：</p>
-          $$\text{AI}^* = \frac{989 \times 10^{12}}{3.35 \times 10^{12}} \approx 295\text{ FLOPs/Byte}$$
-          <p>现在把 BF16（2 字节/参数）线性层矩阵乘 $Y = X W^T$ 放上这条曲线，其中激活矩阵 $X$ 的总 Token 数为 $M$（Prefill 时 $M = B \cdot L_{\text{in}}$，Decode 时 $M = B$）：</p>
-          $$\text{FLOPs} = 2 M N, \qquad \text{Bytes} \approx 2N + 2M(d_{\text{in}} + d_{\text{out}}) \approx 2N \quad (\text{当 } M \ll d)$$
-          <p>因此算术强度近似为 $\text{AI} \approx M$（FLOPs/Byte）！这个极简公式揭示了令人震慑的物理反差：</p>
+          <h3 id="sec-4-1">线上核心指标与 KV Cache 显存手算公式</h3>
+          <p>线上监控与 SLA 协议里最核心的三个指标：</p>
           <ul>
-            <li><strong>Prefill 阶段（大 GEMM）：</strong>即使单个请求输入 $L_{\text{in}} = 1024$，算术强度 $M \approx 1024 \gg 295$，牢牢落在屋顶右侧的<strong>算力受限区（Compute-Bound）</strong>，GPU Tensor Core 几乎满载运行。</li>
-            <li><strong>Decode 阶段（小 GEMV）：</strong>当批大小 $B = 1$ 时，为了算出 1 个 Token，系统必须把数十 GB 模型权重（以及整份历史 KV Cache）从 HBM 完整读入片上一次，但每个参数只做了 2 次浮点运算，算术强度仅 $\text{AI} \approx 1 \ll 295$！此时超过 99% 的算力都在空等显存搬运，处于极度的<strong>显存带宽受限区（Memory-Bound）</strong>。</li>
+            <li><strong>TTFT（Time To First Token，首字延迟）：</strong>从用户发请求到看见第 1 个字的时间，主要由 <strong>Prefill 计算耗时 + 请求排队耗时</strong>决定。对话类产品通常要求控制在 0.3～1.0 s 以内，否则用户觉得“卡住了”。</li>
+            <li><strong>TPOT（Time Per Output Token，逐词间隔）：</strong>吐出第 1 个字之后，平均每生成下一个字要等多久（其倒数就是单用户感知的吐字速度 Tokens/s）。主要由 <strong>Decode 阶段显存带宽读写</strong>决定。人眼阅读舒适线约 10～20 Tokens/s（即 TPOT $\le 50\sim 100\text{ ms}$）。</li>
+            <li><strong>System Throughput（系统总吞吐，Tokens/s）：</strong>整台服务集群每秒合计生成（或输入+生成）多少 Token，直接决定你用多少张卡才能扛住峰值流量、直接影响硬件成本。</li>
           </ul>
-          <p>因此，在 Decode 阶段，<strong>显存容量与带宽才是第一生产力</strong>。一个采用 GQA、BF16 精度（2 字节）、层数 $L$、KV 头数 $n_{kv}$、单头维度 $d_h$ 的模型，并发批大小 $B$ 与总序列长度 $S$ 下的 <strong>KV Cache 精确显存占用公式</strong>为：</p>
-          $$\text{Mem}_{\text{KV}} = \underbrace{2}_{\text{K 与 V}} \times L \times n_{kv} \times d_h \times S \times B \times \underbrace{b_{\text{elem}}}_{\text{字节数（BF16=2, FP8=1）}}$$
-          <p>代入 <strong>Llama 3 70B</strong> 的真实配置算一笔账：$L = 80, n_{kv} = 8, d_h = 128$，BF16 下每个 Token 的 KV Cache 占用为 $2 \times 80 \times 8 \times 128 \times 2 = 327{,}680\text{ B} = 320\text{ KB}$。如果单请求上下文为 $S = 32{,}768$（32K），仅 <strong>1 条请求</strong>的缓存就高达 $10\text{ GB}$；并发 $B = 16$ 条时仅 KV Cache 就需要 $160\text{ GB}$——直接超过了模型本身约 $140\text{ GB}$ 的 BF16 权重体积！</p>
+          <p><strong>显存总账（粗略估算）：</strong></p>
+          $$\text{总显存} \approx \underbrace{\text{模型权重}}_{\text{固定}} + \underbrace{\text{KV Cache}}_{\text{随并发 } B \text{ 和长度 } L \text{ 线性涨}} + \underbrace{\text{激活值与 CUDA 运行时预留 (约 1.5～4 GiB)}}_{\text{基本固定}}$$
+          <p>其中，<strong>KV Cache 显存公式</strong>是面试手算与容量规划必须脱口而出的一行：</p>
+          $$\text{KV Cache (Bytes)} = 2 \times n_{\text{layers}} \times n_{\text{kv\_heads}} \times d_{\text{head}} \times b_{\text{kv}} \times L_{\text{seq}} \times B$$
+          <p>系数 <code>2</code> 代表 <strong>Key 和 Value 两份</strong>；$n_{\text{layers}}$ 是 Transformer 层数；$n_{\text{kv\_heads}}$ 是 KV 头数（GQA 下远小于 Q 头数！）；$d_{\text{head}}$ 是单头维度（常见 128）；$b_{\text{kv}}$ 是每个元素的字节数（BF16/FP16 为 2，FP8/INT8 为 1）；$L_{\text{seq}}$ 是输入+输出总长度；$B$ 是并发请求数。</p>
+
+          <p>代入真实开源模型配置，对比感受一下 GQA、量化和 MLA 的威力（注：按 $1\text{ GiB} = 1024^3\text{ B}$ 计算，权重为纯参数理论下界，实际工程需额外留出量化 scale、CUDA 上下文和分片余量）：</p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>模型与精度配置</th>
+                  <th>权重显存 (GiB)</th>
+                  <th>单 Token KV<br />(KiB)</th>
+                  <th>单请求 4K<br />KV (GiB)</th>
+                  <th>单请求 32K<br />KV (GiB)</th>
+                  <th>单张 80GB 卡理论<br />4K 并发 (约)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Llama 2 7B</strong>（MHA, 32L/32KV, BF16）</td>
+                  <td>12.55</td>
+                  <td>512.0</td>
+                  <td>2.00</td>
+                  <td>16.00</td>
+                  <td>~28</td>
+                </tr>
+                <tr>
+                  <td><strong>Llama 3 8B</strong>（GQA, 32L/8KV, BF16）</td>
+                  <td>14.96</td>
+                  <td>128.0</td>
+                  <td>0.50</td>
+                  <td>4.00</td>
+                  <td>~110</td>
+                </tr>
+                <tr>
+                  <td><strong>Llama 3 8B</strong>（GQA, 权 INT4 + KV BF16）</td>
+                  <td>3.74*</td>
+                  <td>128.0</td>
+                  <td>0.50</td>
+                  <td>4.00</td>
+                  <td>~132（24G 卡约 32）</td>
+                </tr>
+                <tr>
+                  <td><strong>Qwen 2.5 32B</strong>（GQA, 64L/8KV, BF16）</td>
+                  <td>61.02</td>
+                  <td>256.0</td>
+                  <td>1.00</td>
+                  <td>8.00</td>
+                  <td>~8</td>
+                </tr>
+                <tr>
+                  <td><strong>Qwen 2.5 32B</strong>（GQA, 权 INT4 + KV BF16）</td>
+                  <td>15.26*</td>
+                  <td>256.0</td>
+                  <td>1.00</td>
+                  <td>8.00</td>
+                  <td>~54（24G 卡约 4）</td>
+                </tr>
+                <tr>
+                  <td><strong>Llama 3 70B</strong>（GQA, 80L/8KV, BF16）</td>
+                  <td>131.41</td>
+                  <td>320.0</td>
+                  <td>1.25</td>
+                  <td>10.00</td>
+                  <td>单卡放不下（需多卡 TP）</td>
+                </tr>
+                <tr>
+                  <td><strong>Llama 3 70B</strong>（假设若用 MHA, 64KV, BF16）</td>
+                  <td>131.41</td>
+                  <td>2560.0</td>
+                  <td>10.00</td>
+                  <td>80.00</td>
+                  <td>仅 1 条 32K 缓存就吃满 80G</td>
+                </tr>
+                <tr>
+                  <td><strong>Llama 3 70B</strong>（FP8 权重 + FP8 KV）</td>
+                  <td>65.70</td>
+                  <td>160.0</td>
+                  <td>0.625</td>
+                  <td>5.00</td>
+                  <td>~6（单卡勉强能跑）</td>
+                </tr>
+                <tr>
+                  <td><strong>Llama 3 70B</strong>（权 INT4 + KV BF16）</td>
+                  <td>32.85*</td>
+                  <td>320.0</td>
+                  <td>1.25</td>
+                  <td>10.00</td>
+                  <td>~29</td>
+                </tr>
+                <tr>
+                  <td><strong>DeepSeek-V3</strong>（MLA 潜向量 512+64, 61L, BF16）</td>
+                  <td>MoE 671B</td>
+                  <td>68.6</td>
+                  <td>0.27</td>
+                  <td>2.15</td>
+                  <td>对比同规格 MHA 约省 <strong>57×</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p><small>* 注：表内 INT4 权重按理论 $0.5\text{ B/param}$ 计算；实际 AWQ/GPTQ 分组量化还会增加约 10%～20% 的 scale/zero-point 与未量化层开销（例如 8B 实际磁盘/显存占用约 5～6 GB）。单卡并发按 <code>80 × 0.90 − 2.0 GiB</code> 可用显存粗估。</small></p>
+
+          <h3 id="sec-4-2">推理引擎（vLLM / SGLang）四大加速机制</h3>
+          <p>如果你自己用 Hugging Face <code>model.generate()</code> 起个接口，并发一到十几个人吞吐就锁死且动不动 OOM。现代生产级推理引擎（vLLM、SGLang、TensorRT-LLM）之所以快出好几倍，核心靠四项机制协同发力，见图 8-2：</p>
 
           <figure class="figure-box">
-            <svg viewBox="0 0 860 272" width="860" height="272" role="img" aria-label="图 8-5 GPU Roofline 模型与 FlashAttention 分块计算双拼图">
+            <svg viewBox="0 0 860 274" width="860" height="274" role="img" aria-label="图 8-2 推理引擎四大核心加速机制协同图">
               <defs>
-                <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#334155" />
+                <marker id="arr-llm-eng" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--accent)" />
                 </marker>
-                <marker id="arr-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f766e" />
+                <marker id="arr-llm-eng-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--teal)" />
                 </marker>
               </defs>
-              <rect x="0" y="0" width="860" height="272" rx="8" fill="#ffffff" />
+              <rect x="0" y="0" width="860" height="274" rx="8" fill="var(--bg-elevated)" />
+              <text x="430" y="27" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)">vLLM / SGLang 高吞吐推理的四大加速机制</text>
 
-              <!-- Left Panel: Roofline Model -->
-              <text x="215" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">(a) Roofline 模型：Decode vs Prefill</text>
-              <!-- Grid background -->
-              <rect x="52" y="42" width="340" height="186" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
-              <!-- Shaded regions -->
-              <polygon points="52,228 52,162 212,68 212,228" fill="#fef2f2" opacity="0.65" />
-              <rect x="212" y="68" width="180" height="160" fill="#eff6ff" opacity="0.65" />
-              <!-- Axes -->
-              <line x1="52" y1="228" x2="396" y2="228" stroke="#334155" stroke-width="1.5" marker-end="url(#arr-r)" />
-              <line x1="52" y1="228" x2="52" y2="38" stroke="#334155" stroke-width="1.5" marker-end="url(#arr-r)" />
-              <text x="224" y="254" text-anchor="middle" font-size="10.5" fill="#334155">算术强度 AI (FLOPs / Byte，对数刻度)</text>
-              <text x="19" y="135" text-anchor="middle" font-size="10.5" fill="#334155" transform="rotate(-90 19 135)">可达性能 (TFLOPs/s)</text>
+              <!-- Card 1: FlashAttention -->
+              <rect x="20" y="48" width="194" height="196" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+              <rect x="20" y="48" width="194" height="28" rx="7" fill="var(--accent)" />
+              <text x="117" y="66" text-anchor="middle" font-size="11.2" font-weight="700" fill="#ffffff">1. FlashAttention</text>
+              <!-- Diagram: SRAM vs HBM -->
+              <rect x="38" y="90" width="158" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--accent)" />
+              <text x="117" y="108" text-anchor="middle" font-size="9.8" font-weight="700" fill="var(--accent)">高速片上 SRAM（分块算）</text>
+              <line x1="94" y1="121" x2="94" y2="140" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arr-llm-eng)" />
+              <line x1="140" y1="140" x2="140" y2="121" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arr-llm-eng)" />
+              <text x="117" y="134" text-anchor="middle" font-size="8.6" fill="var(--text-muted)">少搬运</text>
+              <rect x="38" y="142" width="158" height="28" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+              <text x="117" y="160" text-anchor="middle" font-size="9.8" font-weight="600" fill="var(--text-secondary)">慢速显存 HBM（不落 N×N）</text>
+              <text x="117" y="191" text-anchor="middle" font-size="10" font-weight="600" fill="var(--text)">解决：Prefill IO 与显存墙</text>
+              <text x="117" y="210" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">算力相同，但大幅减少</text>
+              <text x="117" y="226" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">HBM 读写次数，提速且省显存</text>
 
-              <!-- Roofline ceiling -->
-              <polyline points="52,162 212,68 386,68" fill="none" stroke="#1d4ed8" stroke-width="2.6" />
-              <line x1="212" y1="68" x2="212" y2="228" stroke="#64748b" stroke-dasharray="4 3" stroke-width="1.2" />
-              <text x="212" y="241" text-anchor="middle" font-size="9.2" font-weight="600" fill="#475569">脊点 AI*≈295</text>
-              <text x="115" y="102" font-size="9.8" font-weight="600" fill="#b91c1c" transform="rotate(-30 115 102)">斜率 = HBM 带宽 β</text>
-              <text x="302" y="60" text-anchor="middle" font-size="9.8" font-weight="600" fill="#1d4ed8">峰值算力 Π</text>
+              <!-- Card 2: Continuous Batching -->
+              <rect x="229" y="48" width="194" height="196" rx="8" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.5" />
+              <rect x="229" y="48" width="194" height="28" rx="7" fill="var(--teal)" />
+              <text x="326" y="66" text-anchor="middle" font-size="11.2" font-weight="700" fill="#ffffff">2. Continuous Batching</text>
+              <!-- Timeline bars -->
+              <text x="243" y="102" font-size="9" fill="var(--text-secondary)">请求A</text>
+              <rect x="275" y="91" width="60" height="14" rx="3" fill="var(--teal)" />
+              <rect x="339" y="91" width="68" height="14" rx="3" fill="var(--amber)" />
+              <text x="305" y="101" text-anchor="middle" font-size="8.2" fill="#fff">结束即退</text>
+              <text x="373" y="101" text-anchor="middle" font-size="8.2" fill="#fff">新请求D补位</text>
+              <text x="243" y="128" font-size="9" fill="var(--text-secondary)">请求B</text>
+              <rect x="275" y="117" width="132" height="14" rx="3" fill="var(--teal)" opacity="0.82" />
+              <text x="243" y="154" font-size="9" fill="var(--text-secondary)">请求C</text>
+              <rect x="275" y="143" width="42" height="14" rx="3" fill="var(--teal)" />
+              <rect x="321" y="143" width="86" height="14" rx="3" fill="var(--accent)" />
+              <text x="364" y="153" text-anchor="middle" font-size="8.2" fill="#fff">新请求E立刻插队</text>
+              <text x="326" y="191" text-anchor="middle" font-size="10" font-weight="600" fill="var(--text)">解决：静态组批“等最慢”</text>
+              <text x="326" y="210" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">按单步 Iteration 调度，</text>
+              <text x="326" y="226" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">消除长短请求混跑空泡</text>
 
-              <!-- Region labels -->
-              <text x="130" y="216" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b91c1c">显存带宽受限区</text>
-              <text x="304" y="216" text-anchor="middle" font-size="9.6" font-weight="700" fill="#1d4ed8">算力受限区</text>
+              <!-- Card 3: PagedAttention -->
+              <rect x="438" y="48" width="194" height="196" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.5" />
+              <rect x="438" y="48" width="194" height="28" rx="7" fill="var(--amber)" />
+              <text x="535" y="66" text-anchor="middle" font-size="11.2" font-weight="700" fill="#ffffff">3. PagedAttention</text>
+              <!-- Paged blocks -->
+              <text x="535" y="96" text-anchor="middle" font-size="9" fill="var(--text-secondary)">物理显存池（按固定 Block 分配）</text>
+              <g font-size="8.8" font-weight="700" text-anchor="middle">
+                <rect x="456" y="104" width="36" height="24" rx="3" fill="var(--accent)" />
+                <text x="474" y="119" fill="#fff">A-0</text>
+                <rect x="496" y="104" width="36" height="24" rx="3" fill="var(--teal)" />
+                <text x="514" y="119" fill="#fff">B-0</text>
+                <rect x="536" y="104" width="36" height="24" rx="3" fill="var(--accent)" />
+                <text x="554" y="119" fill="#fff">A-1</text>
+                <rect x="576" y="104" width="36" height="24" rx="3" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-dasharray="3 2" />
+                <text x="594" y="119" fill="var(--text-muted)">空</text>
+                <rect x="456" y="134" width="36" height="24" rx="3" fill="var(--amber)" />
+                <text x="474" y="149" fill="#fff">C-0</text>
+                <rect x="496" y="134" width="36" height="24" rx="3" fill="var(--accent)" />
+                <text x="514" y="149" fill="#fff">A-2</text>
+                <rect x="536" y="134" width="36" height="24" rx="3" fill="var(--teal)" />
+                <text x="554" y="149" fill="#fff">B-1</text>
+                <rect x="576" y="134" width="36" height="24" rx="3" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-dasharray="3 2" />
+                <text x="594" y="149" fill="var(--text-muted)">空</text>
+              </g>
+              <text x="535" y="191" text-anchor="middle" font-size="10" font-weight="600" fill="var(--text)">解决：KV 连续预分配碎片</text>
+              <text x="535" y="210" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">借鉴 OS 虚拟内存分页，</text>
+              <text x="535" y="226" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">碎片浪费压到 &lt; 4%，并发翻倍</text>
 
-              <!-- Points: Decode B=1, Decode B=64, Prefill -->
-              <circle cx="84" cy="143" r="6" fill="#b91c1c" stroke="#ffffff" stroke-width="1.5" />
-              <text x="88" y="168" font-size="9.3" font-weight="700" fill="#b91c1c">Decode B=1</text>
-              <text x="88" y="180" font-size="8.6" fill="#7f1d1d">(AI≈1, 决定 TPOT)</text>
+              <!-- Card 4: Prefix Caching -->
+              <rect x="647" y="48" width="193" height="196" rx="8" fill="var(--indigo-soft)" stroke="var(--indigo)" stroke-width="1.5" />
+              <rect x="647" y="48" width="193" height="28" rx="7" fill="var(--indigo)" />
+              <text x="743" y="66" text-anchor="middle" font-size="11.2" font-weight="700" fill="#ffffff">4. Prefix Caching</text>
+              <!-- Shared prefix tree -->
+              <rect x="665" y="92" width="157" height="26" rx="5" fill="var(--indigo)" />
+              <text x="743" y="109" text-anchor="middle" font-size="9.2" font-weight="700" fill="#fff">共享前缀 KV（System / 文档）</text>
+              <line x1="704" y1="118" x2="695" y2="140" stroke="var(--teal)" stroke-width="1.5" marker-end="url(#arr-llm-eng-t)" />
+              <line x1="743" y1="118" x2="743" y2="140" stroke="var(--teal)" stroke-width="1.5" marker-end="url(#arr-llm-eng-t)" />
+              <line x1="782" y1="118" x2="791" y2="140" stroke="var(--teal)" stroke-width="1.5" marker-end="url(#arr-llm-eng-t)" />
+              <rect x="665" y="142" width="48" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--indigo)" />
+              <text x="689" y="158" text-anchor="middle" font-size="9" font-weight="600" fill="var(--text)">问法1</text>
+              <rect x="719" y="142" width="48" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--indigo)" />
+              <text x="743" y="158" text-anchor="middle" font-size="9" font-weight="600" fill="var(--text)">问法2</text>
+              <rect x="773" y="142" width="48" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--indigo)" />
+              <text x="797" y="158" text-anchor="middle" font-size="9" font-weight="600" fill="var(--text)">问法3</text>
+              <text x="743" y="191" text-anchor="middle" font-size="10" font-weight="600" fill="var(--text)">解决：重复 Prefill 算力浪费</text>
+              <text x="743" y="210" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">多轮对话与长 System 提示</text>
+              <text x="743" y="226" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">直接命中缓存，首字大幅提速</text>
 
-              <circle cx="158" cy="100" r="6" fill="#b45309" stroke="#ffffff" stroke-width="1.5" />
-              <text x="158" y="128" text-anchor="middle" font-size="9" font-weight="700" fill="#b45309">Decode B=64</text>
-              <text x="158" y="139" text-anchor="middle" font-size="8.3" fill="#78350f">批处理右移提吞吐</text>
-
-              <circle cx="312" cy="68" r="6" fill="#0f766e" stroke="#ffffff" stroke-width="1.5" />
-              <text x="312" y="92" text-anchor="middle" font-size="9.4" font-weight="700" fill="#0f766e">Prefill (L=1024)</text>
-              <text x="312" y="104" text-anchor="middle" font-size="8.5" fill="#0f766e">(AI≈1024, 决定 TTFT)</text>
-
-              <!-- Arrow showing batching/quantization direction -->
-              <path d="M 92 138 Q 124 114 150 103" fill="none" stroke="#b45309" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr-r)" />
-
-              <!-- Divider -->
-              <line x1="422" y1="18" x2="422" y2="256" stroke="#cbd5e1" stroke-dasharray="4 4" stroke-width="1.2" />
-
-              <!-- Right Panel: FlashAttention HBM <-> SRAM Tiling -->
-              <text x="642" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">(b) FlashAttention：HBM ↔ SRAM 分块融合</text>
-
-              <!-- HBM Block -->
-              <rect x="444" y="46" width="150" height="196" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.5" />
-              <text x="519" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">HBM（高带宽主显存）</text>
-              <text x="519" y="81" text-anchor="middle" font-size="9.1" fill="#7f1d1d">容量大（80GB）· 带宽慢</text>
-
-              <rect x="462" y="96" width="114" height="28" rx="4" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.1" />
-              <text x="519" y="114" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1e3a8a">Q（切块 Qᵢ）</text>
-
-              <rect x="462" y="132" width="114" height="28" rx="4" fill="#fed7aa" stroke="#b45309" stroke-width="1.1" />
-              <text x="519" y="150" text-anchor="middle" font-size="10.2" font-weight="700" fill="#78350f">K, V（切块 Kⱼ, Vⱼ）</text>
-
-              <rect x="462" y="170" width="114" height="26" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-dasharray="3 2" stroke-width="1.1" />
-              <text x="519" y="187" text-anchor="middle" font-size="9.1" fill="#475569" text-decoration="line-through">N×N 矩阵 S, P（不落盘！）</text>
-
-              <rect x="462" y="204" width="114" height="28" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.1" />
-              <text x="519" y="222" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f766e">O（最终写回）</text>
-
-              <!-- Bi-directional IO arrows -->
-              <line x1="594" y1="126" x2="640" y2="126" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-o)" />
-              <text x="617" y="118" text-anchor="middle" font-size="8.6" font-weight="700" fill="#0f766e">流式载入</text>
-              <line x1="640" y1="216" x2="594" y2="216" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-o)" />
-              <text x="617" y="208" text-anchor="middle" font-size="8.6" font-weight="700" fill="#0f766e">仅写 1 次</text>
-
-              <!-- SRAM Block -->
-              <rect x="642" y="46" width="198" height="196" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6" />
-              <text x="741" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">SRAM（GPU 片上缓存）</text>
-              <text x="741" y="81" text-anchor="middle" font-size="9.1" fill="#0f766e">容量小（~20MB）· 极快（~30TB/s）</text>
-
-              <!-- Inside SRAM Steps -->
-              <rect x="658" y="96" width="166" height="34" rx="5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.1" />
-              <text x="741" y="110" text-anchor="middle" font-size="9.6" font-weight="700" fill="#0f172a">① 计算分块得分 Sᵢⱼ = Qᵢ Kⱼᵀ / √dₕ</text>
-              <text x="741" y="123" text-anchor="middle" font-size="8.7" fill="#475569">尺寸仅 Bᵣ × B꜀，常驻寄存器</text>
-
-              <rect x="658" y="138" width="166" height="46" rx="5" fill="#eef2ff" stroke="#4338ca" stroke-width="1.2" />
-              <text x="741" y="153" text-anchor="middle" font-size="9.6" font-weight="700" fill="#4338ca">② Online Softmax 单遍递推</text>
-              <text x="741" y="166" text-anchor="middle" font-size="8.7" fill="#312e81">m_new = max(m_old, max(Sᵢⱼ))</text>
-              <text x="741" y="178" text-anchor="middle" font-size="8.7" fill="#312e81">修正缩放旧分母 l 与输出累加 Oᵢ</text>
-
-              <rect x="658" y="192" width="166" height="38" rx="5" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.1" />
-              <text x="741" y="207" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">③ 遍历完所有 Kⱼ, Vⱼ 后除以 l</text>
-              <text x="741" y="220" text-anchor="middle" font-size="8.7" fill="#0f766e">结果数值精确等价 · 显存 O(N)</text>
+              <rect x="20" y="252" width="820" height="16" rx="4" fill="var(--bg-subtle)" />
+              <text x="430" y="263" text-anchor="middle" font-size="9.6" fill="var(--text-secondary)">补充：若出现“长 Prefill 插队导致其他用户 Decode 吐字突然卡顿”，可开启 Chunked Prefill（把长输入切成小块穿插进 Decode 批处理）。</text>
             </svg>
-            <figcaption><strong>图 8-5：</strong>GPU Roofline 模型与 FlashAttention IO 感知计算双拼图。(a) Roofline 清晰区分了算力受限的 Prefill 与显存带宽受限的 Decode——提升批大小 $B$ 或权重量化能将 Decode 右移；(b) FlashAttention 把注意力分数矩阵限制在极快的片上 SRAM 分块内计算，通过 Online Softmax 避免将 $O(N^2)$ 中间矩阵写入慢速 HBM。</figcaption>
+            <figcaption><strong>图 8-2：</strong>现代 LLM 推理引擎四大核心机制协同作用：FlashAttention 优化单层内核 IO，Continuous Batching 拉满 GPU 时间利用率，PagedAttention 拉满显存空间利用率，Prefix Caching 消灭重复前缀计算。四者叠加才带来吞吐量的量级提升。</figcaption>
           </figure>
 
-          <p>沿着“省 HBM 读写、消显存碎片、破逐词串行、降字节精度”四个方向，现代推理引擎构筑起了四大加速支柱。</p>
+          <p><strong>写 Prompt 也能配合 Prefix Caching 提速省钱：</strong>既然前缀缓存是“从头开始按前缀逐块匹配”，<strong>永远把稳定不变的内容（System Prompt、工具定义、Few-shot 示例、固定知识库文档）放在最前面，把会变的内容（当前时间、用户名、本轮提问）放在最后面</strong>。一旦你在 System Prompt 第一行塞了一个精确到秒的时间戳，整条缓存就全废了。</p>
 
-          <h3 id="sec-4-2">IO 感知注意力：FlashAttention 的分块与 Online Softmax</h3>
-          <p>标准自注意力的实现先计算 $S = QK^T / \sqrt{d_h} \in \mathbb{R}^{N \times N}$ 写回慢速 HBM，再读回算 $P = \operatorname{Softmax}(S)$ 写回 HBM，最后再读回算 $O = PV$。当序列长度 $N = 32768$ 时，这张 $N \times N$ 的中间矩阵仅在单头 BF16 下就占 $2\text{ GB}$，IO 搬运耗时远超矩阵乘本身。<strong>FlashAttention</strong> 并未做任何近似，而是利用片上极快但容量很小的 SRAM，对 $Q, K, V$ 进行分块（Tiling），<strong>自始至终不在 HBM 中物化 $S$ 与 $P$</strong>。</p>
-          <p>真正的数学障碍在于：Softmax 需要整行的最大值 $m$ 和指数和 $l = \sum_j e^{s_j - m}$ 才能做归一化，分块时怎么能在没看完整行前就先把 $P_{ij} V_j$ 累加起来？答案是 <strong>Online Softmax 单遍精确递推</strong>（数值溢出背景见 <a href="00-math-foundations.html#sec-3">第 0 章数值稳定性</a>）。</p>
-
-          <div class="derivation-box">
-            <div class="box-title">推导 8-5：Online Softmax 分块融合的精确递推关系</div>
-            <p>设我们正在流式扫描第 $i$ 行查询块 $Q_i$ 对应的各个键值块 $(K_j, V_j)$。截至第 $j-1$ 块结束，SRAM 中仅保存三个小状态：当前行最大值 $m_{\text{old}}$、以 $m_{\text{old}}$ 为基准的未归一化指数和 $l_{\text{old}}$、以及未归一化输出累加值 $\tilde{O}_{\text{old}}$。当新一块分数 $S_{ij} = Q_i K_j^T / \sqrt{d_h}$ 到来时，计算该块局部最大值 $m_{\text{blk}} = \operatorname{rowmax}(S_{ij})$，随后执行四步精确更新：</p>
-            $$\begin{aligned}
-            m_{\text{new}} &amp;= \max(m_{\text{old}}, m_{\text{blk}}) \\
-            \tilde{P}_{ij} &amp;= \exp(S_{ij} - m_{\text{new}}) \\
-            l_{\text{new}} &amp;= \exp(m_{\text{old}} - m_{\text{new}}) \cdot l_{\text{old}} + \operatorname{rowsum}(\tilde{P}_{ij}) \\
-            \tilde{O}_{\text{new}} &amp;= \exp(m_{\text{old}} - m_{\text{new}}) \cdot \tilde{O}_{\text{old}} + \tilde{P}_{ij} V_j
-            \end{aligned}$$
-            <p>当所有键值块遍历完成后，只需执行一次归一化 $O_i = \tilde{O}_{\text{final}} / l_{\text{final}}$ 即可写回 HBM。由于 $\exp(m_{\text{old}} - m_{\text{new}})$ 精确地把旧分子与旧分母同步重缩放到了新基准 $m_{\text{new}}$，最终结果与标准全局两遍 Softmax <strong>在数学上严格一致</strong>（仅存在极微小的浮点舍入次序差异）。</p>
-            <div class="derivation-takeaway">
-              <strong>收益与反向传播：</strong>中间显存复杂度从 $O(N^2)$ 骤降至 $O(N)$，HBM 读写量减少近一个数量级。在训练反向传播中，FlashAttention 也无需存储庞大的 $P$ 矩阵，只需存下极小的行级 <code>logsumexp</code> 统计量 $L_i = m_i + \log l_i$，反向时在 SRAM 内按块重算 $P_{ij} = \exp(S_{ij} - L_i)$——以极廉价的算力换取了大幅的显存与带宽节省。
-            </div>
-          </div>
-
-          <h3 id="sec-4-3">内存管理与无损提速：PagedAttention、连续批处理与投机采样</h3>
-          <p><strong>1. vLLM PagedAttention（消除 KV Cache 碎片）：</strong>由于输出长度事前未知，传统推理框架会为每个请求按最大上下文长度预先分配一大块<strong>连续显存</strong>。这导致两类严重浪费：未生成到的预留空位（内部碎片）与不同请求间无法拼接的空隙（外部碎片），实际有效显存利用率往往不足 40%。<strong>PagedAttention</strong> 直接借鉴了操作系统<strong>虚拟内存分页（Paging）</strong>的思想：把每个请求的 KV Cache 切分为固定大小的物理块（Block，如每块存 16 个 Token 的 KV），在逻辑上通过一张轻量<strong>块表（Block Table）</strong>将连续的逻辑 Token 映射到任意分散的物理显存页。不仅将浪费率压缩到 4% 以下，还天然支持 <strong>Prefix Caching（前缀共享）</strong>——当成百上千个请求共享同一段长 System Prompt 或多轮对话前缀时，只需让它们的块表指向同一批只读物理块，配合写时复制（Copy-on-Write）即可零冗余复用。</p>
-
-          <p><strong>2. 连续批处理（Continuous Batching / Iteration-level Scheduling）：</strong>传统静态批处理必须等同一 batch 内<strong>最长</strong>的那条请求生成结束，才能接入新请求，先结束的短请求只能在 GPU 上空跑无用的 Padding。连续批处理将调度粒度下沉到<strong>每一次 Decode 迭代</strong>：一旦某条请求吐出 EOS 结束符，立刻释放其物理页并在下一拍立刻把等待队列中的新请求无缝塞入空闲槽位，使平均并发度与 GPU 利用率数倍提升。</p>
-
-          <p><strong>3. 投机采样（Speculative Decoding）的无损等价证明：</strong>前面看到 Decode 阶段受显存带宽限制，算力大量闲置。那么能否让一个极小的草稿模型（Draft Model $q$，如 0.5B）连续快速“草拟” $\gamma$ 个候选 Token，再交给大模型（Target Model $p$，如 70B）通过<strong>一次并行前向</strong>同时校验这 $\gamma + 1$ 个位置的概率？由于并行校验与单步 Decode 在内存受限下搬运的权重总量几乎相同（$\gamma \ll \text{AI}^*$），几乎零额外耗时！最关键的是，如何设计接受/拒绝规则才能保证最终输出分布<strong>与单独运行大模型 $p$ 严格一模一样（数学无损）</strong>？</p>
-
-          <div class="derivation-box">
-            <div class="box-title">推导 8-6：投机采样拒绝修正的无损分布等价证明</div>
-            <p>对某个位置，草稿模型先按概率 $q(x)$ 采样候选词 $x$，大模型算得精确分布 $p(x)$。我们设定接受规则：<strong>以概率 $\alpha(x) = \min\!\big(1, \frac{p(x)}{q(x)}\big)$ 接受 $x$；若被拒绝，则从修正后的残差分布 $p'(x)$ 中重新采样 1 个词并丢弃后续草稿：</strong></p>
-            $$p'(x) = \frac{\max\!\big(0, \, p(x) - q(x)\big)}{\sum_z \max\!\big(0, \, p(z) - q(z)\big)}$$
-            <p>先计算总的拒绝概率 $R$：注意到对于任意 $x$，有 $q(x) - \min(q(x), p(x)) = \max(0, q(x) - p(x))$，且由于两分布总和均为 $1$，正负差值总量相等，即 $\sum_z \max(0, p(z) - q(z)) = \sum_z \max(0, q(z) - p(z)) = R$！于是任意词 $x$ 最终被输出的精确边缘概率为：</p>
-            $$\begin{aligned}
-            P_{\text{out}}(x)
-            &amp;= \underbrace{q(x)\min\!\left(1, \frac{p(x)}{q(x)}\right)}_{\text{直接接受}} + \underbrace{R \cdot p'(x)}_{\text{拒绝后重采样}} \\
-            &amp;= \min\!\big(q(x), p(x)\big) + \max\!\big(0, p(x) - q(x)\big) \\
-            &amp;= p(x)
-            \end{aligned}$$
-            <div class="derivation-takeaway">
-              <strong>证明完成：</strong>无论 $q(x)$ 是强是弱、甚至完全随机，输出分布 $P_{\text{out}}(x)$ <strong>逐词元严格等于 $p(x)$</strong>。如果草稿模型与目标模型足够一致，单次大模型前向平均可接受多个 Token（加上最后多出的 1 个修正/奖励词），端到端解码延迟轻松加速 2～3 倍且零质量损失。
-            </div>
-          </div>
-
-          <h3 id="sec-4-4">量化压缩与解码采样策略</h3>
-          <p><strong>1. 模型量化（降低字节搬运量）：</strong>既然 Decode 受限于从 HBM 读入权重的字节数，把权重从 FP16/BF16（2 字节）压缩到 INT8/FP8（1 字节）或 INT4（0.5 字节），在理想带宽受限下可直接换来近 2×～4× 的单请求加速。现代量化需克服大模型权重与激活中极少数<strong>异常大值（Outliers）</strong>带来的精度坍缩，代表方案有三类：</p>
+          <h3 id="sec-4-3">量化压缩选型、投机采样与解码采样参数</h3>
+          <p><strong>1. 量化选型（别盲目追求最低比特）</strong></p>
+          <p>量化的收益直接挂钩图 8-1 的瓶颈差异：Decode 阶段卡在显存带宽（搬字节数），Prefill 阶段卡在计算核心（FLOPs）。因此不同量化方案的效果大不一样：</p>
           <div class="table-wrap">
             <table class="compare-table">
               <thead>
                 <tr>
                   <th>量化方案</th>
-                  <th>位宽形式</th>
-                  <th>核心机制</th>
-                  <th>适用场景</th>
+                  <th>权重/激活位宽</th>
+                  <th>显存节省</th>
+                  <th>单请求 Decode</th>
+                  <th>大 Batch Prefill</th>
+                  <th>工程选型建议</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>GPTQ</strong></td>
+                  <td><strong>BF16</strong>（基线）</td>
+                  <td>W16A16</td>
+                  <td>1×</td>
+                  <td>基线</td>
+                  <td>基线</td>
+                  <td>显存充裕、对精度极其敏感（代码/医疗/评测基线）时用。</td>
+                </tr>
+                <tr>
+                  <td><strong>FP8</strong>（H100/H20/Ada 等）</td>
+                  <td>W8A8</td>
+                  <td>~2×</td>
+                  <td>明显提速（~1.5–1.9×）</td>
+                  <td><strong>明显提速</strong>（硬件原生 Tensor Core）</td>
+                  <td>新一代显卡上的默认甜蜜点，几乎无感掉点，兼顾吞吐和 Prefill。</td>
+                </tr>
+                <tr>
+                  <td><strong>INT8</strong>（SmoothQuant 等）</td>
+                  <td>W8A8</td>
+                  <td>~2×</td>
+                  <td>明显提速</td>
+                  <td>有加速（需激活平滑防离群值掉点）</td>
+                  <td>没有原生 FP8 硬件的老卡（如 A100/L4/T4）上折中选择，注意离群值校准。</td>
+                </tr>
+                <tr>
+                  <td><strong>AWQ / GPTQ</strong></td>
                   <td>W4A16（仅权重量化）</td>
-                  <td>基于少量校准集计算二阶 Hessian 逆矩阵，逐列贪心量化并把误差最优补偿到尚未量化的剩余列权重中（OBS 思想）。</td>
-                  <td>显存受限、中低并发 Decode 场景。</td>
-                </tr>
-                <tr>
-                  <td><strong>AWQ</strong></td>
-                  <td>W4A16（激活感知）</td>
-                  <td>观察到保护约 1% 对应<strong>大激活通道</strong>的显著权重即可消除绝大部分量化误差，通过等价逐通道缩放（权重放大、输入缩小）提升这些通道的相对精度，不依赖过拟合校准集。</td>
-                  <td>跨分布泛化更稳，vLLM/TRT-LLM 广泛采用。</td>
-                </tr>
-                <tr>
-                  <td><strong>FP8（E4M3）</strong></td>
-                  <td>W8A8（权重与激活同量）</td>
-                  <td>利用新一代 GPU 原生 FP8 Tensor Core（算力翻倍、带宽减半），动态维护每张量或细粒度分块（如 DeepSeek-V3 的 $1\times 128$ / $128\times 128$）缩放因子。</td>
-                  <td>高并发 Prefill + Decode 全链路加速与大规模训练。</td>
+                  <td>~3–3.5×</td>
+                  <td><strong>大幅提速</strong>（带宽搬运少近 4 倍）</td>
+                  <td><strong>基本不加速，甚至微慢</strong>（反量化仍需 FP16 计算）</td>
+                  <td>消费级单卡（24GB 跑 32B）或中低并发提速利器；注意高精度数学/结构化抽取任务务必回测掉点。</td>
                 </tr>
               </tbody>
             </table>
           </div>
+          <p>另外别忘了 <strong>FP8 KV Cache</strong>：当你的业务是 32K+ 超长上下文高并发、显存大头在 KV 而不是权重时，开启 FP8 KV Cache 可以直接让最大并发数接近翻倍，且绝大多数任务质量几乎无损。</p>
 
-          <p><strong>2. 解码采样策略（控制随机性与退化）：</strong>模型每步输出词表上的 logits 向量 $z \in \mathbb{R}^V$。直接贪心（Greedy, $\arg\max z_i$）容易陷入重复死循环，而纯按原始分布采样又容易抽中极长尾的胡言乱语。因此工程中常按以下顺序组合截断与重归一化：</p>
-          <ul>
-            <li><strong>Temperature（温度 $\tau$）：</strong>先缩放 logits 为 $p_i = \frac{\exp(z_i/\tau)}{\sum_j \exp(z_j/\tau)}$。$\tau \to 0^+$ 退化为贪心 argmax；$\tau = 1$ 保持原始分布；$\tau \gt 1$ 拉平分布增加多样性。</li>
-            <li><strong>Top-$k$ 采样：</strong>只保留概率最高的 $k$ 个词元，其余置零后重归一化。缺点是 $k$ 固定——当分布极尖锐（如补全固定成语）时会强行放进垃圾词，当分布很平坦时又会过早砍掉合理表达。</li>
-            <li><strong>Top-$p$（Nucleus / 核采样）：</strong>按概率降序累加，取累积概率刚超过阈值 $p$（如 $0.9$）的最小词元集合。分布尖锐时集合小、分布平坦时集合大，自适应性远优于固定 Top-$k$。</li>
-            <li><strong>Min-$p$ 采样：</strong>设定一个随最高词概率 $p_{\max}$ 动态缩放的相对下界：只保留满足 $p_i \ge \lambda \cdot p_{\max}$ 的候选（例如 $\lambda = 0.05$）。即使在高温 $\tau \gt 1$ 下也能干净剔除相对于最优词微不足道的噪音词，在创意写作与长文本推理中颇受欢迎。</li>
-          </ul>
-          <p><em>（注：关于如何将本章加速后的推理服务与检索增强 RAG、向量数据库、工具调用 Agent 以及线上评测护栏组装成完整企业级应用，将在 <a href="09-ai-work.html#sec-1">第 9 章：AI 工程与应用系统</a> 中系统展开。）</em></p>
+          <p><strong>2. 投机采样（Speculative Decoding）直觉与退化条件</strong></p>
+          <p>Decode 既然慢在“每吐 1 个词都要搬一遍 70B 权重”，投机采样就用一个<strong>极小、极快的草稿模型（Draft，如 0.5B/1B）</strong>一口气串行猜出未来 $\gamma$ 个候选词（如 4～5 个），然后让<strong>70B 目标大模型只跑 1 次前向并行验证</strong>这 $\gamma+1$ 个位置。通过精巧的接受/拒绝概率修正与残差重采样规则，<strong>输出分布与大模型自己逐词采样完全等价（无损）</strong>。</p>
+          <p>但投机采样<strong>不是万能开关</strong>，它只在两个条件同时满足时加速明显：① <strong>草稿模型猜得准（高接受率）</strong>，例如摘要、改写、代码补全等可预测性高的文本常有 2×～3× 加速；② <strong>系统处于低/中并发的带宽受限区</strong>（并行验证 5 个词和验证 1 个词几乎一样快）。一旦碰到<strong>极高并发大 Batch</strong>（GPU 算力已经打满），多验证几倍 Token 会线性拖慢单步耗时；或者草稿模型与目标模型分布差太远（高创意发散任务，第 1 词就被拒），它就会<strong>退化甚至比不开更慢</strong>。</p>
+
+          <p><strong>3. 解码采样参数与结构化输出实用默认表</strong></p>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>参数 / 机制</th>
+                  <th>作用直觉</th>
+                  <th>推荐默认值（按任务）</th>
+                  <th>避坑提示</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>temperature</code></td>
+                  <td>缩放 softmax 前的 logits：$T$ 越低分布越尖锐（趋向贪心确定），越高越平坦（更多随机性）。</td>
+                  <td>抽取/分类/SQL/工具调用：<code>0</code>；<br />通用问答/RAG：<code>0.1 ～ 0.4</code>；<br />创意写作/头脑风暴：<code>0.7 ～ 1.0</code></td>
+                  <td><code>T=0</code> 仍可能因浮点并发非确定性有极微小波动；不要同时把 <code>temperature</code> 和 <code>top_p</code> 都拧得很极端。</td>
+                </tr>
+                <tr>
+                  <td><code>top_p</code>（核采样）</td>
+                  <td>只保留累积概率达到 <code>p</code> 的头部候选词集合，动态过滤掉长尾荒谬词。</td>
+                  <td><code>0.8 ～ 0.95</code>（做确定性任务设 <code>T=0</code> 时，<code>top_p</code> 基本不生效，留 <code>1.0</code> 即可）</td>
+                  <td>调低 <code>top_p</code> 与调低 <code>temperature</code> 效果相似，实战一般<strong>固定一个、只调另一个</strong>。</td>
+                </tr>
+                <tr>
+                  <td><code>repetition_penalty</code> / <code>frequency_penalty</code></td>
+                  <td>惩罚已经出现过的 Token，压制死循环复读机。</td>
+                  <td>默认 <code>1.0 / 0.0</code>；发现复读再轻微调到 <code>1.05 ～ 1.1</code></td>
+                  <td>JSON、代码、表格任务慎开过高惩罚，否则会把合法重复的字段名、括号和引号也“惩罚”掉，导致语法报错。</td>
+                </tr>
+                <tr>
+                  <td><strong>Structured Outputs</strong><br />（JSON Schema / Grammar 约束）</td>
+                  <td>解码每一步通过有限状态机掩码掉不符合 Schema 的非法 Token，从机制上保证输出 100% 合法 JSON。</td>
+                  <td>凡是下游代码要 <code>json.loads()</code> 的接口，强烈建议开启（vLLM/SGLang 均内置 xgrammar/outlines）</td>
+                  <td>只保证<strong>语法合法</strong>，不保证<strong>字段数值语义正确</strong>；业务校验（范围、枚举、引用存在性）仍需在代码层做 Pydantic 二次验证。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </section>
 
         <!-- ==================== 8.5 ==================== -->
         <section id="sec-5">
-          <h2>8.5 PyTorch 核心模块实战</h2>
-          <p>为了把本章的抽象公式彻底落实到可执行代码上，下面给出两段简洁、零外部黑盒依赖的 PyTorch 脚本：第一段实现 <code>RoPE</code>、<code>GQA</code> 与精确的 <code>OnlineSoftmax</code> 分块注意力；第二段实现 <code>dpo_loss</code>、<code>grpo_loss</code>（含 Schulman $k_3$ KL 估计与 Dr. GRPO 选项）以及一套可直接核算显存与屋顶线的 Roofline / KV Cache 精算器。</p>
+          <h2>8.5 实用 Python 工具脚本：KV Cache、显存与 LoRA 参数核算器</h2>
+          <p>下面这段零第三方依赖的纯标准库脚本 <code>llm_sizing_kit.py</code>，可直接用于方案评审、采购算卡或本地微调前快速摸底：输入模型架构配置、量化位宽、目标序列长度与并发，就能算出理论权重显存、单请求/总 KV Cache、在 24GB 与 80GB 显卡上的保守并发上限，以及挂载 LoRA 后的可训练参数量。</p>
 
           <div class="code-block">
             <div class="code-header">
-              <span>代码 8-1：RoPE + GQA + 单遍 Online Softmax 精确验证（PyTorch）</span>
+              <span>代码 8-1：llm_sizing_kit.py — 纯标准库 LLM 显存、并发与 LoRA 参数核算器</span>
               <button class="copy-btn" type="button">复制</button>
             </div>
-            <pre><code class="language-python">import math
-import torch
-import torch.nn as nn
-import torch.nn.functional as F
+            <pre><code class="language-python">from dataclasses import dataclass
+from typing import Dict
+
+GIB = 1024 ** 3
+KIB = 1024
 
 
-def precompute_rope(max_seq_len: int, head_dim: int, base: float = 500000.0):
-    """预计算 RoPE 旋转余弦/正弦表，形状均为 [max_seq_len, head_dim]。"""
-    assert head_dim % 2 == 0, "head_dim 必须为偶数"
-    half = head_dim // 2
-    inv_freq = 1.0 / (base ** (torch.arange(0, half, dtype=torch.float32) / half))
-    pos = torch.arange(max_seq_len, dtype=torch.float32)
-    angles = torch.outer(pos, inv_freq)          # [T, head_dim // 2]
-    emb = torch.cat([angles, angles], dim=-1)    # [T, head_dim]，对应 rotate_half 配对
-    return emb.cos(), emb.sin()
+@dataclass(frozen=True)
+class ModelSpec:
+    name: str
+    params_b: float        # 总参数量（十亿 B），MoE 需填总参数量
+    layers: int            # Transformer 层数
+    n_q_heads: int         # Query 注意力头数
+    n_kv_heads: int        # Key/Value 头数（GQA 小于 n_q_heads）
+    d_head: int            # 单头维度
+    d_model: int           # 隐藏层维度 hidden_size
+    d_ffn: int             # FFN 中间层维度 intermediate_size
+    mla_latent_dim: int = 0  # 若为 MLA 架构，填每层缓存的总潜在维 (d_c + d_R)
 
 
-def rotate_half(x: torch.Tensor) -&gt; torch.Tensor:
-    """将向量后半部分取负并换到前半部分，对应二维平面逆时针 90° 旋转。"""
-    x1, x2 = x.chunk(2, dim=-1)
-    return torch.cat([-x2, x1], dim=-1)
+PRESETS: Dict[str, ModelSpec] = {
+    "llama3-8b": ModelSpec(
+        "Llama-3-8B", 8.03, layers=32, n_q_heads=32, n_kv_heads=8,
+        d_head=128, d_model=4096, d_ffn=14336,
+    ),
+    "qwen2.5-32b": ModelSpec(
+        "Qwen2.5-32B", 32.76, layers=64, n_q_heads=40, n_kv_heads=8,
+        d_head=128, d_model=5120, d_ffn=27648,
+    ),
+    "llama3-70b": ModelSpec(
+        "Llama-3-70B", 70.55, layers=80, n_q_heads=64, n_kv_heads=8,
+        d_head=128, d_model=8192, d_ffn=28672,
+    ),
+    "deepseek-v3-kv": ModelSpec(
+        "DeepSeek-V3(MLA参考)", 671.0, layers=61, n_q_heads=128, n_kv_heads=128,
+        d_head=128, d_model=7168, d_ffn=18432, mla_latent_dim=512 + 64,
+    ),
+}
 
 
-def apply_rope(q: torch.Tensor, k: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor):
-    """q, k 形状: [B, n_heads, T, head_dim]；验证 (R_m q)^T (R_n k) = q^T R_{n-m} k。"""
-    T = q.size(2)
-    c = cos[:T].unsqueeze(0).unsqueeze(0).to(q.dtype)
-    s = sin[:T].unsqueeze(0).unsqueeze(0).to(q.dtype)
-    return q * c + rotate_half(q) * s, k * c + rotate_half(k) * s
+def bytes_per_weight(quant: str) -&gt; float:
+    """常见权重量化的等效每参数字节数（INT4/AWQ 含分组 scale 开销）。"""
+    table = {
+        "bf16": 2.0,
+        "fp16": 2.0,
+        "fp8": 1.0,
+        "int8": 1.0,
+        "awq4": 0.56,   # 0.5B 数据 + ~0.06B group scale/zero 开销（工程实测近似）
+        "int4_raw": 0.5,
+    }
+    if quant not in table:
+        raise ValueError(f"未知量化格式: {quant}，可选 {list(table.keys())}")
+    return table[quant]
 
 
-class GroupedQueryAttention(nn.Module):
-    """最小可运行 GQA 模块：支持 n_q_heads = group_size * n_kv_heads。"""
-
-    def __init__(self, d_model: int, n_q_heads: int, n_kv_heads: int, max_seq_len: int = 4096):
-        super().__init__()
-        assert d_model % n_q_heads == 0 and n_q_heads % n_kv_heads == 0
-        self.n_q = n_q_heads
-        self.n_kv = n_kv_heads
-        self.n_rep = n_q_heads // n_kv_heads
-        self.head_dim = d_model // n_q_heads
-
-        self.wq = nn.Linear(d_model, n_q_heads * self.head_dim, bias=False)
-        self.wk = nn.Linear(d_model, n_kv_heads * self.head_dim, bias=False)
-        self.wv = nn.Linear(d_model, n_kv_heads * self.head_dim, bias=False)
-        self.wo = nn.Linear(n_q_heads * self.head_dim, d_model, bias=False)
-        cos, sin = precompute_rope(max_seq_len, self.head_dim)
-        self.register_buffer("cos", cos, persistent=False)
-        self.register_buffer("sin", sin, persistent=False)
-
-    def forward(self, x: torch.Tensor, is_causal: bool = True) -&gt; torch.Tensor:
-        B, T, _ = x.shape
-        q = self.wq(x).view(B, T, self.n_q, self.head_dim).transpose(1, 2)
-        k = self.wk(x).view(B, T, self.n_kv, self.head_dim).transpose(1, 2)
-        v = self.wv(x).view(B, T, self.n_kv, self.head_dim).transpose(1, 2)
-
-        q, k = apply_rope(q, k, self.cos, self.sin)
-        # 广播/重复 KV 头以匹配组内 Query 头（实际推理内核中直接按索引读取，无需物理拷贝）
-        k = k.repeat_interleave(self.n_rep, dim=1)
-        v = v.repeat_interleave(self.n_rep, dim=1)
-
-        out = F.scaled_dot_product_attention(q, k, v, is_causal=is_causal)
-        return self.wo(out.transpose(1, 2).contiguous().view(B, T, -1))
+def kv_bytes_per_token(spec: ModelSpec, kv_dtype: str = "bf16") -&gt; int:
+    b_kv = 2 if kv_dtype in ("bf16", "fp16") else 1
+    if spec.mla_latent_dim &gt; 0:
+        return spec.layers * spec.mla_latent_dim * b_kv
+    return 2 * spec.layers * spec.n_kv_heads * spec.d_head * b_kv
 
 
-def tiled_online_softmax_attention(
-    q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, block_c: int = 16
-) -&gt; torch.Tensor:
-    """用单遍 Online Softmax 模拟 FlashAttention 分块累加（验证数值精确性）。"""
-    # q, k, v 形状: [N, d]
-    N, d = q.shape
-    scale = 1.0 / math.sqrt(d)
-    m = torch.full((N, 1), -float("inf"), dtype=torch.float32, device=q.device)
-    l = torch.zeros((N, 1), dtype=torch.float32, device=q.device)
-    o_tilde = torch.zeros((N, d), dtype=torch.float32, device=q.device)
+def lora_trainable_params(spec: ModelSpec, r: int = 16, all_linear: bool = True) -&gt; int:
+    """估算 Dense 模型 LoRA 可训练参数量：q/k/v/o + 可选 FFN (gate/up/down)；MoE 若挂到所有专家 FFN 需再乘专家数。"""
+    d_kv = spec.n_kv_heads * spec.d_head
+    per_layer = (
+        (spec.d_model + spec.d_model)  # q_proj
+        + (spec.d_model + d_kv)        # k_proj
+        + (spec.d_model + d_kv)        # v_proj
+        + (spec.d_model + spec.d_model)  # o_proj
+    )
+    if all_linear:
+        per_layer += (
+            (spec.d_model + spec.d_ffn)  # gate_proj
+            + (spec.d_model + spec.d_ffn)  # up_proj
+            + (spec.d_ffn + spec.d_model)  # down_proj
+        )
+    return per_layer * r * spec.layers
 
-    for j0 in range(0, N, block_c):
-        kj = k[j0 : j0 + block_c].float()
-        vj = v[j0 : j0 + block_c].float()
-        s_ij = (q.float() @ kj.T) * scale                # [N, block_c]
-        m_blk = s_ij.max(dim=-1, keepdim=True).values
-        m_new = torch.maximum(m, m_blk)
-        alpha = torch.exp(m - m_new)
-        p_tilde = torch.exp(s_ij - m_new)
 
-        l = alpha * l + p_tilde.sum(dim=-1, keepdim=True)
-        o_tilde = alpha * o_tilde + p_tilde @ vj
-        m = m_new
+def estimate_deployment(
+    spec: ModelSpec,
+    weight_quant: str = "bf16",
+    kv_dtype: str = "bf16",
+    seq_len: int = 4096,
+    batch_size: int = 16,
+    lora_r: int = 16,
+    gpu_util: float = 0.90,
+) -&gt; dict:
+    w_gib = spec.params_b * 1e9 * bytes_per_weight(weight_quant) / GIB
+    kv_tok_bytes = kv_bytes_per_token(spec, kv_dtype)
+    kv_one_gib = kv_tok_bytes * seq_len / GIB
+    kv_batch_gib = kv_one_gib * batch_size
+    reserve_gib = 2.0  # CUDA 上下文与激活值安全余量
+    total_gib = w_gib + kv_batch_gib + reserve_gib
 
-    return (o_tilde / l).to(q.dtype)
+    def max_concurrency(gpu_gb: int) -&gt; int:
+        usable = gpu_gb * gpu_util - reserve_gib - w_gib
+        return int(usable // kv_one_gib) if usable &gt;= kv_one_gib else 0
+
+    lora_m = lora_trainable_params(spec, r=lora_r, all_linear=True) / 1e6
+    lora_pct = (lora_m * 1e6) / (spec.params_b * 1e9) * 100.0
+    return {
+        "model": spec.name,
+        "quant": f"W:{weight_quant}/KV:{kv_dtype}",
+        "weight_gib": round(w_gib, 2),
+        "kv_per_tok_kib": round(kv_tok_bytes / KIB, 1),
+        "kv_seq_gib": round(kv_one_gib, 3),
+        "total_for_batch_gib": round(total_gib, 2),
+        "max_b_24g": max_concurrency(24),
+        "max_b_80g": max_concurrency(80),
+        "lora_r": lora_r,
+        "lora_params_m": round(lora_m, 2),
+        "lora_pct": round(lora_pct, 3),
+    }
+
+
+def estimate_qlora_train_vram_gib(spec: ModelSpec, lora_r: int = 16) -&gt; float:
+    """粗估单卡 QLoRA(NF4) 训练静态显存下界（不含长序列激活值，需另留 3~8 GiB）。"""
+    base_4bit_gib = spec.params_b * 1e9 * 0.55 / GIB
+    lora_p = lora_trainable_params(spec, r=lora_r, all_linear=True)
+    # LoRA 参数(FP16) + 梯度(FP16) + AdamW 状态(FP32 m/v) ≈ 12 Bytes/param
+    lora_state_gib = lora_p * 12 / GIB
+    return round(base_4bit_gib + lora_state_gib + 1.5, 2)
 
 
 if __name__ == "__main__":
-    torch.manual_seed(0)
-    # 1) 验证 RoPE 平移不变性
-    cos, sin = precompute_rope(128, 64)
-    q0 = torch.randn(1, 1, 1, 64)
-    k0 = torch.randn(1, 1, 1, 64)
-    dot_a = (apply_rope(q0, k0, cos[12:13], sin[12:13])[0] * apply_rope(q0, k0, cos[37:38], sin[37:38])[1]).sum()
-    dot_b = (apply_rope(q0, k0, cos[52:53], sin[52:53])[0] * apply_rope(q0, k0, cos[77:78], sin[77:78])[1]).sum()
-    print(f"RoPE 相对距离同为 25 时内积差: {(dot_a - dot_b).abs().item():.2e}")
-
-    # 2) 验证 Online Softmax 与标准注意力严格一致
-    q, k, v = torch.randn(97, 32), torch.randn(97, 32), torch.randn(97, 32)
-    ref = F.softmax((q @ k.T) / math.sqrt(32), dim=-1) @ v
-    tiled = tiled_online_softmax_attention(q, k, v, block_c=16)
-    print(f"Online Softmax 最大绝对误差: {(ref - tiled).abs().max().item():.2e}")
-</code></pre>
+    scenarios = [
+        ("llama3-8b", "bf16", "bf16", 4096, 16, 16),
+        ("llama3-8b", "awq4", "bf16", 4096, 16, 16),
+        ("qwen2.5-32b", "bf16", "bf16", 4096, 8, 16),
+        ("qwen2.5-32b", "awq4", "bf16", 4096, 8, 16),
+        ("llama3-70b", "fp8", "fp8", 4096, 8, 16),
+        ("llama3-70b", "awq4", "bf16", 8192, 8, 16),
+        ("deepseek-v3-kv", "fp8", "fp8", 32768, 8, 16),
+    ]
+    print(f"{'模型':&lt;20} {'精度':&lt;14} {'权重(G)':&gt;7} {'KV/tok(K)':&gt;9} {'单KV(G)':&gt;7} {'24G并发':&gt;7} {'80G并发':&gt;7} {'LoRA(M)':&gt;8}")
+    print("-" * 88)
+    for key, wq, kq, slen, bs, r in scenarios:
+        res = estimate_deployment(PRESETS[key], wq, kq, slen, bs, r)
+        print(
+            f"{res['model']:&lt;20} {res['quant']:&lt;14} {res['weight_gib']:&gt;7.2f} "
+            f"{res['kv_per_tok_kib']:&gt;9.1f} {res['kv_seq_gib']:&gt;7.3f} "
+            f"{res['max_b_24g']:&gt;7d} {res['max_b_80g']:&gt;7d} {res['lora_params_m']:&gt;8.2f}"
+        )
+    print("\nQLoRA(NF4, r=16) 训练静态显存下界（含 1.5 GiB CUDA 余量，不含激活）：")
+    for key in ("llama3-8b", "qwen2.5-32b"):
+        print(f"  {PRESETS[key].name:&lt;14}: ~{estimate_qlora_train_vram_gib(PRESETS[key], 16):.2f} GiB")</code></pre>
           </div>
 
-          <div class="code-block">
-            <div class="code-header">
-              <span>代码 8-2：DPO / GRPO（含 Dr. GRPO）损失函数与 Roofline / KV Cache 精算器</span>
-              <button class="copy-btn" type="button">复制</button>
-            </div>
-            <pre><code class="language-python">import torch
-import torch.nn.functional as F
-
-
-def dpo_loss(
-    policy_chosen_logps: torch.Tensor,
-    policy_rejected_logps: torch.Tensor,
-    ref_chosen_logps: torch.Tensor,
-    ref_rejected_logps: torch.Tensor,
-    beta: float = 0.1,
-    nll_anchor_coef: float = 0.0,
-    chosen_token_count: torch.Tensor | None = None,
-):
-    """DPO 损失：输入均为每条序列对数概率之和 [B]，可选 SFT NLL 锚点缓解似然位移。"""
-    chosen_reward = beta * (policy_chosen_logps - ref_chosen_logps)
-    rejected_reward = beta * (policy_rejected_logps - ref_rejected_logps)
-    logits = chosen_reward - rejected_reward
-    loss = -F.logsigmoid(logits).mean()
-
-    if nll_anchor_coef &gt; 0.0 and chosen_token_count is not None:
-        nll = (-policy_chosen_logps / chosen_token_count.clamp_min(1)).mean()
-        loss = loss + nll_anchor_coef * nll
-
-    with torch.no_grad():
-        acc = (logits &gt; 0).float().mean().item()
-        margin = logits.mean().item()
-    return loss, {"reward_acc": acc, "reward_margin": margin}
-
-
-def grpo_loss(
-    logps: torch.Tensor,
-    old_logps: torch.Tensor,
-    ref_logps: torch.Tensor,
-    rewards: torch.Tensor,
-    resp_mask: torch.Tensor,
-    clip_eps: float = 0.2,
-    kl_beta: float = 0.04,
-    dr_grpo: bool = False,
-    max_len_const: float = 1024.0,
-):
-    """GRPO / Dr. GRPO 损失。
-    参数:
-        logps, old_logps, ref_logps, resp_mask: 形状 [G, T]（同一问题采样的 G 条回答）
-        rewards: 形状 [G]（客观规则校验器返回的奖励）
-    """
-    mean_r = rewards.mean()
-    if dr_grpo:
-        # Dr. GRPO：去掉标准差除法，避免全对/全错近零方差题目放大梯度
-        adv = (rewards - mean_r).unsqueeze(-1)              # [G, 1]
-    else:
-        std_r = rewards.std(unbiased=False)
-        adv = ((rewards - mean_r) / (std_r + 1e-6)).unsqueeze(-1)
-
-    ratio = torch.exp(logps - old_logps)
-    unclipped = ratio * adv
-    clipped = torch.clamp(ratio, 1.0 - clip_eps, 1.0 + clip_eps) * adv
-    surr = -torch.minimum(unclipped, clipped)
-
-    # Schulman k3 无偏非负 KL 估计: r - log(r) - 1 &gt;= 0
-    log_ref_over_pi = ref_logps - logps
-    kl_k3 = torch.exp(log_ref_over_pi.clamp(max=20.0)) - log_ref_over_pi - 1.0
-
-    tok_loss = (surr + kl_beta * kl_k3) * resp_mask
-    if dr_grpo:
-        # 固定常数归一化，消除错答写越长惩罚越轻的长度偏差
-        return tok_loss.sum() / (logps.size(0) * max_len_const)
-    seq_lens = resp_mask.sum(dim=-1).clamp_min(1.0)
-    return (tok_loss.sum(dim=-1) / seq_lens).mean()
-
-
-def roofline_and_kv_report(
-    name: str,
-    n_params_b: float,
-    n_layers: int,
-    n_kv_heads: int,
-    head_dim: int,
-    seq_len: int,
-    batch_size: int,
-    elem_bytes: int = 2,
-    gpu_tflops: float = 989.0,
-    gpu_bw_tbps: float = 3.35,
-):
-    """估算模型权重、KV Cache 显存占用与 Prefill/Decode Roofline 瓶颈。"""
-    weight_gb = n_params_b * 1e9 * elem_bytes / (1024 ** 3)
-    kv_per_tok_bytes = 2 * n_layers * n_kv_heads * head_dim * elem_bytes
-    kv_gb = kv_per_tok_bytes * seq_len * batch_size / (1024 ** 3)
-    ridge = gpu_tflops / gpu_bw_tbps
-
-    # 单步 Decode 算术强度 ≈ batch_size（忽略小项，单位 FLOPs/Byte）
-    decode_ai = batch_size * (2.0 / elem_bytes)
-    decode_bound = "Memory-Bound" if decode_ai &lt; ridge else "Compute-Bound"
-    tpot_ms_ideal = (weight_gb + kv_gb) * (1024 ** 3) / (gpu_bw_tbps * 1e12) * 1e3
-
-    print(
-        f"[{name}] B={batch_size}, S={seq_len} | "
-        f"权重={weight_gb:.1f}GB, KV={kv_gb:.1f}GB ({kv_per_tok_bytes/1024:.0f}KB/tok) | "
-        f"脊点={ridge:.0f}, Decode AI≈{decode_ai:.1f} ({decode_bound}), "
-        f"理论最小 TPOT≈{tpot_ms_ideal:.1f}ms"
-    )
-
-
-if __name__ == "__main__":
-    roofline_and_kv_report("Llama3-70B BF16", 70.6, 80, 8, 128, seq_len=32768, batch_size=1, elem_bytes=2)
-    roofline_and_kv_report("Llama3-70B BF16", 70.6, 80, 8, 128, seq_len=32768, batch_size=16, elem_bytes=2)
-    roofline_and_kv_report("Llama3-70B FP8 ", 70.6, 80, 8, 128, seq_len=32768, batch_size=16, elem_bytes=1)
-</code></pre>
+          <div class="intuition-box">
+            <div class="box-title">运行示例输出（实测）与容量规划提示</div>
+            <p>以上脚本直接用 <code>python llm_sizing_kit.py</code> 即可运行。核心看三列：<strong>Llama-3-8B</strong> 走 BF16 在 24GB 卡上约承载 9 个 4K 并发，换成 AWQ-INT4（按 0.56 B/param 含分组 scale 开销）后跃升至约 30 个；<strong>Qwen2.5-32B</strong> 在 AWQ-INT4 下可塞进单张 24GB 卡跑约 2 个 4K 并发，在 80GB 卡上则能稳扛约 52 个；<strong>QLoRA(NF4, r=16)</strong> 训练静态显存下界上，8B 约 6.08 GiB、32B 约 19.78 GiB（开启梯度检查点与短批处理后即可摸到单张 24GB 卡门槛）。</p>
+            <p><strong>真实上线余量提醒：</strong>脚本算出的并发是“所有请求刚好都打满 <code>seq_len</code>”的保守容量；线上实际同时有短请求和长请求，且启用 Prefix Caching 后共享前缀不重复占位，通常可先按计算值 × 0.8 作为压测起步线，再用真实流量分布做压测确认 TTFT/TPOT P95。</p>
           </div>
         </section>
 
         <!-- ==================== 8.6 ==================== -->
         <section id="sec-6">
-          <h2>8.6 思考题与深入讨论</h2>
-          <p>下面 8 道问题覆盖了本章从分词、架构、Scaling Law 到后训练与推理系统的核心推导与工程取舍，建议先独立思考再展开对照。</p>
+          <h2>8.6 高频面试与实战思考题（Q1～Q8）</h2>
+          <p>下面 8 道题覆盖了算法工程师与 AI 应用工程师面试中最常出现的 LLM 架构、微调对齐与推理部署追问。建议先自己口头作答一遍，再展开对照要点。</p>
 
           <details class="qa-card">
-            <summary><span class="qa-tag">思考题 Q1</span>为什么 RoPE 在做推理期“矩阵吸收”时与 DeepSeek MLA 产生冲突？解耦 RoPE 是如何化解的？</summary>
+            <summary><span class="qa-tag">思考题 Q1</span>业务要做一个内部产品客服问答机器人，什么时候绝对不要急着微调？什么情况下才必须微调？</summary>
             <div class="qa-body">
-              <p>MLA 的矩阵吸收依赖线性结合律：$(W^{UQ,h} c_t^Q)^T (W^{UK,h} c_j^{KV}) = (c_t^Q)^T [(W^{UQ,h})^T W^{UK,h}] c_j^{KV}$，这样中间的合并矩阵是与位置无关的静态权重，可以离线并入 $Q$ 投影。如果直接把旋转矩阵 $R_m, R_n$ 作用在恢复后的 $q_t^C, k_j^C$ 上，内积就会变成 $(c_t^Q)^T (W^{UQ,h})^T R_{n-m} W^{UK,h} c_j^{KV}$。因为 $R_{n-m}$ 随相对距离变化且夹在两个投影矩阵之间，无法与静态权重预先相乘，导致每次推理必须显式还原庞大的 $K$ 矩阵并缓存它。</p>
-              <p><strong>解耦 RoPE</strong> 把注意力头拆为两条正交的维度段：主体内容段 $(q_t^{C,h}, k_j^{C,h})$ <strong>不加 RoPE</strong>，完整保留低秩缓存与矩阵吸收；额外开辟极小的共享维度段 $(q_t^{R,h}, k_j^R)$（如 64 维，其中 $k_j^R$ 由所有头共享），专门承载 RoPE 位置信息。两段内积相加后，缓存仅需多存放一个 64 维向量 $k_j^R$。</p>
+              <p><strong>先排除微调的场景：</strong>① 核心缺口是<strong>知识私有、高频更新或需要精确引用原文</strong>（例如产品参数表、售后政策、公告价格）——这是 <strong>RAG</strong> 的主场，微调既记不牢易变事实，也无法溯源与撤回；② <strong>还没有建立评测集、Prompt 还没调顺</strong>——没有基线就微调，根本不知道是变好了还是过拟合了；③ 需求本身靠强基座 + 简单 Few-shot Prompt 就能达标，盲目微调只是徒增维护成本。</p>
+              <p><strong>真正适合上 SFT 微调的信号：</strong>① 需要极度稳定的<strong>专有格式、输出协议或品牌口吻</strong>，光靠 Prompt 总是偶发违规或 Prompt 长到浪费大量 Input Token；② <strong>蒸馏降成本/降延迟</strong>：在线 QPS 极高，想把 70B/闭源大模型的业务能力蒸馏到 7B/8B 私有小模型上；③ 需要模型学会一套通用模型不习惯的<strong>领域动作模式</strong>（例如遇到模糊问题先反问澄清、特定条件严格拒答）。现实中最优解常是 <strong>RAG（管最新知识）+ 轻量 SFT（管格式与话术规范）</strong>。</p>
             </div>
           </details>
 
           <details class="qa-card">
-            <summary><span class="qa-tag">思考题 Q2</span>为什么在长上下文扩长时，位置内插（PI）会损伤局部建模能力，而 YaRN 采用分频段策略？</summary>
+            <summary><span class="qa-tag">思考题 Q2</span>为什么大模型长输入时“首字出来慢”（TTFT 高），而长输出时“逐字蹦得慢”（TPOT 高）？它们的物理瓶颈有什么本质差异？</summary>
             <div class="qa-body">
-              <p>RoPE 不同维度对应指数递减的角频率 $\theta_j = b^{-2j/d_h}$。高频分量（小 $j$）波长很短（远小于训练长度 $L_{\text{train}}$），在训练期间已经旋转了成千上万圈，负责精确刻画相邻几个 Token 之间的语法与位置关系；低频分量（大 $j$）波长远大于 $L_{\text{train}}$，在训练时连半圈都没走完。</p>
-              <p>PI 把所有频段统一除以缩放系数 $s$，虽然把低频拉回了已训练的相位区间，却同时把相邻 Token 的高频角差压缩了 $s$ 倍，造成局部相对位置“分辨率下降”。YaRN 通过计算旋转圈数 $r_j = L_{\text{train}}/\lambda_j$，对高频分量<strong>不插值</strong>以保留锐利局部信息，对低频分量<strong>按 $s$ 缩放</strong>避免未见过相位，中间频段线性平滑过渡，并补充微小的注意力温度缩放以抑制长序列下 softmax 熵的增大。</p>
-            </div>
-          </details>
-
-          <details class="qa-card">
-            <summary><span class="qa-tag">思考题 Q3</span>Chinchilla Scaling Law 证明 $D \approx 20N$ 是算力最优，为何 Llama 3 8B 却训练了 15T Tokens（$D/N \approx 1875$）？</summary>
-            <div class="qa-body">
-              <p>Chinchilla 的约束条件是 $C_{\text{train}} = 6ND$，它优化的目标是<strong>训练完成那一刻的最低交叉熵损失</strong>，属于一次性生产成本最优。但对开源或商用基础模型而言，发布后的全生命周期总算力为 $C_{\text{total}} = 6ND + 2ND_{\text{serve}}$。由于累计推理 Token 数 $D_{\text{serve}}$ 往往达到训练语料 $D$ 的数十倍甚至上百倍，模型尺寸 $N$ 会同时乘在显存门槛、TPOT 延迟与长期电费上。</p>
-              <p>在真实幂律 $L(N, D) = E + A/N^\alpha + B/D^\beta$ 中，只要还没进入严重重复或语料枯竭平台，对较小的 $N$ 持续投入一次性训练数据量，依然可以稳步降低损失，从而用低得多的长期推理成本获得与旧一代大模型相媲美的质量。</p>
-            </div>
-          </details>
-
-          <details class="qa-card">
-            <summary><span class="qa-tag">思考题 Q4</span>在 LoRA 微调中，若把 $A$ 和 $B$ 都初始化为全零，或者都用高斯随机初始化，分别会发生什么？</summary>
-            <div class="qa-body">
-              <p>LoRA 旁路为 $\Delta h = \frac{\alpha}{r} B A x$，其反向梯度为 $\nabla_B \mathcal{L} = \frac{\alpha}{r} (\nabla_h \mathcal{L})(Ax)^T$ 和 $\nabla_A \mathcal{L} = \frac{\alpha}{r} B^T (\nabla_h \mathcal{L}) x^T$。</p>
+              <p>根源在于自回归推理分为物理特性相反的两个阶段：</p>
               <ul>
-                <li><strong>若 $A=0, B=0$：</strong>虽然第 0 步满足 $\Delta W = 0$，但两个梯度都含对方因子（$Ax=0$ 且 $B^T=0$），因此第一步梯度恒为零，参数永久卡在零鞍点无法更新。</li>
-                <li><strong>若 $A, B$ 均随机初始化：</strong>第 0 步 $\Delta W = BA \neq 0$，会在训练一开始就向预训练好的基座输出注入随机噪声，破坏已有特征表示并引发初始损失陡增。</li>
+                <li><strong>Prefill（决定 TTFT）：</strong>把整段 Prompt 并行送入模型算注意力、填 KV Cache。权重只从显存读一次就能复用在成百上千个 Token 上，是大矩阵乘大矩阵（GEMM），处于<strong>计算密集（Compute-bound）</strong>区。输入越长、算力消耗越大，TTFT 越慢。优化靠 FlashAttention、Prefix Caching、FP8 原生算力与 Chunked Prefill。</li>
+                <li><strong>Decode（决定 TPOT）：</strong>每步只能送入新生成的 1 个 Token，却要把全部权重矩阵和历史 KV Cache 从 HBM 重新搬运一遍，是矩阵乘向量（GEMV），处于极端的<strong>显存带宽密集（Memory-bandwidth-bound）</strong>区。GPU 算力大部分时间在等数据搬运。优化靠 Continuous Batching 提高权重复用、权重量化减少搬运字节、GQA/MLA 压缩 KV Cache 以及投机采样。</li>
               </ul>
-              <p>因此标准做法是 $A \sim \mathcal{N}(0, \sigma^2)$、$B = 0$：既保证初始零扰动，又保证第一步 $\nabla_B \mathcal{L} \neq 0$ 能立即打破对称性启动训练。</p>
             </div>
           </details>
 
           <details class="qa-card">
-            <summary><span class="qa-tag">思考题 Q5</span>推导 DPO 时配分函数 $Z(x)$ 为什么能精确消去？什么是 DPO 实践中常见的 Likelihood Displacement？</summary>
+            <summary><span class="qa-tag">思考题 Q3</span>请现场手算一个 70B 模型（80 层、64 个 Q 头、8 个 KV 头、单头维度 128、BF16）在 32K 上下文下的单请求 KV Cache 显存，并说明 GQA 省了多少。</summary>
             <div class="qa-body">
-              <p>在带反向 KL 约束的 RLHF 目标中，最优策略满足 $\pi^*(y \mid x) = \frac{1}{Z(x)}\pi_{\text{ref}}(y \mid x)\exp(\frac{1}{\beta}r(x, y))$，反解得 $r(x, y) = \beta \log \frac{\pi^*(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \beta \log Z(x)$。配分函数 $Z(x) = \sum_y \pi_{\text{ref}}(y \mid x)\exp(\frac{1}{\beta}r(x, y))$ 是对全部可能输出序列 $y$ 的求和，仅依赖提示 $x$ 而不依赖具体回复 $y$。将其代入只看奖励差值 $r(x, y_w) - r(x, y_l)$ 的 Bradley-Terry 模型时，两项中的 $\beta \log Z(x)$ 完全相同而严格相消。</p>
-              <p><strong>Likelihood Displacement（似然位移）：</strong>DPO 损失只关心<strong>相对差值</strong> $\log \frac{\pi_\theta(y_w)}{\pi_{\text{ref}}(y_w)} - \log \frac{\pi_\theta(y_l)}{\pi_{\text{ref}}(y_l)}$ 变大。在优化过程中，梯度压低劣质回复 $y_l$ 概率的速度可能快于推高 $y_w$ 的速度——尤其当 $y_w$ 与 $y_l$ 高度相似（共享大量推理前缀词）时，模型可能同时把 $\log \pi_\theta(y_w)$ 和 $\log \pi_\theta(y_l)$ 都拉低（只是 $y_l$ 跌得更惨），造成绝对生成质量退化或输出变乱码。常见缓解方法是在 DPO 中加入小权重的正样本 SFT/NLL 锚点项（如代码 8-2 中的 <code>nll_anchor_coef</code>）或使用在线迭代采样。</p>
+              <p>直接套用公式：$\text{KV} = 2 \times n_{\text{layers}} \times n_{\text{kv\_heads}} \times d_{\text{head}} \times b_{\text{kv}} \times L_{\text{seq}}$。</p>
+              <ul>
+                <li>单 Token KV 字节数：$2 \times 80 \times 8 \times 128 \times 2\text{ B} = 327,680\text{ B} = 320\text{ KiB}$。</li>
+                <li>32K（$32,768$ Tokens）单请求 KV 显存：$320\text{ KiB} \times 32,768 = 10,485,760\text{ KiB} = \mathbf{10\text{ GiB}}$。</li>
+                <li><strong>GQA 收益：</strong>如果是标准 MHA（64 个 KV 头），单 Token 就是 $320 \times 8 = 2,560\text{ KiB} = 2.5\text{ MiB}$，单个 32K 请求就要吞掉 <strong>80 GiB</strong>——整张 A100/H100 80G 显卡光存 1 个人的缓存就直接爆掉了。8 组 GQA 直接把 KV Cache 压到 MHA 的 <strong>1/8</strong>（DeepSeek 的 MLA 则通过缓存低秩潜向量，在同规格下能进一步压到几十分之一）。</li>
+              </ul>
             </div>
           </details>
 
           <details class="qa-card">
-            <summary><span class="qa-tag">思考题 Q6</span>为什么 GRPO 在计算 KL 惩罚时更倾向使用 Schulman $k_3$ 估计器，而 Dr. GRPO 要去掉组内标准差除法与长度归一化？</summary>
+            <summary><span class="qa-tag">思考题 Q4</span>LoRA 为什么要把矩阵 $A$ 随机高斯初始化、而把 $B$ 全零初始化？微调后出现过拟合或灾难性遗忘怎么排查？</summary>
             <div class="qa-body">
-              <p>最朴素的 KL 蒙特卡洛估计 $k_1 = \log(\pi_\theta / \pi_{\text{ref}})$ 在单样本上可正可负、方差很大，甚至可能导致优化器利用负 KL 项“刷分”。Schulman $k_3$ 估计器为 $\frac{\pi_{\text{ref}}}{\pi_\theta} - \log\frac{\pi_{\text{ref}}}{\pi_\theta} - 1$，由不等式 $e^u - u - 1 \ge 0$ 保证对任意单 Token 恒为非负，且期望严格等于真实的 $D_{\text{KL}}(\pi_\theta \,\|\, \pi_{\text{ref}})$，方差明显更低。</p>
-              <p>至于 Dr. GRPO 的两项修正：① 原版逐序列除以 $|o_i|$ 会制造不对称的长度偏好——正确回答（$A_i \gt 0$）被推向更短，错误回答（$A_i \lt 0$）却因分母更大而每 Token 受罚更轻，激励模型在不会做时冗长复读；改用固定常数 $L_{\max}$ 可消除该偏差。② 除以 $\operatorname{std}(\mathbf{r})$ 会把极难或极易题（组内方差极小）的噪声梯度大幅放大，去掉它能使各难度题目权重更均匀。</p>
+              <p><strong>初始化原因：</strong>① 如果不让 $B=0$，训练第 0 步时 $\Delta W = BA \ne 0$，会直接往预训练基座的成熟权重里灌入随机噪声，起点就崩；设为 $B=0$ 保证第 0 步严格等价于原基座。② 如果 $A$ 和 $B$ 都初始化为全零，反向传播时双方梯度互相乘以对方（全是 0），参数陷入对称死锁永远更新不动。因此“<strong>$A$ 随机、$B$ 全零</strong>”既保证起点零扰动，又能让第一步 $B$ 收到非零梯度、迅速打开训练。</p>
+              <p><strong>过拟合与灾难性遗忘排查：</strong>① <strong>看 Loss 与样本：</strong>训练 Loss 猛降、验证 Loss 回升且输出死背模板 → 减 epoch（退回 1～2 轮）、增大 dropout 或降学习率/降 <code>r</code>；② <strong>通用能力变笨：</strong>微调数据太单一 → 混入 10%～20% 高质量通用指令数据（Replay）重新微调，并优先采用 LoRA 而非全参微调；③ <strong>格式错乱或停不下来：</strong>先查 Chat Template 与 <code>eos_token</code> 是否训练推理一致，以及是否只对 <code>assistant</code> 部分计算 Loss。</p>
             </div>
           </details>
 
           <details class="qa-card">
-            <summary><span class="qa-tag">思考题 Q7</span>同样是推理优化，为什么把模型权重量化到 INT4 对单请求 Decode 加速极明显，但对大 Batch 的 Prefill 却未必有相同幅度收益？</summary>
+            <summary><span class="qa-tag">思考题 Q5</span>RLHF（PPO）、DPO 和 GRPO 三者的核心区别是什么？业务落地该怎么选，DPO 有什么容易踩的坑？</summary>
             <div class="qa-body">
-              <p>对照图 8-5 的 Roofline 模型即可看出本质差异：单请求 Decode 的算术强度极低（BF16 下 $\text{AI} \approx 1 \ll \text{AI}^*$），落在<strong>显存带宽受限区</strong>。此时耗时完全取决于从 HBM 读入权重和 KV Cache 的总字节数；把权重从 16 位压到 4 位（W4A16），搬运字节数减少近 4 倍，虽然片上多了微小的反量化计算开销，但在闲置算力充裕的情况下几乎免费，端到端 TPOT 接近线性下降。</p>
-              <p>相反，大 Batch 或长文本的 Prefill 处于<strong>算力受限区</strong>，Tensor Core 已经满载。如果只做仅权重量化（W4A16）而矩阵乘仍需先反量化回 FP16 执行，计算 FLOPs 不仅没有减少，反量化指令反而带来额外开销，因此很难获得加速；要加速算力受限的 Prefill，必须使用硬件原生低精度矩阵乘（如 FP8 W8A8 或 INT8 Tensor Core）。</p>
+              <p><strong>核心区别：</strong>① <strong>PPO</strong> 是完整的在线 RL，需同时维护 Actor、Reference、Reward、Critic <strong>四个大模型</strong>，上限高但显存重、调参难、易被 Reward Hacking 钻空子；② <strong>DPO</strong> 把奖励建模和 RL 优化合二为一，直接用离线偏好对 $(x, y_w \succ y_l)$ 做对比式分类训练，只需 <strong>2 个模型</strong>（甚至可预存 Reference logprob 只载 1 个），工程成本最低；③ <strong>GRPO</strong> 面向<strong>结果可客观验证</strong>的推理任务（数学、代码、SQL），用规则判题器省掉 Reward Model，再通过对同一题采样一组回答做组内相对打分省掉 Critic 网络，显著降低了在线强化学习的资源门槛。</p>
+              <p><strong>选型与踩坑：</strong>中小团队做风格/安全/去幻觉对齐优先选 <strong>DPO</strong>；有可靠自动判题器（单测、执行结果比对）的推理任务选 <strong>GRPO</strong>。DPO 最经典的坑是 <strong>Likelihood Displacement</strong>：<code>chosen</code> 和 <code>rejected</code> 的生成概率同时下滑，只要 <code>rejected</code> 掉得更快，reward margin 账面上仍很好看但实际回答质量恶化。对策是同时盯住两者的绝对值走势、压低学习率（<code>5e-7</code>～<code>5e-6</code>）、尽量用当前 SFT 模型自采样造同分布偏好对，或混入少量 NLL 正则项。</p>
             </div>
           </details>
 
           <details class="qa-card">
-            <summary><span class="qa-tag">思考题 Q8</span>投机采样（Speculative Decoding）在什么条件下会退化甚至变慢？为何它仍能严格保持目标分布无损？</summary>
+            <summary><span class="qa-tag">思考题 Q6</span>vLLM / SGLang 相比原生 PyTorch <code>model.generate()</code>，吞吐量高出数倍的核心原因有哪些？</summary>
             <div class="qa-body">
-              <p>投机采样加速成立有两个前提：① <strong>草稿模型与目标模型分布一致性高</strong>（平均接受率 $\alpha$ 较高），否则每次几乎都在第 1 步就被拒绝，白白浪费草稿模型的串行开销；② <strong>目标模型校验处于带宽受限区</strong>（中低并发 Decode），此时一次性并行验证 $\gamma+1$ 个 Token 几乎与单步验证同速。若线上处于极高并发（大 Batch）导致 GPU 已经进入算力受限区，额外验证 $\gamma$ 倍 Token 会线性拉长单步算力耗时，反而降低系统总吞吐量。</p>
-              <p>至于无损性，正如推导 8-6 所证：对于任意词元 $x$，“以 $\min(1, p(x)/q(x))$ 直接接受”贡献了 $\min(p(x), q(x))$ 的概率，而“被拒绝后从归一化残差分布 $\max(0, p(x)-q(x))/R$ 中重采样”刚好补齐了缺失的 $\max(0, p(x)-q(x))$。两者相加恒等于 $p(x)$，与草稿分布 $q$ 的好坏无关。</p>
+              <p>主要是四项机制各自打通了一堵墙，叠加产生量级提升：</p>
+              <ol>
+                <li><strong>PagedAttention（解决显存空间碎片）：</strong>借鉴操作系统虚拟内存分页，把 KV Cache 拆成固定大小的非连续 Block 按需分配，不再按最大长度提前预留连续显存，显存浪费从原本的 60%～80% 压到 4% 以内，允许同时塞进多得多的并发请求。</li>
+                <li><strong>Continuous Batching（解决 GPU 时间空泡）：</strong>打破静态批处理“等批次里最长那个请求吐完才能接下一批”的僵局，按单步 Iteration 调度：任意请求吐出 EOS 立刻退场，新请求立刻补位，让 GPU 持续保持高并发复用。</li>
+                <li><strong>Prefix Caching（解决重复 Prefill 算力）：</strong>自动缓存并复用多个请求或历史多轮对话之间的共享前缀 KV（System Prompt、固定文档、工具定义），大幅压低 TTFT 并节省算力。</li>
+                <li><strong>FlashAttention 等融合算子（解决内核 IO）：</strong>分块在片上高速 SRAM 完成注意力计算，避免把 $N \times N$ 中间注意力矩阵落盘到慢速 HBM，同时降低 Prefill 延迟与显存峰值。</li>
+              </ol>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q7</span>同样是模型量化，为什么把权重量化到 INT4（W4A16）对单请求 Decode 加速极明显，但对大 Batch Prefill 却几乎没加速甚至微慢？</summary>
+            <div class="qa-body">
+              <p>因为两个阶段的瓶颈不一样：<strong>单请求 Decode 处于显存带宽受限区</strong>，耗时基本由“从 HBM 把几十 GB 权重搬到计算核心”决定；W4A16 把权重搬运字节数压到原来的约 1/4，片上顺手做的一点反量化计算靠原本闲置的算力就能消化掉，所以 TPOT 接近线性变快。</p>
+              <p>相反，<strong>大 Batch Prefill 处于算力受限区</strong>，计算单元已经满载。W4A16 只压了存储位宽，真正做矩阵乘前仍要把权重反量化回 FP16，计算量（FLOPs）丝毫没减少，反量化指令反而引入了额外开销，因此很难提速甚至略慢。想同时加速算力受限的 Prefill，需要硬件原生低精度矩阵乘（如 H100/L40S 上的 <strong>FP8 W8A8</strong> 或 <strong>INT8 Tensor Core</strong>）。</p>
+            </div>
+          </details>
+
+          <details class="qa-card">
+            <summary><span class="qa-tag">思考题 Q8</span><code>temperature</code> 和 <code>top_p</code> 怎么配合调？另外，投机采样（Speculative Decoding）在什么条件下会退化变慢？</summary>
+            <div class="qa-body">
+              <p><strong>采样参数配合：</strong><code>temperature</code> 通过缩放 logits 整体压尖或拉平分布，<code>top_p</code> 通过截断长尾概率质量动态缩小候选词池。实战中建议<strong>固定一个、只调另一个</strong>：抽取、分类、JSON、SQL 任务直接设 <code>temperature=0</code>（此时 <code>top_p</code> 留 <code>1.0</code>）；通用问答/RAG 用 <code>temperature=0.1~0.4</code>；创意写作再拉高到 <code>0.7~1.0</code> 并配 <code>top_p=0.9~0.95</code>。注意结构化输出不要轻易调高 <code>repetition_penalty</code>，以免误伤重复的括号和字段名。</p>
+              <p><strong>投机采样退化条件：</strong>它的提速依赖两个前提：① <strong>草稿模型与目标模型分布够接近（平均接受率高）</strong>——若任务高度发散或草稿模型太弱，几乎步步被拒绝，等于白跑草稿模型的串行开销；② <strong>目标模型校验处于显存带宽受限区（低/中并发）</strong>——一次性并行校验 $\gamma+1$ 个词跟校验 1 个词几乎一样快。若线上已是<strong>极高并发大 Batch、GPU 算力打满</strong>，多校验几倍 Token 会直接拉长单步算力耗时，反而降低系统总吞吐量。</p>
             </div>
           </details>
         </section>
