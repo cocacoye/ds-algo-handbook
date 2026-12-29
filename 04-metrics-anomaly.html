@@ -67,17 +67,14 @@
         <li><a href="#sec-4">4.4 定量工具二：准实验与鲁棒监控</a></li>
         <li class="toc-sub"><a href="#sec-4-1">准实验：PSM、DID 与 PSM-DID</a></li>
         <li class="toc-sub"><a href="#sec-4-2">自动化监控：3σ / MAD / STL / EWMA</a></li>
-        <li><a href="#sec-5">4.5 附录：动力学误设与历史约束预测</a></li>
-        <li class="toc-sub"><a href="#sec-5-1">SIRS 伪相关反例（Rostock / 西安）</a></li>
-        <li class="toc-sub"><a href="#sec-5-2">历史约束粒子滤波 mPF 实验</a></li>
-        <li><a href="#sec-6">4.6 Python 实验与思考题</a></li>
-        <li class="toc-sub"><a href="#sec-6-1">全结构贡献度分解实验</a></li>
-        <li class="toc-sub"><a href="#sec-6-2">3σ / MAD / EWMA 对照实验</a></li>
-        <li class="toc-sub"><a href="#sec-6-3">思考题（Q1～Q8）</a></li>
+        <li><a href="#sec-5">4.5 Python 实验与思考题</a></li>
+        <li class="toc-sub"><a href="#sec-5-1">全结构贡献度分解实验</a></li>
+        <li class="toc-sub"><a href="#sec-5-2">3σ / MAD / EWMA 对照实验</a></li>
+        <li class="toc-sub"><a href="#sec-5-3">思考题（Q1～Q8）</a></li>
       </ul>
       <div class="sidebar-meta">
         <strong>独立专题模块 · 指标体系与异动分析</strong><br />
-        结构设计：<strong>主线流程（SOP）</strong>与<strong>定量工具/研究附录</strong>清晰分层，互不打断。<br />
+        结构设计：<strong>主线流程（SOP）</strong>与<strong>定量工具</strong>清晰分层，互不打断。<br />
         数学参考：00 数学基础 #sec-1、#sec-5
       </div>
     </aside>
@@ -89,7 +86,7 @@
           <h1>指标体系与异动分析</h1>
           <p class="module-subtitle">
             先围绕商业目标搭建分层度量体系（4.1），再完整走通异动分析的四阶段标准流程（4.2）；
-            将贡献度数学分解（4.3）、准实验与自动化监控推导（4.4）以及动力学研究案例（4.5）独立成节，既不打断排查主线，又随时可深查原理。
+            将贡献度数学分解（4.3）以及准实验与自动化监控推导（4.4）独立成节，既不打断排查主线，又随时可深查原理。
           </p>
           <div class="meta-pills">
             <span class="meta-pill">OSM / 北极星 / 护栏</span>
@@ -97,10 +94,9 @@
             <span class="meta-pill">LMDI / Shapley / Kitagawa</span>
             <span class="meta-pill">PSM / DID 准实验</span>
             <span class="meta-pill">MAD / STL / EWMA</span>
-            <span class="meta-pill">SIRS 反例 / mPF 附录</span>
           </div>
           <div class="prerequisites">
-            <strong>阅读建议：</strong>想快速掌握面试与业务排查套路，直接顺读 <strong>§4.1 → §4.2</strong> 即可一气呵成；需要精确算贡献率、做准实验或搭自动告警时，再按需点开 <strong>§4.3 / §4.4</strong>；<strong>§4.5</strong> 为独立的动力学研究笔记附录。涉及泰勒近似与正态分位数定理可查阅 <a href="00-math-foundations.html#sec-1">00 数学基础 · 微积分</a> 与 <a href="00-math-foundations.html#sec-5">概率统计</a>。
+            <strong>阅读建议：</strong>想快速掌握面试与业务排查套路，直接顺读 <strong>§4.1 → §4.2</strong> 即可一气呵成；需要精确算贡献率、做准实验或搭自动告警时，再按需点开 <strong>§4.3 / §4.4</strong>。涉及泰勒近似与正态分位数定理可查阅 <a href="00-math-foundations.html#sec-1">00 数学基础 · 微积分</a> 与 <a href="00-math-foundations.html#sec-5">概率统计</a>。
           </div>
         </header>
 
@@ -111,11 +107,11 @@
             商业数据分析的核心工作只有两件：第一，<strong>提前定义清楚衡量业务的标尺</strong>（指标体系）；第二，<strong>指标出波动时，按固定顺序快速查明原因并推动行动闭环</strong>（异动分析）。如果把大量统计公式推导和研究案例硬插在排查步骤中间，很容易让人迷失在细节里。
           </p>
           <p>
-            因此，本模块严格采用<strong>“主线极简、工具分层”</strong>的组织方式：先用两节讲透 <strong>4.1 指标体系搭建</strong> 与 <strong>4.2 异动分析四阶段标准流程（SOP）</strong>，不让任何长推导打断节奏；再把需要查公式时才会翻看的定量工具与延伸研究独立放到后面——<strong>4.3 贡献度数学分解</strong>、<strong>4.4 准实验（PSM/DID）与自动化监控边界</strong>、<strong>4.5 动力学因果误设与历史约束预测研究附录</strong>，最后用 <strong>4.6 Python 实验与思考题</strong>巩固。
+            因此，本模块严格采用<strong>“主线极简、工具分层”</strong>的组织方式：先用两节讲透 <strong>4.1 指标体系搭建</strong> 与 <strong>4.2 异动分析四阶段标准流程（SOP）</strong>，不让任何长推导打断节奏；再把需要查公式时才会翻看的定量工具独立放到后面——<strong>4.3 贡献度数学分解</strong> 与 <strong>4.4 准实验（PSM/DID）与自动化监控边界</strong>，最后用 <strong>4.5 Python 实验与思考题</strong>巩固。
           </p>
 
           <figure class="figure-box">
-            <svg viewBox="0 0 920 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="本模块分层架构图：核心主线与定量工具附录分离">
+            <svg viewBox="0 0 920 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="本模块分层架构图：核心主线与定量工具箱分离">
               <defs>
                 <marker id="ch4ArrMain" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
@@ -139,27 +135,22 @@
               <text x="597" y="70" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">§4.2 异动分析标准四阶段 SOP（不插长推导）</text>
               <text x="597" y="92" text-anchor="middle" font-size="10.6" fill="#334155">阶段一：确认真实性与价值  →  阶段二：拆解定位范围  →  阶段三：假设与验证归因  →  阶段四：方案与效果复盘</text>
 
-              <!-- Row 2: Independent Quantitative Toolkits & Appendix -->
-              <text x="28" y="132" font-size="11.5" font-weight="700" fill="#475569">按需查阅的工具箱与研究附录</text>
+              <!-- Row 2: Two Independent Quantitative Toolkits -->
+              <text x="28" y="132" font-size="11.5" font-weight="700" fill="#475569">按需查阅的定量工具箱</text>
 
-              <rect x="28" y="142" width="276" height="54" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
-              <text x="166" y="165" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">§4.3 工具一：指标拆解与贡献度</text>
-              <text x="166" y="183" text-anchor="middle" font-size="9.9" fill="#475569">加法 · LMDI/Shapley · Kitagawa · 增长会计</text>
+              <rect x="28" y="142" width="420" height="54" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+              <text x="238" y="165" text-anchor="middle" font-size="11.8" font-weight="700" fill="#0f766e">§4.3 工具一：指标拆解与无残差贡献度计算</text>
+              <text x="238" y="183" text-anchor="middle" font-size="10" fill="#475569">加法 · 乘法 LMDI/Shapley · 除法 · 加权平均 Kitagawa · DAU 增长会计</text>
 
-              <rect x="322" y="142" width="276" height="54" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
-              <text x="460" y="165" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">§4.4 工具二：准实验与鲁棒监控</text>
-              <text x="460" y="183" text-anchor="middle" font-size="9.9" fill="#475569">PSM / DID / PSM-DID · 3σ / MAD / STL / EWMA</text>
-
-              <rect x="616" y="142" width="276" height="54" rx="8" fill="#ffffff" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="4,3"/>
-              <text x="754" y="165" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">§4.5 附录：动力学研究笔记</text>
-              <text x="754" y="183" text-anchor="middle" font-size="9.9" fill="#475569">SIRS 伪相关反例 · 历史约束粒子滤波 mPF</text>
+              <rect x="472" y="142" width="420" height="54" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+              <text x="682" y="165" text-anchor="middle" font-size="11.8" font-weight="700" fill="#92400e">§4.4 工具二：准实验因果推断与自动化监控边界</text>
+              <text x="682" y="183" text-anchor="middle" font-size="10" fill="#475569">PSM / DID / PSM-DID（服务阶段三） · 3σ / MAD / STL / EWMA（服务阶段一）</text>
 
               <!-- Downward reference arrows -->
-              <line x1="490" y1="108" x2="210" y2="138" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#ch4ArrGray)"/>
-              <line x1="600" y1="108" x2="465" y2="138" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#ch4ArrGray)"/>
-              <line x1="720" y1="108" x2="750" y2="138" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#ch4ArrGray)"/>
+              <line x1="505" y1="108" x2="290" y2="138" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#ch4ArrGray)"/>
+              <line x1="650" y1="108" x2="682" y2="138" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#ch4ArrGray)"/>
             </svg>
-            <figcaption><strong>图 4-0：</strong>本模块分层结构。核心主线（§4.1 → §4.2）保持极简清晰，公式推导、监控算法与动力学研究笔记全部拆入独立的 §4.3～§4.5 供按需查阅。</figcaption>
+            <figcaption><strong>图 4-0：</strong>本模块分层结构。核心主线（§4.1 → §4.2）保持极简清晰，公式推导与监控算法全部拆入独立的 §4.3～§4.4 供按需查阅。</figcaption>
           </figure>
         </section>
         <!-- ==================== 4.1 指标体系 ==================== -->
@@ -1232,336 +1223,14 @@
           </p>
         </section>
 
-        <!-- ==================== 4.5 延伸研究案例附录 ==================== -->
+        <!-- ==================== 4.5 Python 实验与思考题 ==================== -->
         <section id="sec-5">
-          <h2>4.5 延伸研究案例附录：动力学误设与历史相似约束预测</h2>
-          <p>
-            本附录独立收纳两则与时间序列归因和预测紧密相关的研究笔记（原汁原味保留全部仿真设定与三城实验结果表），不打断 §4.2 商业异动排查主线，但在理解“为何高拟合不等于因果”以及“如何融合历史相似周期做中长期预测”时极具参考价值。
-          </p>
-          <h3 id="sec-5-1">错误因果假设的偏差：SIRS 动力学中的方向反转与变量误选</h3>
-          <p>
-            当证据链不明显时，很多分析师习惯求助于回归模型或黑盒机器学习：“把所有可能的外部因素和内部特征放进去拟合指标，看哪个变量的回归系数显著、或者哪个特征重要性最高，而且只要 $R^2$ 够高，结论应该就可靠吧？”
-          </p>
-          <p>
-            下面通过一个来自传染病动力学仿真的经典反例，定量展示<strong>当模型忽略底层系统状态耦合（未观测状态/反馈机制）时，即便拟合度达到 $R^2 = 0.913$，依然可能以 100% 的统计显著性得出完全反向的归因结论</strong>。
-          </p>
-
-          <p>
-            在传染病动力学（SIRS 模型）中，气象变量（温度 $T_t$、相对湿度 $H_t$）并不直接决定当日病例数 $Y_t$，而是先影响基础传播率 $\beta_t$，再与当前未观测的易感者 $S_t$ 和感染者 $I_t$ 发生非线性乘积耦合，共同生成新增感染：
-          </p>
-          $$
-          \beta_t = \beta_0 \exp\!\bigl[\theta_T (T_t^* - 1) + \theta_H (H_t^* - 1)\bigr],
-          \qquad
-          \text{新增感染}_t \propto \beta_t \frac{S_t I_t}{N}.
-          $$
-          <p>
-            然而在真实观测数据中，我们通常无法直接测得真实的 $S_t$ 和 $I_t$，于是常见做法是用灵活的时间平滑项 $s(t)$（约 50 个样条基函数）去“近似吸收”未观测状态，建立如下回归模型：
-          </p>
-          $$
-          \log \mathbb{E}[Y_t] = a + \theta_T T_{t-1}^* + \theta_H H_{t-1}^* + s(t).
-          $$
-
-          <figure class="figure-box">
-            <svg viewBox="0 0 920 278" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SIRS 真实动力学因果链与省略状态变量的误设回归对照图">
-              <defs>
-                <marker id="fig44Teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
-                </marker>
-                <marker id="fig44Red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
-                </marker>
-                <marker id="fig44Gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
-                </marker>
-              </defs>
-              <rect x="8" y="8" width="904" height="262" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
-
-              <!-- Top Panel: True SIRS Mechanism -->
-              <rect x="26" y="24" width="868" height="106" rx="9" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
-              <text x="44" y="47" font-size="12" font-weight="700" fill="#0f766e">A. 真实数据生成机制（SIRS 动力学）：气候通过状态耦合非线性决定新增感染</text>
-
-              <rect x="46" y="64" width="142" height="48" rx="7" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
-              <text x="117" y="84" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">气候变量 (T*, H*)</text>
-              <text x="117" y="101" text-anchor="middle" font-size="9.8" fill="#0f766e">真实效应 θ = -0.2</text>
-
-              <rect x="234" y="64" width="122" height="48" rx="7" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
-              <text x="295" y="84" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">传播率 β_t</text>
-              <text x="295" y="101" text-anchor="middle" font-size="9.8" fill="#475569">指数调制</text>
-
-              <rect x="402" y="64" width="154" height="48" rx="7" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
-              <text x="479" y="84" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">β_t · (S_t · I_t / N)</text>
-              <text x="479" y="101" text-anchor="middle" font-size="9.8" fill="#0f766e">与未观测状态强耦合</text>
-
-              <rect x="602" y="64" width="118" height="48" rx="7" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
-              <text x="661" y="92" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">新增感染</text>
-
-              <rect x="766" y="64" width="110" height="48" rx="7" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
-              <text x="821" y="84" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">观测病例 Y_t</text>
-              <text x="821" y="101" text-anchor="middle" font-size="9.8" fill="#475569">负二项噪声</text>
-
-              <line x1="188" y1="88" x2="228" y2="88" stroke="#0f766e" stroke-width="2" marker-end="url(#fig44Teal)"/>
-              <line x1="356" y1="88" x2="396" y2="88" stroke="#0f766e" stroke-width="2" marker-end="url(#fig44Teal)"/>
-              <line x1="556" y1="88" x2="596" y2="88" stroke="#0f766e" stroke-width="2" marker-end="url(#fig44Teal)"/>
-              <line x1="720" y1="88" x2="760" y2="88" stroke="#0f766e" stroke-width="2" marker-end="url(#fig44Teal)"/>
-
-              <!-- Feedback loop hint -->
-              <path d="M 661 112 L 661 124 L 479 124 L 479 116" fill="none" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="3,2" marker-end="url(#fig44Teal)"/>
-              <text x="570" y="122" text-anchor="middle" font-size="9" fill="#0f766e">耗竭易感池 S_t → 免疫回流</text>
-
-              <!-- Bottom Panel: Misspecified Regression -->
-              <rect x="26" y="148" width="868" height="106" rx="9" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.6"/>
-              <text x="44" y="171" font-size="12" font-weight="700" fill="#b91c1c">B. 误设回归模型：用平滑时间项 s(t) 替代未观测状态 (S_t, I_t)，直接回归病例数</text>
-
-              <rect x="46" y="188" width="178" height="48" rx="7" fill="#ffffff" stroke="#b91c1c" stroke-width="1.5"/>
-              <text x="135" y="208" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">滞后气象 T_{t-1}*, H_{t-1}*</text>
-              <text x="135" y="225" text-anchor="middle" font-size="9.8" fill="#b91c1c">R₀=5 时估计为 +1.080</text>
-
-              <rect x="282" y="188" width="194" height="48" rx="7" fill="#ffffff" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/>
-              <text x="379" y="208" text-anchor="middle" font-size="11.2" font-weight="700" fill="#475569">平滑时间项 s(t)</text>
-              <text x="379" y="225" text-anchor="middle" font-size="9.8" fill="#64748b">试图吸收 S_t, I_t 与季节共线性</text>
-
-              <rect x="536" y="188" width="136" height="48" rx="7" fill="#ffffff" stroke="#b91c1c" stroke-width="1.5"/>
-              <text x="604" y="208" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">log E[Y_t]</text>
-              <text x="604" y="225" text-anchor="middle" font-size="9.8" fill="#b91c1c">高拟合 R² = 0.913</text>
-
-              <rect x="720" y="188" width="156" height="48" rx="7" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/>
-              <text x="798" y="208" text-anchor="middle" font-size="11" font-weight="700" fill="#991c1c">归因完全失真</text>
-              <text x="798" y="225" text-anchor="middle" font-size="9.6" fill="#7f1d1d">符号反转 + 假阳性变量</text>
-
-              <path d="M 224 202 Q 380 176 530 202" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#fig44Red)"/>
-              <line x1="476" y1="212" x2="530" y2="212" stroke="#64748b" stroke-width="1.8" marker-end="url(#fig44Gray)"/>
-              <line x1="672" y1="212" x2="714" y2="212" stroke="#b91c1c" stroke-width="2" marker-end="url(#fig44Red)"/>
-
-              <!-- Missing link cross-warning -->
-              <path d="M 379 188 L 379 134" fill="none" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3,2"/>
-              <text x="295" y="142" font-size="9.2" font-weight="700" fill="#b91c1c">丢失状态耦合与相位滞后信息</text>
-            </svg>
-            <figcaption><strong>图 4-4：</strong>SIRS 真实动力学因果链（上）与省略状态变量的误设回归（下）对照。因为易感池 $S_t$ 耗竭周期与气象季节周期高度纠缠，仅靠平滑时间项 $s(t)$ 虽能把预测曲线贴合得非常漂亮，却把内部动力学反相波动错误归因给了滞后气象变量。</figcaption>
-          </figure>
-
-          <p>
-            <strong>实验一（方向反转——德国 Rostock 仿真）：</strong>使用德国 Rostock 气象站真实 10 年周度气象序列，在 $R_0 \in \{1.25, 2.5, 5\}$ 三种情景下各生成 100 条带负二项观测噪声的 SIRS 仿真序列。<strong>在所有情景中，温度和湿度的真实效应都严格固定为 $-0.2$</strong>。用上述带时间平滑项 $s(t)$ 的模型回归后，得到如下令人警醒的结果：
-          </p>
-
-          <div class="table-wrap">
-            <table class="compare-table">
-              <thead>
-                <tr>
-                  <th>$R_0$</th>
-                  <th>变量</th>
-                  <th>真实效应</th>
-                  <th>平均估计</th>
-                  <th>平均绝对偏差</th>
-                  <th>方向估错比例</th>
-                  <th>错误方向且显著</th>
-                  <th>正确负向且显著</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>$1.25$</td>
-                  <td>温度</td>
-                  <td>$-0.200$</td>
-                  <td>$-0.133$</td>
-                  <td>$0.079$</td>
-                  <td>$6\%$</td>
-                  <td>$0\%$</td>
-                  <td>$47\%$</td>
-                </tr>
-                <tr>
-                  <td>$1.25$</td>
-                  <td>湿度</td>
-                  <td>$-0.200$</td>
-                  <td>$-0.085$</td>
-                  <td>$0.180$</td>
-                  <td>$30\%$</td>
-                  <td>$0\%$</td>
-                  <td>$3\%$</td>
-                </tr>
-                <tr>
-                  <td>$2.5$</td>
-                  <td>温度</td>
-                  <td>$-0.200$</td>
-                  <td>$-0.039$</td>
-                  <td>$0.161$</td>
-                  <td>$27\%$</td>
-                  <td>$0\%$</td>
-                  <td>$0\%$</td>
-                </tr>
-                <tr>
-                  <td>$2.5$</td>
-                  <td>湿度</td>
-                  <td>$-0.200$</td>
-                  <td>$-0.940$</td>
-                  <td>$0.740$</td>
-                  <td>$0\%$</td>
-                  <td>$0\%$</td>
-                  <td>$89\%$</td>
-                </tr>
-                <tr>
-                  <td><strong>$5$</strong></td>
-                  <td>温度</td>
-                  <td>$-0.200$</td>
-                  <td><strong>$+0.020$</strong></td>
-                  <td>$0.220$</td>
-                  <td><strong>$79\%$</strong></td>
-                  <td>$0\%$</td>
-                  <td>$0\%$</td>
-                </tr>
-                <tr>
-                  <td><strong>$5$</strong></td>
-                  <td><strong>湿度</strong></td>
-                  <td><strong>$-0.200$</strong></td>
-                  <td><strong>$+1.080$</strong></td>
-                  <td><strong>$1.280$</strong></td>
-                  <td><strong>$100\%$</strong></td>
-                  <td><strong>$100\%$</strong></td>
-                  <td><strong>$0\%$</strong></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <p>
-            随着 $R_0$ 升高，系统自身的内生振荡（易感者耗竭与恢复）越发强烈，与气候季节性的相位关系发生错位。到了 $R_0 = 5$ 时，<strong>湿度的真实效应明明是 $-0.2$，回归却给出平均估计 $+1.080$，100% 的仿真都判反了方向，且 100% 达到统计显著</strong>！
-          </p>
-
-          <p>
-            <strong>实验二（高拟合假阳性——西安 1,447 天仿真）：</strong>进一步用西安真实气象数据驱动 SIRS 生成仿真（真实致病气象因子仅有<strong>气温与湿度</strong>两项），分别用 GAM（广义加性模型）与 DLNM（分布滞后非线性模型）在无时间项与加时间项两种设定下拟合 1,447 天数据：
-          </p>
-
-          <div class="table-wrap">
-            <table class="compare-table">
-              <thead>
-                <tr>
-                  <th>拟合模型</th>
-                  <th>RMSE</th>
-                  <th>MAPE</th>
-                  <th>$R^2$</th>
-                  <th>判定显著的气象变量</th>
-                  <th>假阳性（误选变量）</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>GAM，无时间项</td>
-                  <td>$94.47$</td>
-                  <td>$153.57\%$</td>
-                  <td>$0.426$</td>
-                  <td>气温、湿度、气压、辐射</td>
-                  <td>气压、辐射（2 项）</td>
-                </tr>
-                <tr>
-                  <td>DLNM，无时间项</td>
-                  <td>$97.97$</td>
-                  <td>$104.76\%$</td>
-                  <td>$0.383$</td>
-                  <td>六变量全部显著</td>
-                  <td>4 项</td>
-                </tr>
-                <tr>
-                  <td>GAM + 时间项</td>
-                  <td>$40.19$</td>
-                  <td>$21.53\%$</td>
-                  <td>$0.896$</td>
-                  <td>气温、湿度、气压</td>
-                  <td>气压（1 项）</td>
-                </tr>
-                <tr>
-                  <td><strong>DLNM + 时间项</strong></td>
-                  <td><strong>$36.84$</strong></td>
-                  <td><strong>$19.93\%$</strong></td>
-                  <td><strong>$0.913$</strong></td>
-                  <td>气温、湿度、气压、辐射</td>
-                  <td><strong>气压、辐射（2 项）</strong></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="insight-box">
-            <div class="box-title">💡 从 SIRS 反例映射到商业归因的核心铁律</div>
-            <p>
-              <strong>预测拟合度高（$R^2 = 0.913$、RMSE $= 36.84$）与统计显著性（$p \lt 0.05$）均不能替代因果结构识别。</strong>在商业分析中，用户疲劳度、库存水位、竞品反应与自然季节性同样构成未观测的动态状态：直接把“补贴金额、广告曝光、气温、促销天数”扔进多元回归或 GBDT 看系数/特征重要性，极可能把内部自然周期或共线变量（如同“气压、辐射”）当成核心驱动因子，甚至得出“加补贴反而抑制订单”这类完全反向的归因。
-            </p>
-          </div>
-
-                    <div class="intuition-box">
-            <div class="box-title">常见改进建模方向</div>
-            <ol style="margin-bottom:0;">
-              <li>使用与动力学建模假设匹配的因果分析模型（如 DLNM、GAM），并据此合理设定基函数。</li>
-              <li>通过不同函数假设的 ODE 模型指标筛选结构（如 LASSO-ODE）。</li>
-              <li>使用神经网络方法拟合隐含传播率 $\beta_t$。</li>
-            </ol>
-          </div>
-
-          <h3 id="sec-5-2">使用历史约束的粒子滤波（mPF 与 90 天相似评分实验）</h3>
-          <p>
-            既然忽略状态变量的纯统计回归容易失真，在时间序列中长期预测（如疾病预警或强周期业务基线预测）中，一种正向破局思路是在保留动力学机理（状态转移）的同时，于<strong>贝叶斯更新中引入相似历史作为约束</strong>（参考历史同期约束粒子滤波 mPF）。
-          </p>
-          <p>
-            具体权重与约束规则如下：
-          </p>
-          <ol>
-            <li><strong>历史相似度权重：</strong>计算过去 90 天内，每个历史年份同期实际病例与本年病例的 MSE，取倒数并归一化作为各年份的历史权重。</li>
-            <li><strong>随机游走衰减因子 $\gamma_t$：</strong>比较过去 90 天内模型单日预测病例与真实病例的 MSE，定义历史相对于当前随机游走（RW）的优势：
-              $$\gamma_t = \frac{\max_j S_{j,t}}{S_{\mathrm{RW},t}} = \frac{\mathrm{MSE}_{\mathrm{RW},t} + 1}{\min_j \mathrm{MSE}_{j,t} + 1}.$$
-              它决定预测期越往后，纯随机游走权重衰减的速度。
-            </li>
-            <li><strong>双重约束机制：</strong>
-              <ul>
-                <li><em>转移概率约束：</em>以一定概率继续随机游走（在 $t+1$ 时刻为 $1$，后续衰减速度由 $\gamma_t$ 控制）；否则按历史权重抽取历史拟合的传播率 $\beta$，并在其基础上叠加随机游走。</li>
-                <li><em>似然约束：</em>根据加权后的历史同期病例共同参与似然计算，抑制长程预测发散。</li>
-              </ul>
-            </li>
-          </ol>
-
-          <p>以下为三座城市在不同预测步长下的实验结果对比（西安报告 MAE，渭南与咸阳报告 MAE / RMSE）：</p>
-
-          <div class="table-wrap">
-            <table class="compare-table">
-              <thead>
-                <tr>
-                  <th>城市与方法</th>
-                  <th>提前 1 天</th>
-                  <th>提前 14 天</th>
-                  <th>提前 28 天</th>
-                  <th>提前 60 天</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td><strong>西安</strong> · RW（MAE）</td><td>4.84</td><td>25.68</td><td>72.36</td><td>726.10</td></tr>
-                <tr><td><strong>西安</strong> · 原 mPF</td><td>4.82</td><td>21.96</td><td>31.29</td><td><strong>29.40</strong></td></tr>
-                <tr><td><strong>西安</strong> · 90 天评分 PF</td><td>4.84</td><td><strong>15.11</strong></td><td>21.16</td><td>44.77</td></tr>
-                <tr><td><strong>西安</strong> · 90 天评分 + 加权病例约束 PF</td><td>4.80</td><td>15.89</td><td><strong>19.83</strong></td><td>32.27</td></tr>
-                <tr><td><strong>西安</strong> · SARIMA</td><td><strong>2.13</strong></td><td>18.27</td><td>28.89</td><td>43.19</td></tr>
-                <tr><td><strong>渭南</strong> · 随机游走 PF（MAE / RMSE）</td><td>2.75 / 3.90</td><td>11.15 / 19.63</td><td>35.85 / 91.32</td><td>600.40 / 2865.25</td></tr>
-                <tr><td><strong>渭南</strong> · 原历史同期 mPF</td><td>2.64 / 3.71</td><td>10.67 / 16.96</td><td>13.44 / 21.54</td><td><strong>12.58</strong> / 19.28</td></tr>
-                <tr><td><strong>渭南</strong> · 90 天评分 PF</td><td>2.75 / 3.90</td><td>8.01 / 17.99</td><td>14.31 / 42.20</td><td>29.69 / 89.07</td></tr>
-                <tr><td><strong>渭南</strong> · 加权约束 PF</td><td>2.61 / 3.68</td><td>6.55 / 10.01</td><td><strong>8.72 / 13.57</strong></td><td>13.28 / 20.86</td></tr>
-                <tr><td><strong>渭南</strong> · SARIMA</td><td><strong>1.05 / 1.56</strong></td><td><strong>6.46 / 9.39</strong></td><td>9.81 / 14.23</td><td>13.12 / <strong>18.67</strong></td></tr>
-                <tr><td><strong>咸阳</strong> · 随机游走 PF（MAE / RMSE）</td><td>2.10 / 3.24</td><td>10.76 / 35.63</td><td>76.82 / 634.73</td><td>927.68 / 6203.88</td></tr>
-                <tr><td><strong>咸阳</strong> · 原历史同期 mPF</td><td>2.03 / 3.10</td><td>6.86 / 12.07</td><td>8.73 / 14.86</td><td>9.60 / 16.27</td></tr>
-                <tr><td><strong>咸阳</strong> · 90 天评分 PF</td><td>2.10 / 3.24</td><td>6.58 / 20.71</td><td>10.25 / 32.77</td><td>17.61 / 49.62</td></tr>
-                <tr><td><strong>咸阳</strong> · 加权约束 PF</td><td>1.99 / 3.01</td><td><strong>4.33 / 7.03</strong></td><td><strong>6.05 / 10.08</strong></td><td><strong>8.83 / 14.71</strong></td></tr>
-                <tr><td><strong>咸阳</strong> · SARIMA</td><td><strong>0.81 / 1.17</strong></td><td>4.92 / 7.16</td><td>7.49 / 10.77</td><td>10.55 / 14.75</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p>
-            <strong>规律小结：</strong>纯随机游走在 28～60 天中长期步长上误差急剧发散（如咸阳 60 天 RMSE 高达 6203.88）；<strong>SARIMA</strong> 在 1 天超短期预测上凭借强自回归惯性占优；而<strong>90 天评分 + 加权病例约束 PF</strong> 在 14～60 天中长期预测中兼顾了近期动态与历史相似周期，三座城市上均展现出显著的稳定性优势。这也与 §4.4.2 自动化监控基线的设计思路一致——不同预测步长应选用匹配不同信息来源的模型。
-          </p>
-
-        </section>
-
-        <!-- ==================== 4.6 Python 实验与思考题 ==================== -->
-        <section id="sec-6">
-          <h2>4.6 Python 贡献度分解与异常检测实验</h2>
+          <h2>4.5 Python 贡献度分解与异常检测实验</h2>
           <p>
             本节提供两个独立可运行的纯净 Python 脚本，把前文的数学恒等式与鲁棒统计边界落到工程代码中。两个脚本均只依赖标准库与 NumPy，复制到本地即可直接复现全部数值结论。
           </p>
 
-          <h3 id="sec-6-1">实验一：全结构贡献度分解与辛普森悖论预警器</h3>
+          <h3 id="sec-5-1">实验一：全结构贡献度分解与辛普森悖论预警器</h3>
           <p>
             该脚本实现五类核心分解：可加总量差分、乘法型 LMDI 与二/三因子 Shapley 对称分解、比率型精确增速与 Log 分解、加权平均 Kitagawa 分解（自动检测是否出现辛普森悖论反转），以及去重计数型 DAU 增长会计与 Quick Ratio。
           </p>
@@ -1743,7 +1412,7 @@ if __name__ == "__main__":
           f"Quick Ratio = {ga['quick_ratio']:.2f}")</code></pre>
           </div>
 
-          <h3 id="sec-6-2">实验二：$3\sigma$ / MAD / EWMA 异常检测对照实验室</h3>
+          <h3 id="sec-5-2">实验二：$3\sigma$ / MAD / EWMA 异常检测对照实验室</h3>
           <p>
             该脚本构造两类典型故障场景：① 在平稳序列中混入 1 个历史大促极值（3000），观察传统 $3\sigma$ 如何因“掩盖效应”漏报后续真实腰斩（500），而 MAD 稳健捕获；② 注入幅度仅 $-1.2\sigma$ 的微小持续滑坡，观察逐点检测失灵而 EWMA 控制图及时发出预警。
           </p>
@@ -1829,7 +1498,7 @@ if __name__ == "__main__":
     print(f"  稳态半宽 vs 逐点半宽: {3.0 * 20.0 * np.sqrt(0.2 / 1.8):.2f} vs {3.0 * 20.0:.2f}")</code></pre>
           </div>
 
-          <h3 id="sec-6-3">本章思考题（Q1～Q8）</h3>
+          <h3 id="sec-5-3">本章思考题（Q1～Q8）</h3>
 
           <details class="qa-card">
             <summary><span class="qa-tag">思考题 Q1</span>为什么“累计注册用户数”被称为虚荣指标，而“总有效消费时长”通常更适合做内容社区的北极星指标？</summary>
@@ -1895,10 +1564,13 @@ if __name__ == "__main__":
           </details>
 
           <details class="qa-card">
-            <summary><span class="qa-tag">思考题 Q7</span>在德国 Rostock 与西安的 SIRS 仿真反例中，模型明明加入了约 50 个基函数的时间平滑项、$R^2$ 达到 $0.913$，为什么依然出现 100% 方向误判和假阳性变量？</summary>
+            <summary><span class="qa-tag">思考题 Q7</span>周二发版后，支付转化率随之大幅下跌。为什么仅凭“改版后转化率下降”不足以归因给新版本？需要补齐哪些证据链？</summary>
             <div class="qa-body">
               <p>
-                根本原因在于<strong>模型结构误设与未观测状态耦合</strong>。真实因果链中，气象先调制传播率 $\beta_t$，再与未观测的易感者 $S_t$ 和感染者 $I_t$ 乘积耦合产生感染，且感染消耗易感池形成强烈非线性反馈。时间平滑项 $s(t)$ 虽能灵活拟合病例曲线外观（制造高 $R^2$ 与低 RMSE），但无法还原 $\beta_t \cdot S_t I_t / N$ 的乘积相位关系；当 $R_0$ 较高引发强内生周期时，滞后气象变量与未观测状态的周期残差高度共线，回归便把内部免疫回落误归因为湿度的反向作用（$-0.2 \to +1.080$），并把同期相关的气压、辐射误选为显著变量。
+                仅仅观察到时间先后（发版 → 下跌）存在极大的<strong>同期混杂风险</strong>——同一天可能同时发生了统计口径变动、数仓任务延迟、投放渠道切换、大促结束或竞品活动。
+              </p>
+              <p>
+                要形成排他性的闭环证据链，至少需要逐项核验：① <strong>排除口径与数据故障</strong>（核对后端业务库/支付网关流水与埋点是否一致）；② <strong>时间与范围精确对齐</strong>（下跌起始时刻与灰度放量重合，且未升级的旧版本或非受影响端保持平稳）；③ <strong>作用机制可复现</strong>（支付发起量正常而支付成功率骤降，新版本出现大量支付接口报错日志并能稳定复现）；④ <strong>反向验证闭环</strong>（热修或回滚后报错消失、支付成功率同步恢复）。
               </p>
             </div>
           </details>
