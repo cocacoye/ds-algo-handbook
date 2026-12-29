@@ -746,19 +746,35 @@
           </p>
 
           <div class="derivation-box">
-            <div class="box-title">推导：乘法型的 LMDI 对数平均指数法与 Shapley 对称分解法</div>
-            <p><strong>方法 A：LMDI（Logarithmic Mean Divisia Index，对数平均指数法）</strong></p>
-            <p>要求所有因子在基期与本期均严格为正（$A_0, A_1, B_0, B_1 \gt 0$）。引入<strong>对数平均函数</strong> $L(a, b) = \frac{b - a}{\ln b - \ln a}$（当 $a = b$ 时连续延拓为 $L(a, a) = a$）。注意到 $\Delta Y = Y_1 - Y_0 = L(Y_0, Y_1)\ln(Y_1/Y_0)$，而对数能把乘法精确转化为加法：</p>
+            <div class="box-title">推导：乘法型的对数法（等价于 LMDI）与 Shapley 对称分解法</div>
+            <p><strong>方法 A：对数法（本质就是取对数转成加法，文献中称为 LMDI）</strong></p>
+            <p>要求所有因子在基期与本期均严格为正（$A_0, A_1, B_0, B_1 \gt 0$）。思路非常直接，只有三步：</p>
+            <ol>
+              <li><strong>取对数转成加法：</strong>$Y = A \cdot B \implies \ln Y = \ln A + \ln B$，两期做差得：</li>
+            </ol>
             $$
-            \ln\left(\frac{Y_1}{Y_0}\right) = \ln\left(\frac{A_1}{A_0}\right) + \ln\left(\frac{B_1}{B_0}\right).
+            \Delta(\ln Y) = \Delta(\ln A) + \Delta(\ln B),
+            \quad\text{即}\quad
+            \ln\!\left(\frac{Y_1}{Y_0}\right) = \ln\!\left(\frac{A_1}{A_0}\right) + \ln\!\left(\frac{B_1}{B_0}\right).
             $$
-            <p>两侧同乘 $L(Y_0, Y_1)$，便得到严格无残差、且天然推广到任意 $K$ 个因子的绝对贡献量与贡献率：</p>
+            <ol start="2">
+              <li><strong>按加法直接算贡献率：</strong></li>
+            </ol>
             $$
-            C_A^{\mathrm{LMDI}} = L(Y_0, Y_1)\ln\!\left(\frac{A_1}{A_0}\right) = \Delta Y \cdot \frac{\ln(A_1/A_0)}{\ln(Y_1/Y_0)},
+            \text{贡献率}_A = \frac{\Delta(\ln A)}{\Delta(\ln Y)} = \frac{\ln(A_1/A_0)}{\ln(Y_1/Y_0)},
             \qquad
-            \text{贡献率}_A = \frac{\ln(A_1/A_0)}{\ln(Y_1/Y_0)}.
+            \text{贡献率}_B = \frac{\ln(B_1/B_0)}{\ln(Y_1/Y_0)}.
             $$
-            <p>对于 $Y = \prod_{k=1}^K X_k$，通式完全相同：$C_k^{\mathrm{LMDI}} = L(Y_0, Y_1)\ln(X_{k1}/X_{k0})$，且 $\sum_{k=1}^K C_k^{\mathrm{LMDI}} = \Delta Y$ 恒成立。</p>
+            <ol start="3">
+              <li><strong>乘回真实总变化量 $\Delta Y$ 得到绝对贡献量：</strong></li>
+            </ol>
+            $$
+            C_A = \Delta Y \cdot \frac{\ln(A_1/A_0)}{\ln(Y_1/Y_0)}
+            = \underbrace{\frac{Y_1 - Y_0}{\ln Y_1 - \ln Y_0}}_{L(Y_0, Y_1)} \ln\!\left(\frac{A_1}{A_0}\right).
+            $$
+            <p>
+              上式把公共系数 $\frac{Y_1 - Y_0}{\ln Y_1 - \ln Y_0}$ 记作对数平均函数 $L(Y_0, Y_1)$ 后，在代数上与指数分解理论中的 <strong>LMDI（Logarithmic Mean Divisia Index）</strong>完全等价——这样写还能顺便处理 $Y_1 = Y_0$（整体没变、两因子恰好抵消）的 $0/0$ 边界，此时连续延拓取 $L(Y_0, Y_0) = Y_0$。推广到任意 $K$ 个正因子 $Y = \prod_{k=1}^K X_k$ 通式不变，且 $\sum_{k=1}^K C_k = \Delta Y$ 严格无残差。
+            </p>
 
             <hr style="margin:1.1em 0;border-top:1px dashed var(--border);" />
 
