@@ -1066,6 +1066,21 @@
           </ol>
           <p><strong>核心局限：</strong>PSM 只能消除<strong>已观测特征</strong>引起的偏差；如果存在未观测混杂（例如用户当期突发的购买意图），匹配后依然有偏。</p>
 
+          <div class="insight-box">
+            <div class="box-title">关键辨析：标准 PSM 估的是 ATT，不是全站 ATE</div>
+            <p>
+              常规 PSM 的做法是<strong>围绕处理组去找一批事前条件接近的对照组</strong>，因此配对完成后，样本的特征分布跟着<strong>处理组</strong>走。这意味着 PSM 真正回答的是 <strong>ATT（处理组平均处理效应）</strong>：
+            </p>
+            $$
+            \mathrm{ATT} = \mathbb{E}\bigl[Y(1) - Y(0) \mid T = 1\bigr]
+            \qquad\text{而非全站总体}\qquad
+            \mathrm{ATE} = \mathbb{E}\bigl[Y(1) - Y(0)\bigr].
+            $$
+            <p style="margin-bottom:0;">
+              <strong>一句话记牢：</strong>如果运营原本倾向给高消费人群发券，PSM 算出的就是<strong>“对高消费这一类被干预人群发券的净影响”</strong>（挤掉了“他们本来就会买”的水分，适合复盘这批人群的发券值不值）；但如果不同人群对干预的响应存在差异（异质性处理效应），<strong>不能把 PSM 的结果直接外推成“全站所有人发券都有同样效果”</strong>。若要估计全站总体 ATE，需改用逆概率加权（IPW）等把样本分布还原回总体的重加权方法，且仍需满足重叠/正概率前提 $0 \lt e(X) \lt 1$。
+            </p>
+          </div>
+
           <h4>2. DID（Difference-in-Differences，双重差分）</h4>
           <p>
             当拥有干预前后的多期面板数据时，DID 通过两次做差，同时消除<strong>“两组固有的基线差异”</strong>与<strong>“共同的外部时间趋势”</strong>：
