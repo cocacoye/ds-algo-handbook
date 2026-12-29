@@ -39,6 +39,11 @@
      ------------------------------------------------------------------------ */
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
+    document.documentElement.style.backgroundColor = "";
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute("content", theme === "dark" ? "#0f1419" : "#1d4ed8");
+    }
     const btn = document.getElementById("theme-toggle");
     if (btn) {
       btn.textContent = theme === "dark" ? "☀️ 亮色" : "🌙 暗色";

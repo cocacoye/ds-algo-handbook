@@ -4,6 +4,7 @@
    ========================================================================== */
 
 :root {
+  color-scheme: light;
   /* Light Theme — Warm Academic Paper */
   --bg: #fafaf8;
   --bg-elevated: #ffffff;
@@ -58,6 +59,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #0f1419;
   --bg-elevated: #161d24;
   --bg-sidebar: #131920;
@@ -105,6 +107,7 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--topbar-h) + 24px);
   font-size: 16px;
+  background-color: var(--bg);
 }
 
 body {
