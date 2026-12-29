@@ -95,8 +95,8 @@
             <text x="490" y="159" text-anchor="middle" font-size="9.6" fill="#64748b">OSM · MAD 监控 · LMDI/Kitagawa · 准实验</text>
 
             <rect x="367" y="174" width="246" height="36" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="1.2"/>
-            <text x="490" y="190" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">05 A/B 测试与因果推断</text>
-            <text x="490" y="205" text-anchor="middle" font-size="9.6" fill="#64748b">潜在结果 · 样本量 · Delta · CUPED · 序贯</text>
+            <text x="490" y="190" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">05 A/B 测试与在线实验</text>
+            <text x="490" y="205" text-anchor="middle" font-size="9.6" fill="#64748b">五步 SOP · 样本量 · 分层 · CUPED · SRM</text>
 
             <!-- Shelf 3: ML, DL, LLM, AI -->
             <rect x="658" y="64" width="286" height="162" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.6"/>
@@ -115,7 +115,7 @@
             <!-- Reference Toolbox at Bottom -->
             <rect x="36" y="248" width="908" height="58" rx="10" fill="#eef2ff" stroke="#4338ca" stroke-width="1.8" stroke-dasharray="6,3"/>
             <text x="490" y="272" text-anchor="middle" font-size="13" font-weight="700" fill="#312e81">按需查阅参考手册 · 00 数学基础工具箱（无需从头通读，遇到陌生定理再点击查阅）</text>
-            <text x="490" y="293" text-anchor="middle" font-size="11.2" fill="#4338ca">微积分与矩阵求导 · 线性代数与 SVD · 数值分析与条件数 · 凸优化与 KKT · 概率统计与信息论</text>
+            <text x="490" y="293" text-anchor="middle" font-size="11.2" fill="#4338ca">微积分与矩阵求导 · 线性代数与 SVD · 数值计算 · 最优化 · 概率与信息论 · 置信区间与假设检验</text>
           </svg>
           <figcaption><strong>图 0-1：</strong>模块化课程目录总览。九门专题课程各自自成体系、内部逻辑自洽；<code>00 数学基础</code> 作为独立工具书存放在底层，需要追溯通用数学证明时按需查阅即可。</figcaption>
         </figure>
@@ -126,10 +126,10 @@
         <div class="module-grid">
           <a class="module-card" href="00-math-foundations.html" style="border-top:3px solid var(--indigo);grid-column:1 / -1;">
             <span class="module-badge" style="width:fit-content;margin-bottom:10px;color:var(--indigo);background:var(--indigo-soft);border-color:var(--indigo-border);">MODULE 00 · REFERENCE MANUAL</span>
-            <h3>00 数学基础工具箱（微积分 · 线代 · 数值分析 · 最优化 · 概率与信息论）</h3>
-            <p>集中存放通用数学定理与几何直觉：方向导数与矩阵迹求导、基变换与 SVD、有限差分与条件数、L-光滑梯度下降收敛率与 KKT 对偶、全方差公式、指数族、Cramér-Rao 下界与 KL 散度几何。熟悉的概念无需重复看，需要查阅严格证明时直接定位对应小节。</p>
+            <h3>00 数学基础工具箱（微积分 · 线代 · 数值计算 · 最优化 · 概率信息论 · 置信区间与假设检验）</h3>
+            <p>按数据科学与算法岗真实高频需求编排：去掉少用的纯学术炫技推导，聚焦梯度与常用矩阵求导、正交投影/特征值/SVD（含斜交基变换个人笔记）、浮点精度与条件数、凸性与 KKT、常用分布/CLT/Delta 法/KL 散度，并补全<strong>点估计（n-1 无偏）、四大抽样分布（Z/t/χ²/F）、置信区间与 Bootstrap、假设检验全家桶（独立/配对 Welch t、比例 z、卡方、ANOVA、非参数与多重检验校正）</strong>。</p>
             <div class="module-card-tags">
-              <span>矩阵微积分</span><span>基变换 / SVD</span><span>条件数</span><span>凸优化 / KKT</span><span>CRLB / KL</span>
+              <span>假设检验</span><span>置信区间 / Bootstrap</span><span>抽样分布</span><span>矩阵求导 / SVD</span><span>凸优化 / KL</span>
             </div>
           </a>
         </div>
@@ -177,10 +177,10 @@
 
           <a class="module-card" href="05-abtest.html">
             <span class="module-badge" style="width:fit-content;margin-bottom:10px;">MODULE 05</span>
-            <h3>A/B 测试与因果推断</h3>
-            <p>按一场在线受控实验的完整流程展开：潜在结果框架与随机化消除选择偏差 → 样本量、MDE 与正交分层分流 → 比率指标与 Delta Method 线性化 → CUPED/CUPAC 方差缩减 → 多重检验与序贯偷窥修正（GST/mSPRT）→ SRM 诊断、网络溢出（Switchback）与工具变量。</p>
+            <h3>A/B 测试与在线实验</h3>
+            <p>围绕真实业务最核心的“流程 + 思想 + 排雷”展开：五步标准全流程 SOP（假设与 OEC/护栏指标 → 实验设计与上线校验 → 评估监控 → 上线决策）→ 样本量/MDE、分流单位选型与正交分层 → 比率指标线性化、CUPED 方差缩减与偷窥/多重检验纪律 → SRM、新奇效应、网络溢出（Switchback）、触发分析与 MAB/贝叶斯适用边界。</p>
             <div class="module-card-tags">
-              <span>潜在结果</span><span>样本量 / MDE</span><span>Delta Method</span><span>CUPED</span><span>mSPRT / SRM</span>
+              <span>五步全流程 SOP</span><span>样本量 / 正交分层</span><span>比率指标 / CUPED</span><span>偷窥 / SRM / Switchback</span>
             </div>
           </a>
         </div>

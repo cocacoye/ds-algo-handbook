@@ -19,12 +19,12 @@
   const TODO_KEY = "ds-algo-handbook-todo-v1";
   const AUTO_CHECK_KEY = "ds-algo-handbook-autocheck";
   const MODULE_SEC_TOTALS = {
-    "00-math-foundations.html": 7,
+    "00-math-foundations.html": 8,
     "01-sql.html": 9,
     "02-numpy.html": 6,
     "03-pandas.html": 7,
     "04-metrics-anomaly.html": 6,
-    "05-abtest.html": 9,
+    "05-abtest.html": 6,
     "06-machine-learning.html": 9,
     "07-deep-learning.html": 7,
     "08-llm.html": 7,
